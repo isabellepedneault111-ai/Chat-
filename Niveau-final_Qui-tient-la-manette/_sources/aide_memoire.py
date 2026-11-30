@@ -3,8 +3,8 @@ en-tête à badge, encadrés teintés, petits dessins mathématiques, démarche 
 import os, subprocess
 ICI = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(ICI)
 Z = os.path.join(os.path.dirname(R), "PPS_Z101_Projection-avenir_Trousse", "_sources")
-T, TL, BL, BLL, VI, VIL, OR, ORL, RO, ROL, VE, VEL, JA, JAL = ("#0F8B7D", "#E3F4F1", "#2563EB", "#E8EFFD", "#7C3AED", "#F1EAFE", "#EA7A12", "#FFF1E3",
-                                                            "#DC3B30", "#FDECEA", "#1C9A4C", "#E6F5EC", "#D99A00", "#FFF6DA")
+T, TL, BL, BLL, VI, VIL, OR, ORL, RO, ROL, VE, VEL, JA, JAL = ("#0F8B7D", "#E3F4F1", "#2563EB", "#E8EFFD", "#3949AB", "#ECEFF8", "#EA7A12", "#FFF1E3",
+                                                            "#C0392B", "#F2F3F5", "#1C9A4C", "#E6F5EC", "#D99A00", "#FFF6DA")
 IC = {"cerveau": '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a3 3 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
       "cible": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
       "logique": '<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.4 11l9.2-4M7.4 13l9.2 4"/>',
@@ -81,7 +81,7 @@ def p1():
     rows = "".join(f'<tr><td style="width:40%;color:#8A92A3"><span style="color:{RO};font-weight:800">✗</span> « {a} »</td><td><span style="color:{VE};font-weight:800">✓</span> <b>« {b} »</b></td></tr>' for a, b in mots)
     corps = f'''<div class="cap">{ico("cerveau", T)} <b>Mes mots aident mon cerveau à apprendre.</b> Le cerveau est comme un muscle : il grandit quand il travaille fort, surtout quand je me trompe et que je recommence.</div>
 <div class="card mt" style="padding:8px 10px"><div class="h" style="color:{T}">{ico("logique", T)}<span>Au lieu de dire… je dis plutôt…</span></div><table>{rows}<tr><td><div class="lines" style="min-height:23px"></div></td><td><div class="lines" style="min-height:23px"></div></td></tr></table></div>
-<div class="g21 mt">{card("Le mot magique : « pas encore »", "escalier", VE, VEL, ESCALIER + '<div style="font-size:9pt">« Je ne comprends pas les systèmes d\'équations… <b>pas encore</b>. »</div>')}
+<div class="g21 mt">{card("Le mot magique : « pas encore »", "idee", VE, VEL, '<div style="font-size:15pt;font-weight:800;line-height:1.3;margin-top:6px">« Je ne comprends pas les systèmes d\'équations… <span style="color:' + VE + '">pas encore</span>. »</div><div style="font-size:9.5pt;margin-top:8px">Deux petits mots qui disent : j\'apprends, je n\'ai pas fini.</div>')}
 {card("Ma phrase de coach pour l'évaluation", "crayon", VI, VIL, '<div class="lines" style="min-height:92px"></div><div style="font-size:8pt;color:#5B6475">Je la recopie sur mon aide-mémoire d\'évaluation.</div>')}</div>
 <div class="card mt" style="border-left:5px solid {OR}"><div class="h" style="color:{OR}">{ico("idee", OR)}<span>Ce que l'erreur m'apprend</span></div>
 <div class="g3" style="font-size:9pt"><div><b>1.</b> Je trouve la ligne où ça déraille.</div><div><b>2.</b> Je me demande ce que j'avais compris.</div><div><b>3.</b> Je refais seulement cette étape.</div></div></div>

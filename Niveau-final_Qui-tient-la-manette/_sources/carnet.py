@@ -10,7 +10,7 @@ from blocs import L, CB, OPTS
 style.COURS, style.TITRE_COURS, style.FOOT = "Qui tient la manette ?", "Niveau final", "Mon carnet"
 CY, JA, CO, VE, NU = "#0E8FB0", "#B7860B", "#E0522B", "#1E9E6A", "#0F1430"
 CAT.update({"Z": dict(nom="Je reste dans ma zone", court="Z", c=CY, cl="#E2F4F9", crit=""), "C": dict(nom="Je choisis", court="C", c=JA, cl="#FBF1D6", crit=""),
-            "P": dict(nom="Je peux", court="P", c=CO, cl="#FDE9E2", crit=""), "M": dict(nom="Je me connais", court="M", c=VE, cl="#E1F4EB", crit=""),
+            "P": dict(nom="Je peux", court="P", c=CO, cl="#FFF3E0", crit=""), "M": dict(nom="Je me connais", court="M", c=VE, cl="#E1F4EB", crit=""),
             "N": dict(nom="Niveau final", court="", c=NU, cl="#ECEEF6", crit="")})
 MAN = f'''<svg viewBox="0 0 240 150" width="{{w}}" aria-hidden="true"><path d="M60 20h120c34 0 52 28 58 70 6 40-10 58-28 58-16 0-26-12-38-30H68c-12 18-22 30-38 30-18 0-34-18-28-58 6-42 24-70 58-70z" fill="none" stroke="{NU}" stroke-width="8"/>
 <path d="M62 62v36M44 80h36" stroke="{JA}" stroke-width="10" stroke-linecap="round"/><circle cx="170" cy="66" r="9" fill="{CY}"/><circle cx="192" cy="88" r="9" fill="{CO}"/><circle cx="148" cy="88" r="9" fill="{VE}"/><circle cx="170" cy="108" r="9" fill="{JA}"/></svg>'''

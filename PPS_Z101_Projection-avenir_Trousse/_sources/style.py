@@ -145,7 +145,7 @@ table.t.grid th { border: 1px solid #E1E4EE; border-bottom: 1.6px solid #0E1330;
 .dense table.t { font-size: 8.6pt; } .dense table.t td, .dense table.t th { padding: 4px 6px; }
 .phase { border-radius: 10px; padding: 7px 10px; }
 .phase .tag { display: block; margin-bottom: 2px; }
-.pa { background: #EEF0FF; } .pp { background: #FFF1EA; } .pap { background: #E5F6F2; }
+.pa { background: #EEF0FF; } .pp { background: #FFF4E0; } .pap { background: #E5F6F2; }
 .cover { background: #fff; color: #0E1330; padding: .7in .7in .5in; }
 .cover h1 { font-size: 48pt; line-height: .95; letter-spacing: -.035em; font-weight: 900; margin: 0; }
 .cover .kick { color: #D9431F; font-size: 10pt; letter-spacing: .2em; text-transform: uppercase; font-weight: 800; }
