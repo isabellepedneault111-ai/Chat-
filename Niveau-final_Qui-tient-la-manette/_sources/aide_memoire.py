@@ -3,8 +3,8 @@ en-tête à badge, encadrés teintés, petits dessins mathématiques, démarche 
 import os, subprocess
 ICI = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(ICI)
 Z = os.path.join(os.path.dirname(R), "PPS_Z101_Projection-avenir_Trousse", "_sources")
-T, TL, BL, BLL, VI, VIL, OR, ORL, RO, ROL, VE, VEL, JA, JAL = ("#0F8B7D", "#E3F4F1", "#2563EB", "#E8EFFD", "#3949AB", "#ECEFF8", "#EA7A12", "#FFF1E3",
-                                                            "#C0392B", "#F2F3F5", "#1C9A4C", "#E6F5EC", "#D99A00", "#FFF6DA")
+T, TL, BL, BLL, VI, VIL, OR, ORL, RO, ROL, VE, VEL, JA, JAL = ("#1D4ED8", "#E8EFFD", "#2563EB", "#E8EFFD", "#1E3A8A", "#EEF2FB", "#0369A1", "#E0F2FE",
+                                                            "#C0392B", "#F2F3F5", "#0E7490", "#E0F4F7", "#3B5BA9", "#EAF0FA")
 IC = {"cerveau": '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a3 3 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
       "cible": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
       "logique": '<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.4 11l9.2-4M7.4 13l9.2 4"/>',
@@ -68,9 +68,9 @@ TRI = f'''<svg viewBox="70 150 660 320" width="100%" height="120"><path d="M100 
 <text x="195" y="330" font-size="28" fill="#5B6475">inspire</text><text x="605" y="330" font-size="28" fill="#5B6475">bloque</text><text x="400" y="355" font-size="28" fill="#5B6475">expire</text></g></svg>'''
 MINI_TABLE = '<table style="font-size:8pt;margin-top:3px"><tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>y</th><td>1</td><td>3</td><td>5</td><td>7</td></tr></table>'
 MINI_GRAPHE = f'''<svg viewBox="0 0 120 80" width="100%" height="68"><line x1="10" y1="70" x2="115" y2="70" stroke="#8A92A3"/><line x1="12" y1="75" x2="12" y2="4" stroke="#8A92A3"/>
-<line x1="12" y1="62" x2="110" y2="10" stroke="{BL}" stroke-width="2.5"/><line x1="12" y1="30" x2="110" y2="55" stroke="{OR}" stroke-width="2.5"/><circle cx="56" cy="40" r="4" fill="#1A1F36"/>
+<line x1="12" y1="62" x2="110" y2="10" stroke="{BL}" stroke-width="2.5"/><line x1="12" y1="30" x2="110" y2="55" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="6 3"/><circle cx="56" cy="40" r="4" fill="#1A1F36"/>
 <text x="62" y="36" font-size="8" font-family="Inter" font-weight="700">point de rencontre</text></svg>'''
-PIZZA = f'''<svg viewBox="0 0 180 34" width="100%" height="30">{"".join(f'<rect x="{4 + i * 28.6}" y="4" width="28.6" height="24" fill="{[BL, BL, BL, OR, OR, "#FFF"][i]}" fill-opacity=".7" stroke="#7A4A1F" stroke-width="1.5"/>' for i in range(6))}</svg>'''
+PIZZA = f'''<svg viewBox="0 0 180 34" width="100%" height="30">{"".join(f'<rect x="{4 + i * 28.6}" y="4" width="28.6" height="24" fill="{[BL, BL, BL, "#7DD3FC", "#7DD3FC", "#FFF"][i]}" fill-opacity=".7" stroke="#7A4A1F" stroke-width="1.5"/>' for i in range(6))}</svg>'''
 
 
 def p1():
@@ -78,7 +78,7 @@ def p1():
             ("Je ne suis pas bon·ne.", "Je ne suis pas encore capable, mais je vais pratiquer et apprendre."), ("Je suis bon·ne.", "Je suis capable de le faire. Je sais comment y arriver."),
             ("Je ne suis pas capable.", "J'ai besoin d'aide, mais je vais y arriver."), ("J'abandonne.", "Je vais réussir si j'y mets des efforts et si j'utilise mes stratégies."),
             ("Je remets mon travail ainsi.", "Est-ce que j'ai fait un travail de qualité ? Y a-t-il un moyen de l'améliorer ?"), ("Je ne suis pas aussi intelligent·e que les autres.", "Je peux développer mon intelligence : mon cerveau est élastique.")]
-    rows = "".join(f'<tr><td style="width:40%;color:#8A92A3"><span style="color:{RO};font-weight:800">✗</span> « {a} »</td><td><span style="color:{VE};font-weight:800">✓</span> <b>« {b} »</b></td></tr>' for a, b in mots)
+    rows = "".join(f'<tr><td style="width:40%;color:#8A92A3"><span style="color:{RO};font-weight:800">✗</span> « {a} »</td><td><span style="color:#1C9A4C;font-weight:800">✓</span> <b>« {b} »</b></td></tr>' for a, b in mots)
     corps = f'''<div class="cap">{ico("cerveau", T)} <b>Mes mots aident mon cerveau à apprendre.</b> Le cerveau est comme un muscle : il grandit quand il travaille fort, surtout quand je me trompe et que je recommence.</div>
 <div class="card mt" style="padding:8px 10px"><div class="h" style="color:{T}">{ico("logique", T)}<span>Au lieu de dire… je dis plutôt…</span></div><table>{rows}<tr><td><div class="lines" style="min-height:23px"></div></td><td><div class="lines" style="min-height:23px"></div></td></tr></table></div>
 <div class="g21 mt">{card("Le mot magique : « pas encore »", "idee", VE, VEL, '<div style="font-size:15pt;font-weight:800;line-height:1.3;margin-top:6px">« Je ne comprends pas les systèmes d\'équations… <span style="color:' + VE + '">pas encore</span>. »</div><div style="font-size:9.5pt;margin-top:8px">Deux petits mots qui disent : j\'apprends, je n\'ai pas fini.</div>')}
@@ -103,7 +103,7 @@ def p2():
 {card("Dans mon sac", "ok", T, TL, '<ul style="font-size:9pt"><li>Calculatrice sans calcul formel (mémoire effacée)</li><li>Règle, crayons, efface</li><li><b>Mon aide-mémoire d\'une page</b>, fait par moi et approuvé</li><li>La veille : je dors, je relis mon aide-mémoire, pas tout le cahier</li></ul>')}</div>
 <div class="card mt" style="background:{ROL};border:0"><div class="h" style="color:{RO}">{ico("attention", RO)}<span>Pièges fréquents</span></div><ul style="font-size:9pt;columns:2;column-gap:18px">
 <li>Rester bloqué 20 minutes sur une question.</li><li>Relire tout le cahier le matin même.</li><li>Oublier de lire la question jusqu'au bout.</li><li>Laisser une tâche vide : une démarche partielle rapporte des points.</li></ul></div>'''
-    return page("2", "Je reste dans ma zone · Je choisis", "Le stress et l'évaluation", "Je garde la manette, même le jour J", corps, VE, VEL, 2)
+    return page("2", "Je reste dans ma zone · Je choisis", "Le stress et l'évaluation", "Je garde la manette, même le jour J", corps, BL, BLL, 2)
 
 
 def p3():
@@ -127,7 +127,7 @@ def p3():
 <div class="card" style="border-left:5px solid {VI}"><div class="h" style="color:{VI}">{ico("groupe", VI)}<span>Encore bloqué·e ?</span></div><div style="font-size:9pt">
 <div style="display:flex;gap:6px;margin:3px 0"><span class="num" style="background:{VI}">1</span>Je cherche seul·e, 5 minutes.</div><div style="display:flex;gap:6px;margin:3px 0"><span class="num" style="background:{VI}">2</span>Je regarde mes traces et mes exemples.</div>
 <div style="display:flex;gap:6px;margin:3px 0"><span class="num" style="background:{VI}">3</span>Je demande à un pair.</div><div style="display:flex;gap:6px;margin:3px 0"><span class="num" style="background:{VI}">4</span>Je demande à l'enseignant·e avec ma recette : ce que j'ai essayé, où je bloque, ce que je pense.</div></div></div></div>'''
-    return page("3", "Stratégies en vrac", "Quand je ne sais pas quoi faire", "Une démarche, des portes de sortie, des pièges à éviter", corps, OR, ORL, 3)
+    return page("3", "Stratégies en vrac", "Quand je ne sais pas quoi faire", "Une démarche, des portes de sortie, des pièges à éviter", corps, VI, VIL, 3)
 
 
 if __name__ == "__main__":
