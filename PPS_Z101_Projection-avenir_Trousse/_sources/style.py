@@ -127,7 +127,7 @@ table.t.grid th { border: 1px solid #E1E4EE; border-bottom: 1.6px solid #0E1330;
 .scale { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .scale div { border-radius: 8px; padding: 5px 8px; font-size: 9.2pt; font-weight: 700; display: flex; gap: 6px; align-items: center; }
 .dot { width: 12px; height: 12px; border-radius: 50%; border: 1.6px solid currentColor; display: inline-block; flex: none; }
-.s1 { background: #E5F5EC; color: #127A45; } .s2 { background: #FFF5D9; color: #946200; } .s3 { background: #FDE9E5; color: #B3341B; }
+.s1 { background: #E5F5EC; color: #127A45; } .s2 { background: #FFF5D9; color: #946200; } .s3 { background: #F3F4F6; color: #B45309; }
 .persona { display: flex; gap: 12px; align-items: flex-start; }
 .persona .av { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #0E1330; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15pt; letter-spacing: -.03em; }
 .quote { border-left: 3px solid var(--c); padding: 2px 0 2px 12px; font-size: 10.4pt; color: #2A3050; }

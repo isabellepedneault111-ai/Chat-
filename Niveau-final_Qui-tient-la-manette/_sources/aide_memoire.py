@@ -4,7 +4,7 @@ import os, subprocess
 ICI = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(ICI)
 Z = os.path.join(os.path.dirname(R), "PPS_Z101_Projection-avenir_Trousse", "_sources")
 T, TL, BL, BLL, VI, VIL, OR, ORL, RO, ROL, VE, VEL, JA, JAL = ("#1D4ED8", "#E8EFFD", "#2563EB", "#E8EFFD", "#1E3A8A", "#EEF2FB", "#0369A1", "#E0F2FE",
-                                                            "#C0392B", "#F2F3F5", "#0E7490", "#E0F4F7", "#3B5BA9", "#EAF0FA")
+                                                            "#B45309", "#F2F3F5", "#0E7490", "#E0F4F7", "#3B5BA9", "#EAF0FA")
 IC = {"cerveau": '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a3 3 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
       "cible": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
       "logique": '<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.4 11l9.2-4M7.4 13l9.2 4"/>',
@@ -99,7 +99,7 @@ def p2():
 <tr><td><b style="color:{RO}">SI</b> j'oublie une formule</td><td><b style="color:{VE}">ALORS</b> je regarde mon aide-mémoire.</td></tr>
 <tr><td><b style="color:{RO}">SI</b> <span style="color:#C7CEDB">______________________________</span></td><td><b style="color:{VE}">ALORS</b> <span style="color:#C7CEDB">______________________________</span></td></tr></table></div>
 <div class="card mt"><div class="h" style="color:{T}">{ico("drapeau", T)}<span>Le jour de l'évaluation : les 3 passes</span></div><div class="g3">{passes}</div></div>
-<div class="g2 mt">{card("Le chrono", "horloge", OR, ORL, '<div style="font-size:9pt">3 heures · 4 petites questions (environ 10 min) · 3 tâches · 20 min pour vérifier.</div><div style="font-size:15pt;font-weight:800;color:' + OR + ';margin-top:4px">≈ 40 min par tâche</div><div style="font-size:8.6pt">J\'écris l\'heure de fin en haut de ma copie. Je commence les 3 tâches : le jugement se fait sur au moins 2.</div>')}
+<div class="g2 mt">{card("Le chrono", "horloge", OR, ORL, '<div style="font-size:9pt">3 heures · 4 petites questions · 3 tâches. Si je prévois environ 10 min par petite question et 20 min pour vérifier :</div><div style="font-size:15pt;font-weight:800;color:' + OR + ';margin-top:4px">≈ 40 min par tâche</div><div style="font-size:8.6pt">J\'écris l\'heure de fin en haut de ma copie. Je commence les 3 tâches : le jugement se fait sur au moins 2.</div><div style="font-size:7.6pt;color:#5B6475;margin-top:4px">Le temps par partie est une suggestion. Seuil de réussite : 60 %. Source : définition du domaine d\'évaluation (MEQ, 2021).</div>')}
 {card("Dans mon sac", "ok", T, TL, '<ul style="font-size:9pt"><li>Calculatrice sans calcul formel (mémoire effacée)</li><li>Règle, crayons, efface</li><li><b>Mon aide-mémoire d\'une page</b>, fait par moi et approuvé</li><li>La veille : je dors, je relis mon aide-mémoire, pas tout le cahier</li></ul>')}</div>
 <div class="card mt" style="background:{ROL};border:0"><div class="h" style="color:{RO}">{ico("attention", RO)}<span>Pièges fréquents</span></div><ul style="font-size:9pt;columns:2;column-gap:18px">
 <li>Rester bloqué 20 minutes sur une question.</li><li>Relire tout le cahier le matin même.</li><li>Oublier de lire la question jusqu'au bout.</li><li>Laisser une tâche vide : une démarche partielle rapporte des points.</li></ul></div>'''
