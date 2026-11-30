@@ -8,9 +8,9 @@ from style import doc, ico, CAT
 from blocs import L, CB, OPTS
 
 style.COURS, style.TITRE_COURS, style.FOOT = "Qui tient la manette ?", "Niveau final", "Mon carnet"
-CY, JA, CO, VE, NU = "#0E8FB0", "#B7860B", "#E0522B", "#1E9E6A", "#0F1430"
+CY, JA, CO, VE, NU = "#0E8FB0", "#B7860B", "#E8710A", "#1E9E6A", "#0F1430"
 CAT.update({"Z": dict(nom="Je reste dans ma zone", court="Z", c=CY, cl="#E2F4F9", crit=""), "C": dict(nom="Je choisis", court="C", c=JA, cl="#FBF1D6", crit=""),
-            "P": dict(nom="Je peux", court="P", c=CO, cl="#FDE9E2", crit=""), "M": dict(nom="Je me connais", court="M", c=VE, cl="#E1F4EB", crit=""),
+            "P": dict(nom="Je peux", court="P", c=CO, cl="#FFF3E0", crit=""), "M": dict(nom="Je me connais", court="M", c=VE, cl="#E1F4EB", crit=""),
             "N": dict(nom="Niveau final", court="", c=NU, cl="#ECEEF6", crit="")})
 MAN = f'''<svg viewBox="0 0 240 150" width="{{w}}" aria-hidden="true"><path d="M60 20h120c34 0 52 28 58 70 6 40-10 58-28 58-16 0-26-12-38-30H68c-12 18-22 30-38 30-18 0-34-18-28-58 6-42 24-70 58-70z" fill="none" stroke="{NU}" stroke-width="8"/>
 <path d="M62 62v36M44 80h36" stroke="{JA}" stroke-width="10" stroke-linecap="round"/><circle cx="170" cy="66" r="9" fill="{CY}"/><circle cx="192" cy="88" r="9" fill="{CO}"/><circle cx="148" cy="88" r="9" fill="{VE}"/><circle cx="170" cy="108" r="9" fill="{JA}"/></svg>'''
@@ -110,7 +110,7 @@ def a5a():
 def a5b():
     corps = f'''<div style="border:2px dashed #B9BFD0;border-radius:18px;padding:22px 26px;position:relative"><div class="tag" style="color:{CO}">À découper · à ouvrir le jour de l'évaluation</div>
 <div style="font-size:24pt;font-weight:900;margin-top:8px">Cher moi du jour J,</div>{"".join('<div style="height:27px;border-bottom:1.5px solid #CDD2E0"></div>' for _ in range(8))}<div style="text-align:right;font-weight:800;margin-top:8px">— Moi, aujourd'hui</div></div>
-<h2 class="mt2">{ico("ok")}Mes power-ups</h2><table class="t">{"".join(f'<tr><td style="width:38px"><span style="display:inline-flex;width:26px;height:26px;border-radius:6px;background:{CAT[k]["c"]};color:#fff;font-weight:900;align-items:center;justify-content:center">{k}</span></td><td><b>{CAT[k]["nom"]}</b> · <span class="small">{d}</span></td><td style="width:42%"><span class="opt" style="color:#127A45"><span class="dot" style="margin-right:4px"></span>Débloqué</span><span class="opt" style="color:#946200"><span class="dot" style="margin-right:4px"></span>En chemin</span><span class="opt" style="color:#B3341B"><span class="dot" style="margin-right:4px"></span>Pas encore</span></td></tr>' for k, d in [("Z", "je me calme et j'ai un plan si je bloque"), ("C", "j'ai mes 3 passes, mon chrono, mon aide-mémoire"), ("P", "mon coach parle plus fort que mon critique"), ("M", "je sais ce qui marche pour moi")])}</table>
+<h2 class="mt2">{ico("ok")}Mes power-ups</h2><table class="t">{"".join(f'<tr><td style="width:38px"><span style="display:inline-flex;width:26px;height:26px;border-radius:6px;background:{CAT[k]["c"]};color:#fff;font-weight:900;align-items:center;justify-content:center">{k}</span></td><td><b>{CAT[k]["nom"]}</b> · <span class="small">{d}</span></td><td style="width:42%"><span class="opt" style="color:#127A45"><span class="dot" style="margin-right:4px"></span>Débloqué</span><span class="opt" style="color:#946200"><span class="dot" style="margin-right:4px"></span>En chemin</span><span class="opt" style="color:#B45309"><span class="dot" style="margin-right:4px"></span>Pas encore</span></td></tr>' for k, d in [("Z", "je me calme et j'ai un plan si je bloque"), ("C", "j'ai mes 3 passes, mon chrono, mon aide-mémoire"), ("P", "mon coach parle plus fort que mon critique"), ("M", "je sais ce qui marche pour moi")])}</table>
 <div class="g2 mt2"><div class="card"><b>Une chose que je garde après ces ateliers</b><div class="lines l2"></div></div><div class="card"><b>Mon prochain niveau, après l'évaluation</b><div class="lines l2"></div></div></div>
 <div style="margin-top:auto">{batterie("à la fin")}</div>'''
     return P("P", "", corps, kick="Atelier 5", n=7, tot=TOT, no="5")

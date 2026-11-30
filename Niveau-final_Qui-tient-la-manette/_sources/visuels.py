@@ -5,7 +5,7 @@ OUT = os.path.join(os.path.dirname(ICI), "Visuels_Mentimeter")
 TMP = "/tmp/claude-0/pps/nfv"
 os.makedirs(OUT, exist_ok=True); os.makedirs(TMP, exist_ok=True)
 
-NUIT, JAUNE, CYAN, CORAIL, VERT, BLANC, GRIS = "#0F1430", "#FFC531", "#2EC4E6", "#FF6A3D", "#3DDC97", "#F4F6FF", "#8B93B8"
+NUIT, JAUNE, CYAN, CORAIL, VERT, BLANC, GRIS = "#0F1430", "#FFC531", "#2EC4E6", "#FF8C1A", "#3DDC97", "#F4F6FF", "#8B93B8"
 CSS = f"""*{{box-sizing:border-box;margin:0;padding:0}}body{{width:1920px;height:1080px;background:{NUIT};color:{BLANC};font-family:Inter,sans-serif;overflow:hidden;position:relative}}
 .k{{position:absolute;left:110px;top:80px;font-size:26px;letter-spacing:.24em;text-transform:uppercase;font-weight:800;color:{JAUNE}}}
 .t{{position:absolute;left:110px;top:130px;font-size:84px;line-height:1.02;font-weight:900;letter-spacing:-.035em;max-width:1500px}}
@@ -104,7 +104,7 @@ Une salle d'entraînement demande <span style="border-bottom:6px solid {CYAN}">1
 <div style="position:absolute;right:110px;top:310px;width:520px;display:flex;flex-direction:column;gap:30px">''' + "".join(f'<div style="display:flex;gap:22px;align-items:center"><div style="width:70px;height:16px;border-radius:8px;background:{c}"></div><div style="font-size:38px;font-weight:800">{t}</div></div>' for t, c in [("Ce qu'on cherche", JAUNE), ("Les données utiles", CYAN), ("Le mot piège", CORAIL)]) + f'''
 <div class="s" style="margin-top:30px">Ça marche en maths, en français, en sciences : 3 couleurs, 30 secondes, avant de commencer.</div></div>''',
  kick="Atelier 4", titre="Lire comme un détective", atelier=A4, actifs="ZC"))
-S.append(slide("NF4-04_Le-chrono-du-boss", f'''<div style="position:absolute;left:110px;top:330px;font-size:56px;font-weight:800;line-height:1.35;max-width:1250px">L'évaluation dure <span style="color:{JAUNE}">3 heures</span>.<br>Elle a <span style="color:{CYAN}">4 petites questions</span> (10 minutes chacune) et <span style="color:{CORAIL}">3 grandes tâches</span>.<br>Je garde <span style="color:{VERT}">20 minutes</span> pour vérifier.</div>
+S.append(slide("NF4-04_Le-chrono-du-boss", f'''<div style="position:absolute;left:110px;top:330px;font-size:56px;font-weight:800;line-height:1.35;max-width:1250px">L'évaluation dure <span style="color:{JAUNE}">3 heures</span>.<br>Elle a <span style="color:{CYAN}">4 petites questions</span> et <span style="color:{CORAIL}">3 grandes tâches</span>.<br>Je prévois 10 minutes par petite question<br>et je garde <span style="color:{VERT}">20 minutes</span> pour vérifier.</div>
 <div style="position:absolute;left:110px;bottom:190px;font-size:72px;font-weight:900;letter-spacing:-.03em">Combien de minutes par grande tâche ?</div>
 <div style="position:absolute;right:150px;top:300px">{MANETTE.format(w=300)}</div>''', kick="Atelier 4 · Jeu : devine le nombre", atelier=A4, actifs="ZC"))
 S.append(slide("NF4-05_Le-chrono-reponse", f'''<div style="position:absolute;left:110px;top:300px;display:flex;flex-direction:column;gap:22px;font-size:54px;font-weight:800">
