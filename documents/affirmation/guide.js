@@ -64,7 +64,7 @@ const doc = new Document({
       p([t('Guide d\'accompagnement du questionnaire « Mon style d\'affirmation »', { italics: true, size: 22, color: C.gris })], { spacing: { after: 200 } }),
 
       encadre('En bref', [
-        'Le questionnaire se fait **en autonomie, sur portable, en 20 minutes environ**. Il est **anonyme** : rien n\'est envoyé ni enregistré.',
+        'Le questionnaire se fait **en autonomie, sur portable, en 20 minutes environ**. Le site n\'envoie ni n\'enregistre aucune réponse : l\'élève choisit ce qu\'il ou elle remet.',
         'Il aide les élèves à **différencier les types d\'affirmation de soi**, à reconnaître leurs **obstacles** et à pratiquer une **stratégie** : le message au « je ».',
         'À la fin, l\'élève **copie son bilan dans son carnet** ou le **télécharge en Word** pour le remettre dans un devoir Teams. C\'est un outil d\'exploration, pas une évaluation.',
       ]),
