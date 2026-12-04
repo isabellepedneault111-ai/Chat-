@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le personnage du groupe</title>
+<style>
+/* Présentation au TNI pour l'activité « Le personnage du groupe ». Scène 1600 × 900 mise à l'échelle.
+   Flèches, espace ou clic : avancer. F : plein écran. */
+@font-face{font-family:'Montserrat';font-weight:800;src:url(data:font/woff2;base64,__MONT800__) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:600;src:url(data:font/woff2;base64,__MONT700__) format('woff2')}
+@font-face{font-family:'League Gothic';src:url(data:font/woff2;base64,__LEAGUE__) format('woff2')}
+:root{--bleu:#004983;--nuit:#0E2440;--creme:#F7F5EF;--lime:#7AA32B;--soleil:#F2B33D;--gris:#5B6474;
+  --T:#1F64A6;--H:#5E8A1E;--X:#B7790B;--D:#6B4E9B;--I:#C0502F;--E:#1F7A8C;
+  --titre:'League Gothic','Arial Narrow',Impact,sans-serif;--texte:'Montserrat','Segoe UI',Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:var(--texte);color:#1A1D24}
+#scene{position:absolute;width:1600px;height:900px;left:50%;top:50%;overflow:hidden;background:var(--creme)}
+.slide{position:absolute;inset:0;padding:70px 90px 80px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateX(60px);transition:opacity .5s,transform .5s,visibility 0s .5s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .5s,transform .5s}
+.slide.passee{transform:translateX(-60px)}
+.f{opacity:0;transform:translateY(36px);transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1.2)}
+.f.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.slide,.f{transition:none!important}}
+.sur{font-weight:800;font-size:24px;letter-spacing:.28em;text-transform:uppercase;color:var(--lime)}
+h1{font-family:var(--titre);font-weight:400;font-size:200px;line-height:.86;text-transform:uppercase;color:#fff}
+h2{font-family:var(--titre);font-weight:400;font-size:116px;line-height:.9;text-transform:uppercase;color:var(--bleu)}
+.grand{font-size:40px;font-weight:600;line-height:1.3}
+.nuit{background:var(--nuit);color:#fff}.nuit h2{color:#fff}.nuit .sur{color:var(--soleil)}
+.quadrille{background-image:linear-gradient(#E6E2D6 1.5px,transparent 1.5px),linear-gradient(90deg,#E6E2D6 1.5px,transparent 1.5px);background-size:50px 50px}
+.logo{position:absolute;top:56px;right:80px;width:130px;height:130px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.logo img{width:112px}
+/* Silhouette d'Alex qui se colore au fil des notions */
+.alex{position:absolute;right:120px;bottom:90px;width:340px}
+.alex svg{width:100%}
+/* Votes */
+.votes{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:50px}
+.vote{border-radius:28px;color:#fff;padding:40px 30px;min-height:300px;display:flex;flex-direction:column;justify-content:space-between}
+.vote b{font-family:var(--titre);font-weight:400;font-size:92px;line-height:.95;text-transform:uppercase}
+.vote span{font-size:26px;font-weight:800;opacity:.85}
+/* Notions */
+.notions{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:36px}
+.notion{border-radius:22px;color:#fff;padding:24px 26px;min-height:250px}
+.notion h3{font-family:var(--titre);font-weight:400;font-size:56px;line-height:.95;text-transform:uppercase;margin-bottom:10px}
+.notion p{font-size:21px;font-weight:600;line-height:1.35;opacity:.95}
+/* Pige */
+.pige{display:grid;grid-template-columns:520px 1fr;gap:60px;align-items:center;flex:1}
+.boule{width:460px;height:460px;border-radius:50%;background:var(--bleu);color:#fff;display:grid;place-items:center;font-family:var(--titre);font-size:300px;cursor:pointer;box-shadow:0 0 0 18px #DCE6F1;transition:transform .25s}
+.boule.tourne{transform:rotate(360deg) scale(1.05)}
+.btn{border:none;border-radius:999px;padding:18px 34px;font:inherit;font-weight:800;font-size:26px;background:var(--nuit);color:#fff;cursor:pointer}
+.tires{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.tires span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff}
+.legende{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.legende span{font-size:18px;font-weight:800;color:#fff;border-radius:999px;padding:6px 14px}
+/* Étapes et minuterie */
+.deux{display:grid;grid-template-columns:1fr 330px;gap:50px;flex:1;align-items:center}
+.etape{display:grid;grid-template-columns:70px 1fr;gap:20px;align-items:center;font-size:30px;font-weight:600;line-height:1.3;margin-top:16px}
+.etape i{font-style:normal;width:64px;height:64px;border-radius:50%;background:var(--bleu);color:#fff;display:grid;place-items:center;font-family:var(--titre);font-size:42px}
+.etape b{color:var(--bleu)}
+.minuterie{position:relative;width:320px;height:320px;cursor:pointer}
+.minuterie svg{width:100%;height:100%;transform:rotate(-90deg)}
+.minuterie .t{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:66px;color:var(--bleu);font-variant-numeric:tabular-nums}
+.minuterie .aide{position:absolute;bottom:-40px;left:0;right:0;text-align:center;font-size:18px;font-weight:600;color:var(--gris)}
+.astuce{margin-top:26px;background:#fff;border-left:10px solid var(--soleil);border-radius:0 18px 18px 0;padding:18px 26px;font-size:25px;font-weight:600}
+/* Révélation */
+.revele{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:40px}
+.revele div{border-radius:18px;color:#fff;padding:22px 16px;min-height:260px;font-size:21px;font-weight:600;line-height:1.35}
+.revele b{display:block;font-family:var(--titre);font-weight:400;font-size:44px;line-height:.95;text-transform:uppercase;margin-bottom:10px}
+#barre{position:absolute;left:0;bottom:0;height:8px;background:var(--lime);transition:width .4s;z-index:5}
+#aideTouches{position:fixed;top:10px;right:14px;color:#8a93a3;font:600 13px var(--texte);z-index:9}
+</style>
+</head>
+<body>
+<div id="aideTouches">F = plein écran · → avancer · ← reculer</div>
+<div id="scene">
+
+<section class="slide nuit">
+  <div class="logo"><img src="data:image/png;base64,__LOGO__" alt="CFGA De La Jonquière"></div>
+  <div class="sur">Révision en équipe</div>
+  <h1 style="margin-top:20px">Le personnage<br>du groupe</h1>
+  <div class="grand" style="margin-top:30px;color:#C9D8EA">Ensemble, on donne vie à Alex.</div>
+  <div class="alex">__ALEX__</div>
+</section>
+
+<section class="slide quadrille">
+  <div class="sur">Le défi</div>
+  <h2 style="margin-top:12px">Alex est encore<br>un inconnu.</h2>
+  <div class="grand f" style="margin-top:40px">Chaque carte que vous écrivez lui donne une <span style="color:var(--lime)">qualité</span>, un <span style="color:var(--X)">souvenir</span>, une <span style="color:var(--I)">raison d'avancer</span>…</div>
+  <div class="grand f" style="margin-top:20px">À la fin, Alex sera un personnage complet. <b>Grâce à vous tous.</b></div>
+</section>
+
+__VOTES__
+
+<section class="slide quadrille">
+  <div class="sur">Les six notions des cartes</div>
+  <h2 style="margin-top:10px">Ce qu'on révise</h2>
+  <div class="notions">
+    <div class="notion f" style="background:var(--T)"><h3>Traits de personnalité</h3><p>Aspirations, champs d'intérêt, tempérament.</p></div>
+    <div class="notion f" style="background:var(--H)"><h3>Habiletés</h3><p>Intellectuelles, sociales, manuelles, artistiques, organisationnelles.</p></div>
+    <div class="notion f" style="background:var(--X)"><h3>Expériences</h3><p>En famille, à l'école, au travail, dans la communauté.</p></div>
+    <div class="notion f" style="background:var(--D)"><h3>Facteurs de délimitation</h3><p>Ce qui peut limiter ou ralentir : santé, apprentissage, relations, émotions.</p></div>
+    <div class="notion f" style="background:var(--I)"><h3>Motivation intrinsèque</h3><p>Ce qui pousse de l'intérieur : plaisir, fierté, se sentir capable.</p></div>
+    <div class="notion f" style="background:var(--E)"><h3>Motivation extrinsèque</h3><p>Ce qui pousse de l'extérieur : récompense, encouragements, soutien.</p></div>
+  </div>
+</section>
+
+<section class="slide quadrille">
+  <div class="pige">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:26px">
+      <div class="boule" id="boule" title="Touchez pour piger">?</div>
+      <button class="btn" id="piger">Piger un numéro</button>
+    </div>
+    <div>
+      <div class="sur">À chacun sa carte</div>
+      <h2 style="margin-top:10px;font-size:100px">Pige ton numéro</h2>
+      <div class="grand" style="margin-top:16px;font-size:30px" id="notionPigee">Chaque numéro correspond à une carte du PowerPoint.</div>
+      <div class="legende">__LEGENDE__</div>
+      <div class="tires" id="tires"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide quadrille">
+  <div class="deux">
+    <div>
+      <div class="sur">À vous de jouer · 25 minutes</div>
+      <h2 style="margin-top:10px;font-size:96px">Ta carte</h2>
+      <div class="etape f"><i>1</i><span>Ouvre <b>Teams</b>, l'équipe du groupe, puis <b>Fichiers</b>.</span></div>
+      <div class="etape f"><i>2</i><span>Ouvre <b>« Le personnage du groupe »</b> et trouve ta carte.</span></div>
+      <div class="etape f"><i>3</i><span>Lis l'<b>aide-mémoire</b>, puis remplis les <b>trois zones</b>.</span></div>
+      <div class="etape f"><i>4</i><span>Écris ton <b>prénom</b> en haut de la carte.</span></div>
+      <div class="astuce f">Bloqué·e? Relis l'aide-mémoire, puis regarde une autre carte de la même couleur, ou demande à un·e pair.</div>
+    </div>
+    <div class="minuterie" data-sec="1500"></div>
+  </div>
+</section>
+
+<section class="slide nuit">
+  <div class="sur">La révélation</div>
+  <h2 style="margin-top:10px">Alex prend forme</h2>
+  <div class="grand" style="margin-top:14px;font-size:28px;color:#C9D8EA">On lit les cartes, une couleur à la fois. Qu'avons-nous appris sur Alex?</div>
+  <div class="revele">
+    <div class="f" style="background:var(--T)"><b>Traits</b>Qui est Alex, au fond?</div>
+    <div class="f" style="background:var(--H)"><b>Habiletés</b>Qu'est-ce qu'Alex sait faire?</div>
+    <div class="f" style="background:var(--X)"><b>Expériences</b>Qu'est-ce qu'Alex a vécu?</div>
+    <div class="f" style="background:var(--D)"><b>Délimitation</b>Qu'est-ce qui peut ralentir Alex?</div>
+    <div class="f" style="background:var(--I)"><b>Intrinsèque</b>Qu'est-ce qui pousse Alex de l'intérieur?</div>
+    <div class="f" style="background:var(--E)"><b>Extrinsèque</b>Qui ou quoi aide Alex à avancer?</div>
+  </div>
+</section>
+
+<section class="slide quadrille">
+  <div class="sur">Et ensuite?</div>
+  <h2 style="margin-top:10px">Qu'est-ce qui manque<br>encore à Alex?</h2>
+  <div class="grand f" style="margin-top:40px">Pour bâtir son projet, Alex aura aussi besoin…</div>
+  <div class="notions" style="grid-template-columns:repeat(3,1fr)">
+    <div class="notion f" style="background:var(--bleu);min-height:170px"><h3>De bonnes habitudes de vie</h3><p>Routine, horaire, disponibilité.</p></div>
+    <div class="notion f" style="background:var(--bleu);min-height:170px"><h3>De fonctionner en groupe</h3><p>Respect, tolérance, collaboration.</p></div>
+    <div class="notion f" style="background:var(--bleu);min-height:170px"><h3>De milieux où se sentir chez soi</h3><p>Les personnes qui comptent.</p></div>
+  </div>
+</section>
+
+<section class="slide quadrille">
+  <div class="deux">
+    <div>
+      <div class="sur">À toi maintenant · 10 minutes</div>
+      <h2 style="margin-top:10px;font-size:100px">Ma carte à moi</h2>
+      <div class="grand f" style="margin-top:24px;font-size:32px">Remplis la fiche « Ma carte à moi » dans ton carnet : les mêmes six notions, appliquées à toi.</div>
+      <div class="astuce f">Cette carte est pour toi. Tu choisis ce que tu partages. La case « Facteurs de délimitation » se remplit seulement si tu le souhaites.</div>
+    </div>
+    <div class="minuterie" data-sec="600"></div>
+  </div>
+</section>
+
+<section class="slide nuit">
+  <div class="logo"><img src="data:image/png;base64,__LOGO__" alt=""></div>
+  <div class="sur">Bravo</div>
+  <h1 style="margin-top:20px;font-size:170px">Alex existe<br>grâce à vous</h1>
+  <div class="grand" style="margin-top:30px;color:#C9D8EA">Et maintenant, chacun·e a aussi sa propre carte.</div>
+  <div class="alex">__ALEX_COULEUR__</div>
+</section>
+
+<div id="barre"></div>
+</div>
+<script>
+const scene = document.getElementById('scene');
+const ajuster = () => { const k = Math.min(innerWidth / 1600, innerHeight / 900); scene.style.transform = `translate(-50%,-50%) scale(${k})`; };
+addEventListener('resize', ajuster); ajuster();
+const slides = [...document.querySelectorAll('.slide')]; let i = 0;
+const frags = s => [...s.querySelectorAll('.f')];
+function montrer(n, tout) {
+  n = Math.max(0, Math.min(slides.length - 1, n)); i = n;
+  slides.forEach((s, k) => { s.classList.toggle('active', k === n); s.classList.toggle('passee', k < n); });
+  frags(slides[n]).forEach(f => f.classList.toggle('on', !!tout));
+  document.getElementById('barre').style.width = (100 * (n + 1) / slides.length) + '%';
+}
+function suivant() { const r = frags(slides[i]).filter(f => !f.classList.contains('on')); r.length ? r[0].classList.add('on') : montrer(i + 1); }
+function precedent() { montrer(i - 1, true); }
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); suivant(); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); precedent(); }
+  else if (e.key.toLowerCase() === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
+});
+scene.addEventListener('click', e => { if (e.target.closest('button,.minuterie,.boule')) return; e.clientX < innerWidth * .2 ? precedent() : suivant(); });
+
+// Minuteries
+const R = 46, CIRC = 2 * Math.PI * R;
+document.querySelectorAll('.minuterie').forEach(m => {
+  const total = +m.dataset.sec;
+  m.innerHTML = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" stroke="#E6E2D6" stroke-width="8" fill="none"/><circle class="arc" cx="50" cy="50" r="${R}" stroke="#7AA32B" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${CIRC}"/></svg><div class="t"></div><div class="aide">Touchez pour démarrer</div>`;
+  let reste = total, tic = null;
+  const aff = () => { m.querySelector('.t').textContent = Math.floor(reste / 60) + ':' + String(reste % 60).padStart(2, '0'); m.querySelector('.arc').style.strokeDashoffset = CIRC * (1 - reste / total); };
+  m.onclick = e => { e.stopPropagation();
+    if (tic) { clearInterval(tic); tic = null; m.querySelector('.aide').textContent = 'Touchez pour reprendre'; return; }
+    if (!reste) reste = total;
+    m.querySelector('.aide').textContent = 'Touchez pour mettre en pause';
+    tic = setInterval(() => { if (reste > 0) { reste--; aff(); } else { clearInterval(tic); tic = null; m.querySelector('.aide').textContent = 'Terminé!'; } }, 1000); };
+  aff();
+});
+
+// Pige des numéros de carte, sans répétition
+const NOTIONS = __NOTIONS__;
+let sac = Array.from({ length: 24 }, (_, k) => k + 1).sort(() => Math.random() - .5);
+function piger() {
+  const b = document.getElementById('boule');
+  if (!sac.length) { b.textContent = '✓'; document.getElementById('notionPigee').textContent = 'Toutes les cartes sont attribuées!'; return; }
+  const n = sac.pop(), no = NOTIONS[Math.floor((n - 1) / 4)];
+  b.classList.add('tourne'); setTimeout(() => b.classList.remove('tourne'), 260);
+  b.textContent = n; b.style.background = no[1];
+  document.getElementById('notionPigee').innerHTML = `Carte ${n} : <b style="color:${no[1]}">${no[0]}</b>`;
+  const s = document.createElement('span'); s.textContent = n; s.style.background = no[1]; document.getElementById('tires').appendChild(s);
+}
+document.getElementById('piger').onclick = e => { e.stopPropagation(); piger(); };
+document.getElementById('boule').onclick = e => { e.stopPropagation(); piger(); };
+montrer(0);
+</script>
+</body>
+</html>
