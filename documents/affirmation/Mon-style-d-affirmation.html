@@ -57,9 +57,6 @@ label.note{display:block;font-weight:700;margin:12px 0 6px}
 .tri .rangee span{font-size:14px;color:var(--gris);font-weight:700;min-width:110px}
 .tri .rangee button{border:2px solid var(--ligne);background:#fff;border-radius:999px;padding:5px 14px;font-size:15px;font-weight:600}
 .tri .rangee button.pris{border-color:var(--bleu);background:#EAF1F9}
-.tri .retour{margin-top:10px;font-size:15px;border-radius:10px;padding:8px 12px}
-.tri .retour.oui{background:#EEF5E4;color:var(--vert)}
-.tri .retour.pas{background:#FFF6E5;color:#8A5A00}
 .je{display:grid;gap:12px}
 .je .ligne{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
 .je .ligne b{color:var(--bleu)}
@@ -33295,7 +33292,7 @@ while (n === a[++i] && n === a[++i] && n === a[++i] && n === a[++i] && n === a[+
 
 <section id="e2" data-titre="Verbal ou non verbal" hidden>
   <h2>Ce qu'on dit et ce que notre corps dit</h2>
-  <p class="sous">On s'affirme avec des mots (<b>verbal</b>) et avec le corps, le regard ou le ton (<b>non verbal</b>). Pour chaque exemple, choisis tes deux réponses.</p>
+  <p class="sous">On s'affirme avec des mots (<b>verbal</b>) et avec le corps, le regard ou le ton (<b>non verbal</b>). Pour chaque exemple, choisis ce qui te semble juste. Il n'y a pas de bonne ou de mauvaise réponse : on en discutera ensemble.</p>
   <div class="tri" id="tri"></div>
   <div class="carte" style="margin-top:16px">
     <h3>Pendant : une pause pour réfléchir</h3>
@@ -33432,23 +33429,16 @@ function situation(n) {
 document.getElementById('situPrec').onclick = () => situation(Math.max(0, s - 1));
 document.getElementById('situSuiv').onclick = () => s < SITUATIONS.length - 1 ? situation(s + 1) : aller(2);
 
-// ── Tri verbal / non verbal, sain / malsain, avec rétroaction immédiate
+// ── Tri verbal / non verbal, sain / malsain (sans rétroaction : on en discute en classe)
 const zoneTri = document.getElementById('tri');
 TRI.forEach((it, n) => {
   const d = document.createElement('div'); d.className = 'item';
   d.innerHTML = `<p>« ${it.t} »</p>
     <div class="rangee" data-dim="v"><span>C'est…</span><button data-r="V">Verbal</button><button data-r="N">Non verbal</button></div>
-    <div class="rangee" data-dim="s" style="margin-top:6px"><span>C'est une affirmation…</span><button data-r="S">Saine</button><button data-r="M">Malsaine</button></div>
-    <div class="retour" hidden></div>`;
+    <div class="rangee" data-dim="s" style="margin-top:6px"><span>C'est une affirmation…</span><button data-r="S">Saine</button><button data-r="M">Malsaine</button></div>`;
   d.querySelectorAll('.rangee').forEach(r => r.querySelectorAll('button').forEach(b => b.onclick = () => {
     r.querySelectorAll('button').forEach(x => x.classList.toggle('pris', x === b));
     etat.tri[n] = etat.tri[n] || {}; etat.tri[n][r.dataset.dim] = b.dataset.r;
-    const rep = etat.tri[n], ret = d.querySelector('.retour');
-    if (rep.v && rep.s) {
-      const ok = rep.v === it.v && rep.s === it.s; ret.hidden = false;
-      ret.className = 'retour ' + (ok ? 'oui' : 'pas');
-      ret.textContent = (ok ? 'Oui! ' : 'Pas encore : ') + it.pourquoi;
-    }
   }));
   zoneTri.appendChild(d);
 });
@@ -33460,6 +33450,9 @@ function message() {
 }
 
 // ── Bilan
+const MOTS = { V: 'verbal', N: 'non verbal', S: 'saine', M: 'malsaine' };
+const cite = x => x.includes('«') ? x : '« ' + x + ' »';
+const choix = k => { const r = etat.tri[k] || {}; return [r.v, r.s].filter(Boolean).map(x => MOTS[x]).join(', ') || '—'; };
 function bilan() {
   const n = { S: 0, E: 0, A: 0, I: 0 }; Object.values(etat.situ).forEach(k => n[k]++);
   const total = Object.values(n).reduce((x, y) => x + y, 0);
@@ -33469,13 +33462,12 @@ function bilan() {
   document.getElementById('phrase').textContent = !total ? 'Réponds aux situations pour voir ton bilan.'
     : max === 'S' ? 'Dans plusieurs situations, tu choisis déjà l\'affirmation saine. Repère celles où c\'est moins naturel pour toi : c\'est là que tu peux pratiquer.'
     : `Dans ces situations, ta réaction la plus fréquente est : ${TYPES[max][0].toLowerCase()}. C'est une habitude, pas une identité : l'affirmation saine se pratique, une situation à la fois.`;
-  const tri = TRI.filter((it, k) => etat.tri[k] && etat.tri[k].v === it.v && etat.tri[k].s === it.s).length;
   const L = [
     'MON STYLE D\'AFFIRMATION · bilan', '',
     'Avant : je me sens ' + ((etat.puces.avantSent || ['—'])[0]).toLowerCase() + ' quand je pense à m\'affirmer.',
     'Pour moi, s\'affirmer, c\'est : ' + (etat.champs.avantDef || '—'), '',
     'Mes réactions dans 12 situations :', ...Object.keys(TYPES).map(k => '  ' + TYPES[k][0] + ' : ' + n[k]), '',
-    'Verbal ou non verbal : ' + tri + ' exemples bien classés sur ' + TRI.length + '.',
+    'Verbal ou non verbal, mes choix :', ...TRI.map((it, k) => '  ' + cite(it.t) + ' : ' + choix(k)),
     'Ce qui m\'a fait réfléchir : ' + (etat.champs.pendant || '—'), '',
     'Ce qui me freine parfois : ' + ((etat.puces.freins || []).join(', ') || '—') + (etat.champs.freinAutre ? ' · ' + etat.champs.freinAutre : ''), '',
     'Mon message au « je » : ' + document.getElementById('apercu').textContent, '',
@@ -33514,7 +33506,6 @@ document.getElementById('telecharger').onclick = async function () {
       rows: Object.keys(TYPES).map(k => new TableRow({ children: [
         new TableCell({ width: { size: 6500, type: WidthType.DXA }, shading: { type: ShadingType.CLEAR, color: 'auto', fill: COUL[k] }, children: [p([t(TYPES[k][0], { bold: true, color: 'FFFFFF' })], { spacing: { after: 0 } })] }),
         new TableCell({ width: { size: 2500, type: WidthType.DXA }, children: [p([t(n[k] + ' sur ' + SITUATIONS.length, { bold: true })], { spacing: { after: 0 } })] }) ] })) });
-    const tri = TRI.filter((it, k) => etat.tri[k] && etat.tri[k].v === it.v && etat.tri[k].s === it.s).length;
     const prenom = document.getElementById('prenom').value.trim();
     const jour = new Date().toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
     const doc = new Document({ creator: prenom || 'Élève', title: 'Mon style d\'affirmation : bilan', sections: [{ children: [
@@ -33526,7 +33517,7 @@ document.getElementById('telecharger').onclick = async function () {
       titre('Mes réactions dans les 12 situations'), table,
       p(document.getElementById('phrase').textContent, { spacing: { before: 120, after: 100 } }),
       titre('Verbal ou non verbal'),
-      p('Exemples bien classés : ' + tri + ' sur ' + TRI.length + '.'),
+      ...TRI.map((it, k) => p([t(cite(it.t) + ' : ', { italics: true }), t(choix(k))], { spacing: { after: 60 } })),
       ...champ('La situation qui m\'a fait le plus réfléchir, et pourquoi :', etat.champs.pendant),
       titre('Ce qui me freine parfois'),
       p((etat.puces.freins || []).join(', ') || '—'),

@@ -4,14 +4,15 @@ const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthT
   HeadingLevel, BorderStyle, LevelFormat, Footer, PageNumber, TableLayoutType, ImageRun, VerticalAlign, ExternalHyperlink } = require('docx');
 
 const C = { bleu: '004983', bleu2: '1F64A6', lime: '7AA32B', encre: '1A1D24', gris: '596273', ligne: 'C9CFD8', pale: 'EEF4E4' };
-const FONT = 'Calibri', W = 9360;
-const t = (text, o = {}) => new TextRun({ text, font: FONT, ...o });
+const { CORPS, DEMI, TITRE, fonts } = require('./polices');
+const FONT = CORPS, W = 9360;
+const t = (text, o = {}) => { const { bold, ...r } = o; return new TextRun({ text, font: bold ? DEMI : FONT, ...r }); };
 const rich = (s, o = {}) => s.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(x => x.startsWith('**') ? t(x.slice(2, -2), { bold: true, ...o }) : t(x, o));
 const p = (s, o = {}) => new Paragraph({ children: typeof s === 'string' ? rich(s) : s, spacing: { after: 100, line: 276 }, ...o });
 const puce = s => new Paragraph({ children: rich(s), numbering: { reference: 'puces', level: 0 }, spacing: { after: 50, line: 264 } });
-const h1 = s => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [t(s)], spacing: { before: 280, after: 120 }, keepNext: true,
+const h1 = s => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun({ text: s, font: TITRE, size: 28, color: C.bleu })], spacing: { before: 280, after: 120 }, keepNext: true,
   border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: C.lime, space: 4 } } });
-const h2 = s => new Paragraph({ heading: HeadingLevel.HEADING_2, children: [t(s)], spacing: { before: 180, after: 60 }, keepNext: true });
+const h2 = s => new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun({ text: s, font: TITRE, size: 22, color: C.bleu2 })], spacing: { before: 180, after: 60 }, keepNext: true });
 const NONE = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
 const fine = { style: BorderStyle.SINGLE, size: 4, color: C.ligne };
 const grid = { top: fine, bottom: fine, left: fine, right: fine, insideHorizontal: fine, insideVertical: fine };
@@ -37,9 +38,9 @@ const NOTIONS = [
 
 const doc = new Document({
   creator: 'Conseillère pédagogique, CFGA De La Jonquière', title: 'Le personnage du groupe : guide d\'accompagnement',
-  styles: { default: { document: { run: { font: FONT, size: 22, color: C.encre } } }, paragraphStyles: [
-    { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 28, bold: true, color: C.bleu }, paragraph: { outlineLevel: 0 } },
-    { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 23, bold: true, color: C.bleu2 }, paragraph: { outlineLevel: 1 } }] },
+  fonts, styles: { default: { document: { run: { font: FONT, size: 20, color: C.encre } } }, paragraphStyles: [
+    { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: TITRE, size: 28, color: C.bleu }, paragraph: { outlineLevel: 0 } },
+    { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: TITRE, size: 22, color: C.bleu2 }, paragraph: { outlineLevel: 1 } }] },
   numbering: { config: [{ reference: 'puces', levels: [{ level: 0, format: LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 300, hanging: 220 } } } }] }] },
   sections: [{
     properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1000, bottom: 1000, left: 1440, right: 1440 } } },
@@ -47,13 +48,13 @@ const doc = new Document({
     children: [
       new Paragraph({ children: [new ImageRun({ type: 'png', data: fs.readFileSync(path.join(__dirname, 'logo-160.png')), transformation: { width: 72, height: 72 } })], spacing: { after: 100 } }),
       p([t('PARTICIPATION SOCIALE · RÉVISION EN ÉQUIPE', { bold: true, size: 18, color: C.lime, characterSpacing: 30 })], { spacing: { after: 40 } }),
-      p([t('Le personnage du groupe', { bold: true, size: 44, color: C.bleu })], { spacing: { after: 40 } }),
+      p([new TextRun({ text: 'Le personnage du groupe', font: TITRE, size: 44, color: C.bleu })], { spacing: { after: 40 } }),
       p([t('Guide d\'accompagnement', { italics: true, size: 22, color: C.gris })], { spacing: { after: 200 } }),
 
       encadre('En bref', [
         'Les élèves révisent trois notions, **une couleur à la fois** : les **traits de personnalité**, les **habiletés** et les **expériences**. Le groupe invente ensemble un personnage fictif, **Alex**, puis lui donne vie.',
-        'Pour chaque couleur : **révision en grand groupe** (on clique sur chaque carré pour voir des exemples), puis **travail en équipe de deux** sur la carte d\'Alex. À la fin, chaque élève fait **son propre portrait** sur une feuille imprimée, avec les mêmes carrés.',
-        '**Durée :** environ 75 minutes pour Alex, et 20 minutes pour le portrait personnel (même période ou suivante). **Matériel :** TNI, portables, le PowerPoint dans les Fichiers de l\'équipe Teams, la feuille « Mon portrait » imprimée.',
+        'Pour chaque couleur : **révision en grand groupe** (on clique sur chaque carré pour voir des exemples et on ajoute les idées du groupe), **travail en équipe de deux** sur la carte d\'Alex, puis **consensus** : le groupe choisit ce qu\'il garde. À la fin, chaque élève fait **son propre portrait** sur une feuille imprimée, avec les mêmes carrés.',
+        '**Un seul PowerPoint pour les deux groupes :** les deux cours construisent le même Alex, dans le même fichier. **Durée :** environ 85 minutes pour Alex, et 20 minutes pour le portrait personnel. **Matériel :** TNI, portables, le PowerPoint dans les Fichiers de l\'équipe Teams, la feuille « Mon portrait » imprimée.',
       ]),
 
       h1('1. Les notions révisées'),
@@ -66,20 +67,20 @@ const doc = new Document({
       p('Chaque carré mène à un visuel d\'exemples pensés pour des jeunes de 16 à 24 ans : avoir son appart, obtenir son permis, un emploi au dépanneur, la maison des jeunes, etc. Les élèves ne reformulent jamais les définitions : ils les appliquent directement à Alex, puis à eux-mêmes.', { spacing: { before: 100, after: 100 } }),
 
       h1('2. Avant l\'activité'),
-      puce('**Une copie du PowerPoint par cours.** Les deux groupes (environ 9 élèves chacun) ont chacun leur Alex : déposer une copie dans les Fichiers de chaque équipe Teams, par exemple « Alex, cours du mardi » et « Alex, cours du jeudi ».'),
-      puce('**Former les équipes :** 4 équipes de deux et 1 équipe de trois par cours. Le PowerPoint contient 5 cartes par couleur (Équipe 1 à 5). Avec moins d\'élèves, on laisse simplement les cartes en trop vides.'),
-      puce('**Imprimer** la feuille « Mon portrait », une par élève (4 pages, recto verso possible).'),
+      puce('**Un seul PowerPoint pour tout le monde.** Le déposer une seule fois dans les Fichiers de l\'équipe Teams. Les deux groupes y travaillent : le premier cours lance Alex, le deuxième le découvre et le complète.'),
+      puce('**Former les équipes :** 9 équipes de deux pour les 18 élèves. Le PowerPoint contient 9 cartes par couleur (Équipe 1 à 9). Exemple : les équipes 1 à 5 pour le premier cours, 6 à 9 pour le deuxième. Les élèves écrivent leurs prénoms sur leur carte. Les cartes en trop restent vides.'),
+      puce('**Imprimer** la feuille « Mon portrait » (PDF), une par élève : 4 pages, une couleur par page, recto verso possible.'),
       puce('**Tester les liens au TNI :** en mode diaporama, un clic sur un carré ouvre les exemples, et le bouton « Retour à la révision » ramène au tableau des carrés.'),
 
       h1('3. Déroulement'),
       tableau([2100, 1100, 6160], ['Moment', 'Durée', 'Ce qui se passe'], [
         ['**Qui est Alex?**', '5 min', 'Le groupe décide à main levée l\'âge d\'Alex, ce qu\'Alex vit en ce moment, ce qu\'Alex adore et un détail de plus. On tape les réponses dans la diapo 1.'],
         ['**Comment ça marche**', '2 min', 'On présente le rythme : révision ensemble, travail en équipe de deux, puis, plus tard, chacun pour soi.'],
-        [['**Traits de personnalité**', '1F64A6'], '20 min', '**Révision (7 min) :** on clique sur Aspirations, Champs d\'intérêt et Tempérament; on lit les exemples, les élèves en ajoutent. **En équipe (13 min) :** chaque équipe remplit sa carte « Traits de personnalité d\'Alex ». Les boutons « Exemples » restent accessibles.'],
-        [['**Habiletés**', '5E8A1E'], '20 min', 'Même rythme : révision des cinq carrés, puis carte d\'équipe.'],
-        [['**Expériences**', 'B7790B'], '18 min', 'Même rythme : révision des quatre carrés, puis carte d\'équipe.'],
-        ['**Alex prend forme**', '10 min', 'On fait défiler les cartes des équipes. Pour chaque couleur, le groupe retient deux ou trois idées, tapées dans la dernière diapo.'],
-        ['**Mon portrait**', '20 min', 'Chaque élève remplit sa feuille : les mêmes carrés, appliqués à soi. Les exemples sont imprimés sous chaque carré. Personne ne lit la feuille d\'un·e autre sans son accord.'],
+        [['**Traits de personnalité**', '1F64A6'], '22 min', '**Révision (7 min) :** on clique sur Aspirations, Champs d\'intérêt et Tempérament; on lit les exemples et on tape les idées du groupe dans la zone « Nos idées à nous ». **En équipe (10 min) :** chaque équipe remplit sa carte « Traits de personnalité d\'Alex ». Les boutons « Exemples » restent accessibles. **Consensus (5 min) :** on relit les cartes et on tape, dans la diapo « notre version », ce que le groupe garde.'],
+        [['**Habiletés**', '5E8A1E'], '24 min', 'Même rythme : révision des cinq carrés, carte d\'équipe, consensus.'],
+        [['**Expériences**', 'B7790B'], '22 min', 'Même rythme : révision des quatre carrés, carte d\'équipe, consensus.'],
+        ['**Alex prend forme**', '8 min', 'À partir des trois diapos de consensus, le groupe résume Alex en deux ou trois idées par couleur, tapées dans la dernière diapo. Le deuxième cours peut relire ce que le premier a écrit et le compléter.'],
+        ['**Mon portrait**', '20 min', 'Chaque élève remplit sa feuille : les mêmes carrés, appliqués à soi, avec des exemples sous chaque carré et une échelle à encercler pour le tempérament. Personne ne lit la feuille d\'un·e autre sans son accord.'],
       ]),
 
       h1('4. Pour relancer une équipe'),
@@ -97,7 +98,8 @@ const doc = new Document({
 
       h1('6. Points de vigilance'),
       puce('**Alex d\'abord, soi ensuite :** le personnage fictif permet de réviser sans s\'exposer. Dans « Mon portrait », chaque élève choisit ce qu\'il ou elle partage.'),
-      puce('**Une carte incomplète** n\'est pas une erreur : « pas encore ». Pendant « Alex prend forme », le groupe peut l\'enrichir ensemble.'),
+      puce('**Une carte incomplète** n\'est pas une erreur : « pas encore ». Pendant le consensus, le groupe peut l\'enrichir ensemble.'),
+      puce('**Deux groupes, un seul Alex :** au début du deuxième cours, prendre deux minutes pour relire ce que le premier groupe a écrit. Les élèves ajoutent leurs idées sans effacer celles des autres.'),
       puce('**Le tempérament** se décrit en nuances : « plutôt calme », « un peu des deux ». Les barres du visuel d\'exemples aident à le montrer.'),
       puce('**Une équipe bloquée** suit l\'autonomie en cascade : cliquer sur « Exemples », regarder la carte d\'une autre équipe, demander à un·e pair, puis à la personne qui anime.'),
 

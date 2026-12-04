@@ -87,7 +87,7 @@ const doc = new Document({
       tableau([2500, 3360, 3500], ['Étape du questionnaire', 'Ce que fait l\'élève', 'Savoir visé'], [
         ['1. Avant', 'Dit comment il ou elle se sent face à l\'affirmation et la définit avec ses mots.', 'Objectivation de départ'],
         ['2. Situations', 'Choisit sa réaction dans 12 situations de la vie adulte (plateau, voisin, médecin, amis, famille).', 'Manifestations saines et malsaines : effacement, agressivité, inopportunité'],
-        ['3. Verbal ou non verbal', 'Classe 8 exemples et reçoit une rétroaction immédiate.', 'Types : verbale, non verbale; saine, malsaine'],
+        ['3. Verbal ou non verbal', 'Classe 8 exemples selon ce qui lui semble juste, sans rétroaction : les choix sont repris en discussion.', 'Types : verbale, non verbale; saine, malsaine'],
         ['4. Ce qui me freine', 'Coche ses obstacles et donne un exemple.', 'Obstacles à l\'affirmation'],
         ['5. Message au « je »', 'Rédige un message pour une vraie situation et lit cinq stratégies.', 'Stratégies d\'affirmation'],
         ['6. Bilan', 'Voit son profil, répond aux questions d\'objectivation, puis copie ou télécharge son bilan.', 'Outil facilitateur : questionnaire'],
