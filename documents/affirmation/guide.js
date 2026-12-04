@@ -66,7 +66,7 @@ const doc = new Document({
       encadre('En bref', [
         'Le questionnaire se fait **en autonomie, sur portable, en 20 minutes environ**. Il est **anonyme** : rien n\'est envoyé ni enregistré.',
         'Il aide les élèves à **différencier les types d\'affirmation de soi**, à reconnaître leurs **obstacles** et à pratiquer une **stratégie** : le message au « je ».',
-        'À la fin, l\'élève **copie son bilan dans son carnet**. C\'est un outil d\'exploration, pas une évaluation.',
+        'À la fin, l\'élève **copie son bilan dans son carnet** ou le **télécharge en Word** pour le remettre dans un devoir Teams. C\'est un outil d\'exploration, pas une évaluation.',
       ]),
 
       h1('1. Ce que dit le programme officiel'),
@@ -90,7 +90,7 @@ const doc = new Document({
         ['3. Verbal ou non verbal', 'Classe 8 exemples et reçoit une rétroaction immédiate.', 'Types : verbale, non verbale; saine, malsaine'],
         ['4. Ce qui me freine', 'Coche ses obstacles et donne un exemple.', 'Obstacles à l\'affirmation'],
         ['5. Message au « je »', 'Rédige un message pour une vraie situation et lit cinq stratégies.', 'Stratégies d\'affirmation'],
-        ['6. Bilan', 'Voit son profil, répond aux questions d\'objectivation et copie son bilan.', 'Outil facilitateur : questionnaire'],
+        ['6. Bilan', 'Voit son profil, répond aux questions d\'objectivation, puis copie ou télécharge son bilan.', 'Outil facilitateur : questionnaire'],
       ]),
       p(' ', { spacing: { after: 40 } }),
       p('Les quatre réponses de chaque situation correspondent toujours à une affirmation saine, à l\'effacement, à l\'agressivité et à une réaction au mauvais moment (inopportunité). Leur ordre est mélangé pour éviter de deviner la réponse attendue.'),
@@ -105,8 +105,17 @@ const doc = new Document({
       puce('Pendant : « Quelle situation vous a fait le plus réfléchir? Pourquoi? »'),
       puce('Après : « Dans quelle situation de votre vie aimeriez-vous essayer votre message au « je »? »'),
 
-      h1('4. Activités associées', true),
-      p('Chaque activité s\'appuie sur un savoir prescrit et se fait dans le carnet de l\'élève.'),
+      h2('Remettre le bilan dans un devoir Teams'),
+      p('Le bouton « Télécharger mon bilan (Word) » produit un document au nom de l\'élève, avec toutes ses réponses. Le prénom est facultatif, et le questionnaire prévient l\'élève que l\'enseignant·e lira le bilan remis.'),
+      p('**Pour créer le devoir :**', { spacing: { after: 40 } }),
+      puce('Dans l\'équipe Teams de la classe, ouvrir l\'onglet **Devoirs**, puis **Créer** et **Devoir**.'),
+      puce('Titre suggéré : « Mon style d\'affirmation ». Coller les consignes et le lien du questionnaire dans les instructions.'),
+      puce('Dans les paramètres, choisir de **publier les notifications dans le canal Réseau social sain**, pour que le devoir y apparaisse.'),
+      puce('Ne pas attribuer de points : c\'est une démarche d\'exploration. Une date d\'échéance souple convient.'),
+      p('**Ce que fait l\'élève :** faire le questionnaire, télécharger son bilan, ouvrir le devoir, cliquer sur **Ajouter un travail**, puis **Charger à partir de cet appareil**, choisir le fichier « Bilan-affirmation » et cliquer sur **Remettre**.', { spacing: { before: 60 } }),
+
+      h1('4. Activités associées'),
+      p('Chaque activité s\'appuie sur un savoir prescrit et se fait dans le carnet de l\'élève.', { keepNext: true }),
       tableau([2500, 2400, 4460], ['Activité', 'Savoir visé', 'Déroulement et exemples'], ACTIVITES.map(a => [`**${a[0]}**`, a[1], a[2]])),
 
       h1('5. Sources'),

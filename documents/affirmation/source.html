@@ -97,7 +97,7 @@ label.note{display:block;font-weight:700;margin:12px 0 6px}
     <h3>Ce qu'il faut savoir</h3>
     <p>• C'est <b>anonyme</b> : tu n'écris pas ton nom, et rien n'est envoyé à personne.</p>
     <p>• Réponds selon ce que tu <b>ferais vraiment</b>, pas selon ce qu'il faudrait faire.</p>
-    <p>• À la fin, tu pourras <b>copier ton bilan</b> dans ton carnet.</p>
+    <p>• À la fin, tu pourras <b>copier ton bilan</b> dans ton carnet, ou le <b>télécharger</b> pour le remettre à ton enseignant·e. Si tu le remets, ton enseignant·e pourra le lire : écris seulement ce que tu es à l'aise de partager.</p>
     <p>• Durée : environ 20 minutes.</p>
   </div>
   <div class="carte">
@@ -195,10 +195,13 @@ label.note{display:block;font-weight:700;margin:12px 0 6px}
     <div class="cascade"><span>1. Relire mes traces</span><span>2. Pratiquer seul·e mon message au « je »</span><span>3. En parler à un·e pair</span><span>4. Voir une personne-ressource du centre</span><span>5. Demander à mon enseignant·e</span></div>
   </div>
   <div class="carte pas-imprimer">
-    <h3>Garder mon bilan</h3>
-    <p>Copie ton bilan et colle-le dans ton carnet. Quand tu fermes la page, tes réponses s'effacent.</p>
+    <h3>Garder ou remettre mon bilan</h3>
+    <p>Copie ton bilan dans ton carnet, ou télécharge-le en Word pour le remettre à ton enseignant·e (par exemple dans un devoir Teams). Quand tu fermes la page, tes réponses s'effacent.</p>
+    <label class="note" for="prenom">Mon prénom <span style="font-weight:400;color:var(--gris)">(seulement si je remets mon bilan : mon enseignant·e pourra le lire)</span></label>
+    <input id="prenom" autocomplete="off" style="border:2px solid var(--ligne);border-radius:10px;padding:10px 12px;font-size:17px;width:100%;max-width:360px">
     <div class="nav" style="justify-content:flex-start;flex-wrap:wrap">
-      <button class="btn lime" id="copier">Copier mon bilan</button>
+      <button class="btn lime" id="telecharger">Télécharger mon bilan (Word)</button>
+      <button class="btn sec" id="copier">Copier mon bilan</button>
       <button class="btn sec" onclick="window.print()">Imprimer</button>
       <button class="btn sec" id="effacer">Effacer et recommencer</button>
     </div>
@@ -212,6 +215,7 @@ label.note{display:block;font-weight:700;margin:12px 0 6px}
 const TYPES = { S: ['Affirmation saine', 'var(--S)'], E: ['Effacement', 'var(--E)'], A: ['Agressivité', 'var(--A)'], I: ['Au mauvais moment', 'var(--I)'] };
 const SITUATIONS = __SITUATIONS__;
 const TRI = __TRI__;
+const DOCX_SRC = 'docx.js'; // bibliothèque Word, chargée seulement au besoin
 
 const etat = { situ: {}, tri: {}, puces: {}, champs: {} };
 const sections = [...document.querySelectorAll('main > section')];
@@ -313,6 +317,60 @@ document.getElementById('copier').onclick = function () {
   if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(() => fin(true), () => { ta.select(); fin(false); }); else { ta.select(); fin(false); }
 };
 document.getElementById('effacer').onclick = () => location.reload();
+
+// ── Bilan en Word, à remettre à l'enseignant·e
+function chargerDocx() {
+  if (window.docx) return Promise.resolve();
+  return new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = DOCX_SRC; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
+}
+document.getElementById('telecharger').onclick = async function () {
+  const b = this, txt = b.textContent; b.textContent = 'Préparation…';
+  try {
+    await chargerDocx(); bilan();
+    const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ShadingType, BorderStyle } = window.docx;
+    const F = 'Calibri', t = (x, o = {}) => new TextRun({ text: x, font: F, ...o });
+    const p = (k, o = {}) => new Paragraph({ children: Array.isArray(k) ? k : [t(k)], spacing: { after: 100 }, ...o });
+    const titre = x => new Paragraph({ children: [t(x, { bold: true, size: 26, color: '004983' })], spacing: { before: 240, after: 80 },
+      border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: '7AA32B', space: 3 } } });
+    const champ = (q, r) => [p([t(q, { bold: true })], { spacing: { after: 40 } }), p(r || '—')];
+    const n = { S: 0, E: 0, A: 0, I: 0 }; Object.values(etat.situ).forEach(k => n[k]++);
+    const COUL = { S: '5E8A1E', E: '5B7FA6', A: 'C0502F', I: 'B7790B' };
+    const fine = { style: BorderStyle.SINGLE, size: 4, color: 'C9CFD8' };
+    const table = new Table({ width: { size: 9000, type: WidthType.DXA }, columnWidths: [6500, 2500],
+      borders: { top: fine, bottom: fine, left: fine, right: fine, insideHorizontal: fine, insideVertical: fine },
+      rows: Object.keys(TYPES).map(k => new TableRow({ children: [
+        new TableCell({ width: { size: 6500, type: WidthType.DXA }, shading: { type: ShadingType.CLEAR, color: 'auto', fill: COUL[k] }, children: [p([t(TYPES[k][0], { bold: true, color: 'FFFFFF' })], { spacing: { after: 0 } })] }),
+        new TableCell({ width: { size: 2500, type: WidthType.DXA }, children: [p([t(n[k] + ' sur ' + SITUATIONS.length, { bold: true })], { spacing: { after: 0 } })] }) ] })) });
+    const tri = TRI.filter((it, k) => etat.tri[k] && etat.tri[k].v === it.v && etat.tri[k].s === it.s).length;
+    const prenom = document.getElementById('prenom').value.trim();
+    const jour = new Date().toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
+    const doc = new Document({ creator: prenom || 'Élève', title: 'Mon style d\'affirmation : bilan', sections: [{ children: [
+      p([t('Mon style d\'affirmation', { bold: true, size: 40, color: '004983' })], { spacing: { after: 40 } }),
+      p([t('Bilan' + (prenom ? ' de ' + prenom : '') + ' · ' + jour, { italics: true, color: '596273' })], { spacing: { after: 200 } }),
+      titre('Avant'),
+      ...champ('Quand je pense à m\'affirmer, je me sens :', (etat.puces.avantSent || [])[0]),
+      ...champ('Pour moi, s\'affirmer, c\'est :', etat.champs.avantDef),
+      titre('Mes réactions dans les 12 situations'), table,
+      p(document.getElementById('phrase').textContent, { spacing: { before: 120, after: 100 } }),
+      titre('Verbal ou non verbal'),
+      p('Exemples bien classés : ' + tri + ' sur ' + TRI.length + '.'),
+      ...champ('La situation qui m\'a fait le plus réfléchir, et pourquoi :', etat.champs.pendant),
+      titre('Ce qui me freine parfois'),
+      p((etat.puces.freins || []).join(', ') || '—'),
+      ...(etat.champs.freinAutre ? champ('Autre frein ou exemple :', etat.champs.freinAutre) : []),
+      titre('Mon message au « je »'),
+      p([t(document.getElementById('apercu').textContent, { italics: true })]),
+      titre('Après'),
+      ...champ('Ce que je retiens :', etat.champs.apresRetiens),
+      ...champ('Une situation où je veux essayer de m\'affirmer sainement :', etat.champs.apresEssai),
+    ] }] });
+    const blob = new Blob([await Packer.toBlob(doc)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'Bilan-affirmation' + (prenom ? '-' + prenom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9-]+/g, '-') : '') + '.docx'; document.body.appendChild(a); a.click(); a.remove();
+    b.textContent = 'Téléchargé!';
+  } catch (e) { b.textContent = 'Réessaie dans un instant'; }
+  setTimeout(() => b.textContent = txt, 2500);
+};
 document.querySelectorAll('[data-champ]').forEach(c => c.addEventListener('input', () => { if (etape === sections.length - 1) bilan(); }));
 aller(0);
 </script>

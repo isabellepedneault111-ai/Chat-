@@ -78,7 +78,12 @@ for k, v in {'__LOGO__': base64.b64encode((ici / 'logo-160.png').read_bytes()).d
              '__SITUATIONS__': json.dumps(SITUATIONS, ensure_ascii=False),
              '__TRI__': json.dumps(TRI, ensure_ascii=False)}.items():
     assert k in s, k; s = s.replace(k, v)
-(ici / 'Mon-style-d-affirmation.html').write_text(s)
+import shutil
+lib = pathlib.Path('/opt/node-tools/node_modules/docx/dist/index.iife.js').read_text()
+# Fichier autonome : la bibliothèque Word est intégrée, il fonctionne sans Internet
+(ici / 'Mon-style-d-affirmation.html').write_text(s.replace('</head>', '<script>' + lib + '</script>\n</head>'))
+# Site : la bibliothèque est un fichier à part, chargé seulement quand l'élève télécharge son bilan
 (ici / 'site').mkdir(exist_ok=True)
 (ici / 'site' / 'index.html').write_text(s)
+shutil.copy('/opt/node-tools/node_modules/docx/dist/index.iife.js', ici / 'site' / 'docx.js')
 print('ok', len(s) // 1024, 'Ko')
