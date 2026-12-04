@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon style d'affirmation</title>
+<style>
+/* Questionnaire d'exploration sur l'affirmation de soi, pour les élèves sur portable.
+   Rien n'est envoyé ni enregistré : tout reste dans la page jusqu'à ce qu'on la ferme. */
+:root{
+  --bleu:#004983; --bleu2:#1F64A6; --lime:#7AA32B; --vert:#5E8A1E; --encre:#1A1D24; --gris:#596273;
+  --ligne:#D5DAE1; --fond:#F4F6F9; --blanc:#fff;
+  --S:#5E8A1E; --E:#5B7FA6; --A:#C0502F; --I:#B7790B;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Calibri,"Helvetica Neue",Arial,sans-serif;background:var(--fond);color:var(--encre);font-size:18px;line-height:1.5}
+button,textarea,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+header{background:#fff;border-bottom:4px solid var(--lime);padding:12px 20px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5}
+header img{width:52px;height:52px}
+header h1{font-size:22px;color:var(--bleu);line-height:1.15}
+header h1 small{display:block;font-size:14px;color:var(--gris);font-weight:600}
+.progres{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.progres button{border:2px solid var(--ligne);background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;color:var(--gris)}
+.progres button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+.progres button.fait{border-color:var(--lime);color:var(--vert)}
+main{max-width:920px;margin:0 auto;padding:26px 20px 80px}
+section[hidden]{display:none!important}
+h2{font-size:30px;color:var(--bleu);line-height:1.2;margin-bottom:6px}
+.sous{color:var(--gris);margin-bottom:20px}
+.carte{background:#fff;border:1px solid var(--ligne);border-radius:16px;padding:22px 24px;margin-bottom:16px}
+.carte h3{font-size:20px;color:var(--bleu);margin-bottom:10px}
+textarea{width:100%;min-height:96px;border:2px solid var(--ligne);border-radius:12px;padding:12px;font-size:17px;resize:vertical;background:#FBFCFD}
+textarea:focus{border-color:var(--lime);outline:none}
+label.note{display:block;font-weight:700;margin:12px 0 6px}
+.choix{display:grid;gap:10px}
+.choix button{text-align:left;border:2px solid var(--ligne);background:#fff;border-radius:12px;padding:12px 16px;font-size:17px;line-height:1.4}
+.choix button:hover{border-color:var(--bleu2)}
+.choix button.pris{border-color:var(--bleu);background:#EAF1F9;font-weight:600}
+.puces{display:flex;flex-wrap:wrap;gap:10px}
+.puces button{border:2px solid var(--ligne);background:#fff;border-radius:999px;padding:8px 16px;font-size:16px;font-weight:600}
+.puces button.pris{border-color:var(--lime);background:#EEF5E4;color:var(--vert)}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.btn{border:none;border-radius:12px;padding:13px 22px;font-weight:700;font-size:17px;background:var(--bleu);color:#fff}
+.btn.sec{background:#fff;color:var(--bleu);border:2px solid var(--bleu)}
+.btn.lime{background:var(--vert)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.situ .compte{font-size:15px;font-weight:700;color:var(--lime);letter-spacing:.06em;text-transform:uppercase}
+.situ .texte{font-size:22px;font-weight:600;margin:6px 0 16px;line-height:1.4}
+.barre{height:10px;background:var(--fond);border-radius:6px;overflow:hidden;margin-bottom:18px}
+.barre i{display:block;height:100%;background:var(--lime);transition:width .3s}
+.tri{display:grid;gap:12px}
+.tri .item{border:2px solid var(--ligne);border-radius:12px;padding:14px 16px;background:#fff}
+.tri .item p{font-weight:600;margin-bottom:10px}
+.tri .rangee{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tri .rangee span{font-size:14px;color:var(--gris);font-weight:700;min-width:110px}
+.tri .rangee button{border:2px solid var(--ligne);background:#fff;border-radius:999px;padding:5px 14px;font-size:15px;font-weight:600}
+.tri .rangee button.pris{border-color:var(--bleu);background:#EAF1F9}
+.tri .retour{margin-top:10px;font-size:15px;border-radius:10px;padding:8px 12px}
+.tri .retour.oui{background:#EEF5E4;color:var(--vert)}
+.tri .retour.pas{background:#FFF6E5;color:#8A5A00}
+.je{display:grid;gap:12px}
+.je .ligne{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+.je .ligne b{color:var(--bleu)}
+.je input{border:2px solid var(--ligne);border-radius:10px;padding:10px 12px;font-size:17px;width:100%}
+.je input:focus{border-color:var(--lime);outline:none}
+.apercu{background:#EAF1F9;border-left:6px solid var(--bleu);border-radius:0 12px 12px 0;padding:14px 18px;font-size:19px;font-style:italic;margin-top:14px}
+.profil{display:grid;gap:12px}
+.profil .l{display:grid;grid-template-columns:190px 1fr 40px;gap:12px;align-items:center;font-weight:700}
+.profil .b{height:22px;background:var(--fond);border-radius:8px;overflow:hidden}
+.profil .b i{display:block;height:100%;border-radius:8px}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.type{border-radius:14px;padding:16px 18px;color:#fff}
+.type h4{font-size:19px;margin-bottom:4px}
+.type p{font-size:15.5px;line-height:1.45}
+.type small{display:block;margin-top:6px;font-size:14px;opacity:.92}
+.cascade{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cascade span{background:var(--fond);border-radius:999px;padding:6px 12px;font-size:15px;font-weight:600}
+.discret{font-size:14px;color:var(--gris)}
+@media (max-width:640px){.types{grid-template-columns:1fr}.profil .l{grid-template-columns:120px 1fr 30px}.je .ligne{grid-template-columns:1fr}.progres{display:none}}
+@media print{header .progres,.nav,.pas-imprimer{display:none!important}body{background:#fff}section{display:none!important}#bilan{display:block!important}.carte{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <img src="data:image/png;base64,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" alt="CFGA De La Jonquière">
+  <h1>Mon style d'affirmation<small>Questionnaire d'exploration · Participation sociale</small></h1>
+  <nav class="progres" id="progres" aria-label="Étapes"></nav>
+</header>
+<main>
+
+<section id="e0" data-titre="Avant">
+  <h2>Bienvenue!</h2>
+  <p class="sous">Ce questionnaire t'aide à découvrir comment tu t'affirmes dans différentes situations. Il n'y a pas de bonne ou de mauvaise personne : seulement des façons de faire qu'on peut choisir et pratiquer.</p>
+  <div class="carte">
+    <h3>Ce qu'il faut savoir</h3>
+    <p>• C'est <b>anonyme</b> : tu n'écris pas ton nom, et rien n'est envoyé à personne.</p>
+    <p>• Réponds selon ce que tu <b>ferais vraiment</b>, pas selon ce qu'il faudrait faire.</p>
+    <p>• À la fin, tu pourras <b>copier ton bilan</b> dans ton carnet.</p>
+    <p>• Durée : environ 20 minutes.</p>
+  </div>
+  <div class="carte">
+    <h3>Avant de commencer</h3>
+    <p>Quand je pense à « m'affirmer », je me sens…</p>
+    <div class="puces" data-groupe="avantSent" style="margin-top:10px">
+      <button>À l'aise</button><button>Un peu mélangé·e</button><button>Mal à l'aise</button><button>Je ne sais pas encore</button>
+    </div>
+    <label class="note" for="avantDef">Pour moi, s'affirmer, c'est…</label>
+    <textarea id="avantDef" data-champ="avantDef" placeholder="Écris avec tes mots. Il n'y a pas de mauvaise réponse."></textarea>
+  </div>
+  <div class="nav"><span></span><button class="btn" data-va="1">Commencer →</button></div>
+</section>
+
+<section id="e1" data-titre="Situations" hidden>
+  <h2>Que ferais-tu?</h2>
+  <p class="sous">Pour chaque situation, choisis la réaction qui te ressemble le plus.</p>
+  <div class="barre"><i id="barreSitu"></i></div>
+  <div class="carte situ" id="situ"></div>
+  <div class="nav"><button class="btn sec" id="situPrec">← Précédente</button><button class="btn" id="situSuiv" disabled>Suivante →</button></div>
+</section>
+
+<section id="e2" data-titre="Verbal ou non verbal" hidden>
+  <h2>Ce qu'on dit et ce que notre corps dit</h2>
+  <p class="sous">On s'affirme avec des mots (<b>verbal</b>) et avec le corps, le regard ou le ton (<b>non verbal</b>). Pour chaque exemple, choisis tes deux réponses.</p>
+  <div class="tri" id="tri"></div>
+  <div class="carte" style="margin-top:16px">
+    <h3>Pendant : une pause pour réfléchir</h3>
+    <label class="note" for="pendant">Quelle situation t'a fait le plus réfléchir jusqu'ici? Pourquoi?</label>
+    <textarea id="pendant" data-champ="pendant"></textarea>
+  </div>
+  <div class="nav"><button class="btn sec" data-va="1">← Retour</button><button class="btn" data-va="3">Suivant →</button></div>
+</section>
+
+<section id="e3" data-titre="Ce qui me freine" hidden>
+  <h2>Ce qui me freine parfois</h2>
+  <p class="sous">Tout le monde a des freins. Les reconnaître, c'est déjà un pas. Choisis ceux qui te ressemblent, autant que tu veux.</p>
+  <div class="carte">
+    <div class="puces" data-groupe="freins" data-multi="1">
+      <button>La peur de ne pas être aimé·e</button><button>La peur de déplaire</button><button>La peur de blesser l'autre</button><button>La peur de perdre la personne</button>
+      <button>La peur d'être jugé·e</button><button>La peur de l'échec</button><button>La peur de me tromper</button><button>La timidité</button>
+    </div>
+    <label class="note" for="freinAutre">Un autre frein, ou un exemple de ta vie</label>
+    <textarea id="freinAutre" data-champ="freinAutre"></textarea>
+  </div>
+  <div class="nav"><button class="btn sec" data-va="2">← Retour</button><button class="btn" data-va="4">Suivant →</button></div>
+</section>
+
+<section id="e4" data-titre="Mon message « je »" hidden>
+  <h2>Je pratique : le message au « je »</h2>
+  <p class="sous">Le message au « je » permet de dire ce qu'on vit sans attaquer l'autre. Pense à une vraie situation de ta vie, ou choisis-en une du questionnaire.</p>
+  <div class="carte">
+    <div class="je">
+      <div class="ligne"><b>Quand…</b><input id="jeQuand" data-champ="jeQuand" placeholder="ex. : tu me coupes la parole"></div>
+      <div class="ligne"><b>je me sens…</b><input id="jeSens" data-champ="jeSens" placeholder="ex. : frustré·e et pas écouté·e"></div>
+      <div class="ligne"><b>J'aimerais…</b><input id="jeAimer" data-champ="jeAimer" placeholder="ex. : finir mon idée avant que tu parles"></div>
+    </div>
+    <div class="apercu" id="apercu">Ton message apparaîtra ici.</div>
+  </div>
+  <div class="carte">
+    <h3>Des trucs pour t'affirmer sainement</h3>
+    <p>• <b>Écoute tes émotions</b> : qu'est-ce que je ressens, là, maintenant?</p>
+    <p>• <b>Connais tes limites</b> : jusqu'où je suis à l'aise?</p>
+    <p>• <b>Parle au « je »</b> : « je me sens… » plutôt que « tu es… ».</p>
+    <p>• <b>Contrôle tes propos</b> : prends une respiration avant de répondre.</p>
+    <p>• <b>Reste positif·ve</b> : propose une solution, pas seulement un reproche.</p>
+  </div>
+  <div class="nav"><button class="btn sec" data-va="3">← Retour</button><button class="btn lime" data-va="5">Voir mon bilan →</button></div>
+</section>
+
+<section id="bilan" data-titre="Mon bilan" hidden>
+  <h2>Mon bilan</h2>
+  <p class="sous">Ce bilan montre tes façons de réagir <b>dans ces situations-là</b>. Ce n'est pas une étiquette : on peut toujours choisir une autre façon de faire.</p>
+  <div class="carte">
+    <h3>Mes réactions dans les 12 situations</h3>
+    <div class="profil" id="profil"></div>
+    <p class="discret" style="margin-top:12px" id="phrase"></p>
+  </div>
+  <div class="carte">
+    <h3>Les quatre façons de réagir</h3>
+    <div class="types">
+      <div class="type" style="background:var(--S)"><h4>Affirmation saine</h4><p>J'exprime mes besoins, mes opinions et mes sentiments, et je respecte l'autre.</p><small>Corps : regard franc, voix calme, posture ouverte.</small></div>
+      <div class="type" style="background:var(--E)"><h4>Effacement</h4><p>Je me tais, je dis oui pour éviter le conflit, ou je me rabaisse.</p><small>Corps : regard fuyant, voix faible, épaules basses.</small></div>
+      <div class="type" style="background:var(--A)"><h4>Agressivité</h4><p>J'attaque, je crie ou je rabaisse l'autre.</p><small>Corps : doigt pointé, voix forte, gestes brusques.</small></div>
+      <div class="type" style="background:var(--I)"><h4>Au mauvais moment</h4><p>Je le dis, mais pas au bon moment ni au bon endroit : devant tout le monde, trop tard, ou en douce.</p><small>Corps : soupirs, yeux au ciel, silence boudeur.</small></div>
+    </div>
+  </div>
+  <div class="carte">
+    <h3>Après : ce que je retiens</h3>
+    <label class="note" for="apresRetiens">Ce que je retiens de ce questionnaire</label>
+    <textarea id="apresRetiens" data-champ="apresRetiens"></textarea>
+    <label class="note" for="apresEssai">Une situation de ma vie où je veux essayer de m'affirmer sainement</label>
+    <textarea id="apresEssai" data-champ="apresEssai"></textarea>
+    <label class="note">Si j'ai besoin d'aide pour m'y préparer, je peux…</label>
+    <div class="cascade"><span>1. Relire mes traces</span><span>2. Pratiquer seul·e mon message au « je »</span><span>3. En parler à un·e pair</span><span>4. Voir une personne-ressource du centre</span><span>5. Demander à mon enseignant·e</span></div>
+  </div>
+  <div class="carte pas-imprimer">
+    <h3>Garder mon bilan</h3>
+    <p>Copie ton bilan et colle-le dans ton carnet. Quand tu fermes la page, tes réponses s'effacent.</p>
+    <div class="nav" style="justify-content:flex-start;flex-wrap:wrap">
+      <button class="btn lime" id="copier">Copier mon bilan</button>
+      <button class="btn sec" onclick="window.print()">Imprimer</button>
+      <button class="btn sec" id="effacer">Effacer et recommencer</button>
+    </div>
+    <textarea id="texteBilan" readonly style="margin-top:12px;min-height:140px" aria-label="Texte du bilan"></textarea>
+  </div>
+</section>
+</main>
+
+<script>
+// Quatre façons de réagir : S = affirmation saine, E = effacement, A = agressivité, I = au mauvais moment (inopportunité)
+const TYPES = { S: ['Affirmation saine', 'var(--S)'], E: ['Effacement', 'var(--E)'], A: ['Agressivité', 'var(--A)'], I: ['Au mauvais moment', 'var(--I)'] };
+const SITUATIONS = [{"q": "À ton plateau de travail, un collègue te laisse encore tout le ménage.", "E": "Je ne dis rien et je fais le ménage seul·e, encore une fois.", "A": "Je lui lance : « T'es vraiment paresseux! »", "I": "J'en parle à tout le monde à la pause, sauf à lui.", "S": "Je lui dis calmement : « J'aimerais qu'on se partage le ménage. Tu prends les tables ou le plancher? »"}, {"q": "Au restaurant, on t'apporte le mauvais plat.", "E": "Je le mange quand même, pour ne pas déranger.", "A": "Je hausse le ton devant tout le monde : « C'est pas ça que j'ai commandé! »", "I": "Je ne dis rien, mais j'écris un commentaire méchant sur Internet en rentrant.", "S": "« Excusez-moi, j'avais commandé autre chose. Est-ce possible de le changer? »"}, {"q": "Un ami te demande encore de lui prêter ton auto, et tu n'es pas à l'aise.", "E": "Je dis oui, même si ça m'inquiète.", "A": "« Arrête de toujours me demander des affaires! »", "I": "Je dis oui, puis je l'ignore pendant une semaine.", "S": "« Je comprends que tu en aies besoin, mais je préfère ne pas prêter mon auto. »"}, {"q": "Pendant une discussion en groupe, quelqu'un te coupe la parole.", "E": "Je me tais et je ne dis plus rien du reste de la discussion.", "A": "« Ferme-la, c'était à moi de parler! »", "I": "J'attends la fin et je le lui reproche devant tout le groupe.", "S": "« J'aimerais finir mon idée, ensuite je t'écoute. »"}, {"q": "Quelqu'un t'appelle pour te vendre un forfait qui ne t'intéresse pas.", "E": "J'écoute pendant 20 minutes et j'accepte, parce que je n'ose pas dire non.", "A": "Je l'insulte et je raccroche.", "I": "Je fais semblant de ne pas comprendre pour qu'elle abandonne.", "S": "« Non merci, ça ne m'intéresse pas. Bonne journée. »"}, {"q": "Une personne du centre te fait un commentaire sur ton travail que tu trouves injuste.", "E": "Je ne dis rien et je me dis que je suis nul·le.", "A": "Je réponds : « Vous comprenez rien! »", "I": "Je réplique tout de suite, devant toute la classe.", "S": "Je vais la voir à un bon moment : « Est-ce que je peux vous expliquer comment j'ai compris la consigne? »"}, {"q": "Quelqu'un te fait un compliment sur ton travail.", "E": "« Bof, c'est rien, n'importe qui aurait pu le faire. »", "A": "« Pourquoi tu me dis ça? Qu'est-ce que tu veux? »", "I": "J'en profite pour parler pendant dix minutes de tout ce que j'ai fait.", "S": "« Merci, ça me fait plaisir. J'ai travaillé fort. »"}, {"q": "Ton voisin fait du bruit tard le soir, encore une fois.", "E": "Je mets des bouchons et je ne dis rien depuis des mois.", "A": "Je cogne dans le mur en criant.", "I": "Je vais cogner à sa porte à 2 h du matin pour lui dire ma façon de penser.", "S": "Le lendemain, je vais le voir : « Le bruit après 23 h m'empêche de dormir. Pourrais-tu baisser le son le soir? »"}, {"q": "Chez le médecin, tu ne comprends pas ce qu'il t'explique.", "E": "Je fais oui de la tête et je repars sans avoir compris.", "A": "« Parlez donc comme du monde! »", "I": "Je pose toutes mes questions à la réceptionniste en partant, devant la file d'attente.", "S": "« Pouvez-vous me le réexpliquer avec des mots plus simples, s'il vous plaît? »"}, {"q": "Des amis veulent sortir ce soir, mais tu es fatigué·e.", "E": "J'y vais quand même, pour ne pas leur déplaire.", "A": "« Vous êtes fatigants, lâchez-moi! »", "I": "Je dis oui, puis j'annule à la dernière minute.", "S": "« Merci de m'inviter! Ce soir, j'ai besoin de me reposer. On se reprend? »"}, {"q": "À ton plateau de travail, on te demande une tâche que tu ne sais pas faire.", "E": "Je dis que je sais, et j'essaie en cachette.", "A": "« C'est pas ma job! »", "I": "Je la fais tout croche exprès, pour qu'on ne me la redemande plus.", "S": "« Je ne l'ai jamais fait. Peux-tu me montrer la première fois? »"}, {"q": "Un proche fait une blague sur toi qui te blesse.", "E": "Je ris avec les autres, même si ça me fait de la peine.", "A": "Je réponds par une blague encore plus blessante.", "I": "J'attends une semaine et je lui en parle au souper de famille, devant tout le monde.", "S": "Plus tard, seul à seul : « Ta blague m'a blessé·e. J'aimerais que tu ne la refasses plus. »"}];
+const TRI = [{"t": "Regarder la personne dans les yeux pendant que je parle", "v": "N", "s": "S", "pourquoi": "c'est le regard, donc du non verbal. Un regard franc montre que je suis sûr·e de moi et que je respecte l'autre."}, {"t": "Dire : « Je ne suis pas d'accord, et voici pourquoi. »", "v": "V", "s": "S", "pourquoi": "ce sont des mots, donc du verbal. J'exprime mon opinion sans attaquer."}, {"t": "Pointer la personne du doigt en criant", "v": "N", "s": "M", "pourquoi": "le geste et la voix forte sont du non verbal. C'est une forme d'agressivité."}, {"t": "Garder les yeux au sol, les épaules basses", "v": "N", "s": "M", "pourquoi": "c'est la posture, donc du non verbal. Ça montre de l'effacement : je me fais petit·e."}, {"t": "Dire : « C'est de ta faute, t'es pas capable. »", "v": "V", "s": "M", "pourquoi": "ce sont des mots, donc du verbal. Ils rabaissent l'autre : c'est une affirmation malsaine."}, {"t": "Hocher la tête pour montrer que j'écoute", "v": "N", "s": "S", "pourquoi": "c'est un geste, donc du non verbal. Il montre du respect pour l'autre."}, {"t": "Dire : « Je me sens frustré·e quand on m'interrompt. »", "v": "V", "s": "S", "pourquoi": "ce sont des mots, donc du verbal. C'est un message au « je » : j'exprime ce que je ressens sans attaquer."}, {"t": "Soupirer fort et rouler les yeux au lieu de répondre", "v": "N", "s": "M", "pourquoi": "les soupirs et les yeux au ciel sont du non verbal. Je dis mon désaccord, mais de façon détournée."}];
+
+const etat = { situ: {}, tri: {}, puces: {}, champs: {} };
+const sections = [...document.querySelectorAll('main > section')];
+let etape = 0, s = 0;
+
+// Ordre des réponses mélangé une fois pour toutes, pour ne pas deviner la « bonne »
+const ordre = SITUATIONS.map(() => ['S', 'E', 'A', 'I'].sort(() => Math.random() - .5));
+
+// ── Étapes
+const prog = document.getElementById('progres');
+sections.forEach((sec, k) => { const b = document.createElement('button'); b.textContent = (k + 1) + '. ' + sec.dataset.titre; b.onclick = () => aller(k); prog.appendChild(b); });
+function aller(k) {
+  etape = k; sections.forEach((sec, j) => sec.hidden = j !== k);
+  [...prog.children].forEach((b, j) => { b.classList.toggle('on', j === k); b.classList.toggle('fait', j < k); });
+  if (k === 1) situation(s);
+  if (k === sections.length - 1) bilan();
+  scrollTo(0, 0);
+}
+document.querySelectorAll('[data-va]').forEach(b => b.onclick = () => aller(+b.dataset.va));
+
+// ── Champs d'écriture et puces
+document.querySelectorAll('[data-champ]').forEach(c => c.addEventListener('input', () => { etat.champs[c.dataset.champ] = c.value; if (c.id.startsWith('je')) message(); }));
+document.querySelectorAll('.puces').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => {
+  const cle = g.dataset.groupe, multi = g.dataset.multi;
+  if (multi) { b.classList.toggle('pris'); etat.puces[cle] = [...g.querySelectorAll('.pris')].map(x => x.textContent); }
+  else { g.querySelectorAll('button').forEach(x => x.classList.toggle('pris', x === b)); etat.puces[cle] = [b.textContent]; }
+}));
+
+// ── Situations
+function situation(n) {
+  s = n; const sit = SITUATIONS[n], box = document.getElementById('situ');
+  box.innerHTML = `<div class="compte">Situation ${n + 1} sur ${SITUATIONS.length}</div><div class="texte">${sit.q}</div><div class="choix"></div>`;
+  const ch = box.querySelector('.choix');
+  ordre[n].forEach(k => { const b = document.createElement('button'); b.textContent = sit[k]; b.classList.toggle('pris', etat.situ[n] === k);
+    b.onclick = () => { etat.situ[n] = k; situation(n); }; ch.appendChild(b); });
+  document.getElementById('barreSitu').style.width = (100 * Object.keys(etat.situ).length / SITUATIONS.length) + '%';
+  document.getElementById('situPrec').disabled = n === 0;
+  const suiv = document.getElementById('situSuiv'); suiv.disabled = !etat.situ[n];
+  suiv.textContent = n === SITUATIONS.length - 1 ? 'Terminer les situations →' : 'Suivante →';
+}
+document.getElementById('situPrec').onclick = () => situation(Math.max(0, s - 1));
+document.getElementById('situSuiv').onclick = () => s < SITUATIONS.length - 1 ? situation(s + 1) : aller(2);
+
+// ── Tri verbal / non verbal, sain / malsain, avec rétroaction immédiate
+const zoneTri = document.getElementById('tri');
+TRI.forEach((it, n) => {
+  const d = document.createElement('div'); d.className = 'item';
+  d.innerHTML = `<p>« ${it.t} »</p>
+    <div class="rangee" data-dim="v"><span>C'est…</span><button data-r="V">Verbal</button><button data-r="N">Non verbal</button></div>
+    <div class="rangee" data-dim="s" style="margin-top:6px"><span>C'est une affirmation…</span><button data-r="S">Saine</button><button data-r="M">Malsaine</button></div>
+    <div class="retour" hidden></div>`;
+  d.querySelectorAll('.rangee').forEach(r => r.querySelectorAll('button').forEach(b => b.onclick = () => {
+    r.querySelectorAll('button').forEach(x => x.classList.toggle('pris', x === b));
+    etat.tri[n] = etat.tri[n] || {}; etat.tri[n][r.dataset.dim] = b.dataset.r;
+    const rep = etat.tri[n], ret = d.querySelector('.retour');
+    if (rep.v && rep.s) {
+      const ok = rep.v === it.v && rep.s === it.s; ret.hidden = false;
+      ret.className = 'retour ' + (ok ? 'oui' : 'pas');
+      ret.textContent = (ok ? 'Oui! ' : 'Pas encore : ') + it.pourquoi;
+    }
+  }));
+  zoneTri.appendChild(d);
+});
+
+// ── Message au « je »
+function message() {
+  const q = etat.champs.jeQuand, se = etat.champs.jeSens, a = etat.champs.jeAimer;
+  document.getElementById('apercu').textContent = (q || se || a) ? `« Quand ${q || '…'}, je me sens ${se || '…'}. J'aimerais ${a || '…'}. »` : 'Ton message apparaîtra ici.';
+}
+
+// ── Bilan
+function bilan() {
+  const n = { S: 0, E: 0, A: 0, I: 0 }; Object.values(etat.situ).forEach(k => n[k]++);
+  const total = Object.values(n).reduce((x, y) => x + y, 0);
+  document.getElementById('profil').innerHTML = Object.keys(TYPES).map(k =>
+    `<div class="l"><span>${TYPES[k][0]}</span><div class="b"><i style="width:${total ? 100 * n[k] / SITUATIONS.length : 0}%;background:${TYPES[k][1]}"></i></div><span>${n[k]}</span></div>`).join('');
+  const max = Object.keys(n).sort((a, b) => n[b] - n[a])[0];
+  document.getElementById('phrase').textContent = !total ? 'Réponds aux situations pour voir ton bilan.'
+    : max === 'S' ? 'Dans plusieurs situations, tu choisis déjà l\'affirmation saine. Repère celles où c\'est moins naturel pour toi : c\'est là que tu peux pratiquer.'
+    : `Dans ces situations, ta réaction la plus fréquente est : ${TYPES[max][0].toLowerCase()}. C'est une habitude, pas une identité : l'affirmation saine se pratique, une situation à la fois.`;
+  const tri = TRI.filter((it, k) => etat.tri[k] && etat.tri[k].v === it.v && etat.tri[k].s === it.s).length;
+  const L = [
+    'MON STYLE D\'AFFIRMATION · bilan', '',
+    'Avant : je me sens ' + ((etat.puces.avantSent || ['—'])[0]).toLowerCase() + ' quand je pense à m\'affirmer.',
+    'Pour moi, s\'affirmer, c\'est : ' + (etat.champs.avantDef || '—'), '',
+    'Mes réactions dans 12 situations :', ...Object.keys(TYPES).map(k => '  ' + TYPES[k][0] + ' : ' + n[k]), '',
+    'Verbal ou non verbal : ' + tri + ' exemples bien classés sur ' + TRI.length + '.',
+    'Ce qui m\'a fait réfléchir : ' + (etat.champs.pendant || '—'), '',
+    'Ce qui me freine parfois : ' + ((etat.puces.freins || []).join(', ') || '—') + (etat.champs.freinAutre ? ' · ' + etat.champs.freinAutre : ''), '',
+    'Mon message au « je » : ' + document.getElementById('apercu').textContent, '',
+    'Ce que je retiens : ' + (etat.champs.apresRetiens || '—'),
+    'Où je veux essayer : ' + (etat.champs.apresEssai || '—'),
+  ];
+  document.getElementById('texteBilan').value = L.join('\n');
+}
+document.getElementById('copier').onclick = function () {
+  bilan(); const ta = document.getElementById('texteBilan'), b = this;
+  const fin = ok => { b.textContent = ok ? 'Copié!' : 'Sélectionne le texte ci-dessous et copie-le'; setTimeout(() => b.textContent = 'Copier mon bilan', 2200); };
+  if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(() => fin(true), () => { ta.select(); fin(false); }); else { ta.select(); fin(false); }
+};
+document.getElementById('effacer').onclick = () => location.reload();
+document.querySelectorAll('[data-champ]').forEach(c => c.addEventListener('input', () => { if (etape === sections.length - 1) bilan(); }));
+aller(0);
+</script>
+</body>
+</html>

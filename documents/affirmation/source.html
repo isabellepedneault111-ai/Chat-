@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon style d'affirmation</title>
+<style>
+/* Questionnaire d'exploration sur l'affirmation de soi, pour les élèves sur portable.
+   Rien n'est envoyé ni enregistré : tout reste dans la page jusqu'à ce qu'on la ferme. */
+:root{
+  --bleu:#004983; --bleu2:#1F64A6; --lime:#7AA32B; --vert:#5E8A1E; --encre:#1A1D24; --gris:#596273;
+  --ligne:#D5DAE1; --fond:#F4F6F9; --blanc:#fff;
+  --S:#5E8A1E; --E:#5B7FA6; --A:#C0502F; --I:#B7790B;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Calibri,"Helvetica Neue",Arial,sans-serif;background:var(--fond);color:var(--encre);font-size:18px;line-height:1.5}
+button,textarea,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+header{background:#fff;border-bottom:4px solid var(--lime);padding:12px 20px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5}
+header img{width:52px;height:52px}
+header h1{font-size:22px;color:var(--bleu);line-height:1.15}
+header h1 small{display:block;font-size:14px;color:var(--gris);font-weight:600}
+.progres{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.progres button{border:2px solid var(--ligne);background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;color:var(--gris)}
+.progres button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+.progres button.fait{border-color:var(--lime);color:var(--vert)}
+main{max-width:920px;margin:0 auto;padding:26px 20px 80px}
+section[hidden]{display:none!important}
+h2{font-size:30px;color:var(--bleu);line-height:1.2;margin-bottom:6px}
+.sous{color:var(--gris);margin-bottom:20px}
+.carte{background:#fff;border:1px solid var(--ligne);border-radius:16px;padding:22px 24px;margin-bottom:16px}
+.carte h3{font-size:20px;color:var(--bleu);margin-bottom:10px}
+textarea{width:100%;min-height:96px;border:2px solid var(--ligne);border-radius:12px;padding:12px;font-size:17px;resize:vertical;background:#FBFCFD}
+textarea:focus{border-color:var(--lime);outline:none}
+label.note{display:block;font-weight:700;margin:12px 0 6px}
+.choix{display:grid;gap:10px}
+.choix button{text-align:left;border:2px solid var(--ligne);background:#fff;border-radius:12px;padding:12px 16px;font-size:17px;line-height:1.4}
+.choix button:hover{border-color:var(--bleu2)}
+.choix button.pris{border-color:var(--bleu);background:#EAF1F9;font-weight:600}
+.puces{display:flex;flex-wrap:wrap;gap:10px}
+.puces button{border:2px solid var(--ligne);background:#fff;border-radius:999px;padding:8px 16px;font-size:16px;font-weight:600}
+.puces button.pris{border-color:var(--lime);background:#EEF5E4;color:var(--vert)}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.btn{border:none;border-radius:12px;padding:13px 22px;font-weight:700;font-size:17px;background:var(--bleu);color:#fff}
+.btn.sec{background:#fff;color:var(--bleu);border:2px solid var(--bleu)}
+.btn.lime{background:var(--vert)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.situ .compte{font-size:15px;font-weight:700;color:var(--lime);letter-spacing:.06em;text-transform:uppercase}
+.situ .texte{font-size:22px;font-weight:600;margin:6px 0 16px;line-height:1.4}
+.barre{height:10px;background:var(--fond);border-radius:6px;overflow:hidden;margin-bottom:18px}
+.barre i{display:block;height:100%;background:var(--lime);transition:width .3s}
+.tri{display:grid;gap:12px}
+.tri .item{border:2px solid var(--ligne);border-radius:12px;padding:14px 16px;background:#fff}
+.tri .item p{font-weight:600;margin-bottom:10px}
+.tri .rangee{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tri .rangee span{font-size:14px;color:var(--gris);font-weight:700;min-width:110px}
+.tri .rangee button{border:2px solid var(--ligne);background:#fff;border-radius:999px;padding:5px 14px;font-size:15px;font-weight:600}
+.tri .rangee button.pris{border-color:var(--bleu);background:#EAF1F9}
+.tri .retour{margin-top:10px;font-size:15px;border-radius:10px;padding:8px 12px}
+.tri .retour.oui{background:#EEF5E4;color:var(--vert)}
+.tri .retour.pas{background:#FFF6E5;color:#8A5A00}
+.je{display:grid;gap:12px}
+.je .ligne{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+.je .ligne b{color:var(--bleu)}
+.je input{border:2px solid var(--ligne);border-radius:10px;padding:10px 12px;font-size:17px;width:100%}
+.je input:focus{border-color:var(--lime);outline:none}
+.apercu{background:#EAF1F9;border-left:6px solid var(--bleu);border-radius:0 12px 12px 0;padding:14px 18px;font-size:19px;font-style:italic;margin-top:14px}
+.profil{display:grid;gap:12px}
+.profil .l{display:grid;grid-template-columns:190px 1fr 40px;gap:12px;align-items:center;font-weight:700}
+.profil .b{height:22px;background:var(--fond);border-radius:8px;overflow:hidden}
+.profil .b i{display:block;height:100%;border-radius:8px}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.type{border-radius:14px;padding:16px 18px;color:#fff}
+.type h4{font-size:19px;margin-bottom:4px}
+.type p{font-size:15.5px;line-height:1.45}
+.type small{display:block;margin-top:6px;font-size:14px;opacity:.92}
+.cascade{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cascade span{background:var(--fond);border-radius:999px;padding:6px 12px;font-size:15px;font-weight:600}
+.discret{font-size:14px;color:var(--gris)}
+@media (max-width:640px){.types{grid-template-columns:1fr}.profil .l{grid-template-columns:120px 1fr 30px}.je .ligne{grid-template-columns:1fr}.progres{display:none}}
+@media print{header .progres,.nav,.pas-imprimer{display:none!important}body{background:#fff}section{display:none!important}#bilan{display:block!important}.carte{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <img src="data:image/png;base64,__LOGO__" alt="CFGA De La Jonquière">
+  <h1>Mon style d'affirmation<small>Questionnaire d'exploration · Participation sociale</small></h1>
+  <nav class="progres" id="progres" aria-label="Étapes"></nav>
+</header>
+<main>
+
+<section id="e0" data-titre="Avant">
+  <h2>Bienvenue!</h2>
+  <p class="sous">Ce questionnaire t'aide à découvrir comment tu t'affirmes dans différentes situations. Il n'y a pas de bonne ou de mauvaise personne : seulement des façons de faire qu'on peut choisir et pratiquer.</p>
+  <div class="carte">
+    <h3>Ce qu'il faut savoir</h3>
+    <p>• C'est <b>anonyme</b> : tu n'écris pas ton nom, et rien n'est envoyé à personne.</p>
+    <p>• Réponds selon ce que tu <b>ferais vraiment</b>, pas selon ce qu'il faudrait faire.</p>
+    <p>• À la fin, tu pourras <b>copier ton bilan</b> dans ton carnet.</p>
+    <p>• Durée : environ 20 minutes.</p>
+  </div>
+  <div class="carte">
+    <h3>Avant de commencer</h3>
+    <p>Quand je pense à « m'affirmer », je me sens…</p>
+    <div class="puces" data-groupe="avantSent" style="margin-top:10px">
+      <button>À l'aise</button><button>Un peu mélangé·e</button><button>Mal à l'aise</button><button>Je ne sais pas encore</button>
+    </div>
+    <label class="note" for="avantDef">Pour moi, s'affirmer, c'est…</label>
+    <textarea id="avantDef" data-champ="avantDef" placeholder="Écris avec tes mots. Il n'y a pas de mauvaise réponse."></textarea>
+  </div>
+  <div class="nav"><span></span><button class="btn" data-va="1">Commencer →</button></div>
+</section>
+
+<section id="e1" data-titre="Situations" hidden>
+  <h2>Que ferais-tu?</h2>
+  <p class="sous">Pour chaque situation, choisis la réaction qui te ressemble le plus.</p>
+  <div class="barre"><i id="barreSitu"></i></div>
+  <div class="carte situ" id="situ"></div>
+  <div class="nav"><button class="btn sec" id="situPrec">← Précédente</button><button class="btn" id="situSuiv" disabled>Suivante →</button></div>
+</section>
+
+<section id="e2" data-titre="Verbal ou non verbal" hidden>
+  <h2>Ce qu'on dit et ce que notre corps dit</h2>
+  <p class="sous">On s'affirme avec des mots (<b>verbal</b>) et avec le corps, le regard ou le ton (<b>non verbal</b>). Pour chaque exemple, choisis tes deux réponses.</p>
+  <div class="tri" id="tri"></div>
+  <div class="carte" style="margin-top:16px">
+    <h3>Pendant : une pause pour réfléchir</h3>
+    <label class="note" for="pendant">Quelle situation t'a fait le plus réfléchir jusqu'ici? Pourquoi?</label>
+    <textarea id="pendant" data-champ="pendant"></textarea>
+  </div>
+  <div class="nav"><button class="btn sec" data-va="1">← Retour</button><button class="btn" data-va="3">Suivant →</button></div>
+</section>
+
+<section id="e3" data-titre="Ce qui me freine" hidden>
+  <h2>Ce qui me freine parfois</h2>
+  <p class="sous">Tout le monde a des freins. Les reconnaître, c'est déjà un pas. Choisis ceux qui te ressemblent, autant que tu veux.</p>
+  <div class="carte">
+    <div class="puces" data-groupe="freins" data-multi="1">
+      <button>La peur de ne pas être aimé·e</button><button>La peur de déplaire</button><button>La peur de blesser l'autre</button><button>La peur de perdre la personne</button>
+      <button>La peur d'être jugé·e</button><button>La peur de l'échec</button><button>La peur de me tromper</button><button>La timidité</button>
+    </div>
+    <label class="note" for="freinAutre">Un autre frein, ou un exemple de ta vie</label>
+    <textarea id="freinAutre" data-champ="freinAutre"></textarea>
+  </div>
+  <div class="nav"><button class="btn sec" data-va="2">← Retour</button><button class="btn" data-va="4">Suivant →</button></div>
+</section>
+
+<section id="e4" data-titre="Mon message « je »" hidden>
+  <h2>Je pratique : le message au « je »</h2>
+  <p class="sous">Le message au « je » permet de dire ce qu'on vit sans attaquer l'autre. Pense à une vraie situation de ta vie, ou choisis-en une du questionnaire.</p>
+  <div class="carte">
+    <div class="je">
+      <div class="ligne"><b>Quand…</b><input id="jeQuand" data-champ="jeQuand" placeholder="ex. : tu me coupes la parole"></div>
+      <div class="ligne"><b>je me sens…</b><input id="jeSens" data-champ="jeSens" placeholder="ex. : frustré·e et pas écouté·e"></div>
+      <div class="ligne"><b>J'aimerais…</b><input id="jeAimer" data-champ="jeAimer" placeholder="ex. : finir mon idée avant que tu parles"></div>
+    </div>
+    <div class="apercu" id="apercu">Ton message apparaîtra ici.</div>
+  </div>
+  <div class="carte">
+    <h3>Des trucs pour t'affirmer sainement</h3>
+    <p>• <b>Écoute tes émotions</b> : qu'est-ce que je ressens, là, maintenant?</p>
+    <p>• <b>Connais tes limites</b> : jusqu'où je suis à l'aise?</p>
+    <p>• <b>Parle au « je »</b> : « je me sens… » plutôt que « tu es… ».</p>
+    <p>• <b>Contrôle tes propos</b> : prends une respiration avant de répondre.</p>
+    <p>• <b>Reste positif·ve</b> : propose une solution, pas seulement un reproche.</p>
+  </div>
+  <div class="nav"><button class="btn sec" data-va="3">← Retour</button><button class="btn lime" data-va="5">Voir mon bilan →</button></div>
+</section>
+
+<section id="bilan" data-titre="Mon bilan" hidden>
+  <h2>Mon bilan</h2>
+  <p class="sous">Ce bilan montre tes façons de réagir <b>dans ces situations-là</b>. Ce n'est pas une étiquette : on peut toujours choisir une autre façon de faire.</p>
+  <div class="carte">
+    <h3>Mes réactions dans les 12 situations</h3>
+    <div class="profil" id="profil"></div>
+    <p class="discret" style="margin-top:12px" id="phrase"></p>
+  </div>
+  <div class="carte">
+    <h3>Les quatre façons de réagir</h3>
+    <div class="types">
+      <div class="type" style="background:var(--S)"><h4>Affirmation saine</h4><p>J'exprime mes besoins, mes opinions et mes sentiments, et je respecte l'autre.</p><small>Corps : regard franc, voix calme, posture ouverte.</small></div>
+      <div class="type" style="background:var(--E)"><h4>Effacement</h4><p>Je me tais, je dis oui pour éviter le conflit, ou je me rabaisse.</p><small>Corps : regard fuyant, voix faible, épaules basses.</small></div>
+      <div class="type" style="background:var(--A)"><h4>Agressivité</h4><p>J'attaque, je crie ou je rabaisse l'autre.</p><small>Corps : doigt pointé, voix forte, gestes brusques.</small></div>
+      <div class="type" style="background:var(--I)"><h4>Au mauvais moment</h4><p>Je le dis, mais pas au bon moment ni au bon endroit : devant tout le monde, trop tard, ou en douce.</p><small>Corps : soupirs, yeux au ciel, silence boudeur.</small></div>
+    </div>
+  </div>
+  <div class="carte">
+    <h3>Après : ce que je retiens</h3>
+    <label class="note" for="apresRetiens">Ce que je retiens de ce questionnaire</label>
+    <textarea id="apresRetiens" data-champ="apresRetiens"></textarea>
+    <label class="note" for="apresEssai">Une situation de ma vie où je veux essayer de m'affirmer sainement</label>
+    <textarea id="apresEssai" data-champ="apresEssai"></textarea>
+    <label class="note">Si j'ai besoin d'aide pour m'y préparer, je peux…</label>
+    <div class="cascade"><span>1. Relire mes traces</span><span>2. Pratiquer seul·e mon message au « je »</span><span>3. En parler à un·e pair</span><span>4. Voir une personne-ressource du centre</span><span>5. Demander à mon enseignant·e</span></div>
+  </div>
+  <div class="carte pas-imprimer">
+    <h3>Garder mon bilan</h3>
+    <p>Copie ton bilan et colle-le dans ton carnet. Quand tu fermes la page, tes réponses s'effacent.</p>
+    <div class="nav" style="justify-content:flex-start;flex-wrap:wrap">
+      <button class="btn lime" id="copier">Copier mon bilan</button>
+      <button class="btn sec" onclick="window.print()">Imprimer</button>
+      <button class="btn sec" id="effacer">Effacer et recommencer</button>
+    </div>
+    <textarea id="texteBilan" readonly style="margin-top:12px;min-height:140px" aria-label="Texte du bilan"></textarea>
+  </div>
+</section>
+</main>
+
+<script>
+// Quatre façons de réagir : S = affirmation saine, E = effacement, A = agressivité, I = au mauvais moment (inopportunité)
+const TYPES = { S: ['Affirmation saine', 'var(--S)'], E: ['Effacement', 'var(--E)'], A: ['Agressivité', 'var(--A)'], I: ['Au mauvais moment', 'var(--I)'] };
+const SITUATIONS = __SITUATIONS__;
+const TRI = __TRI__;
+
+const etat = { situ: {}, tri: {}, puces: {}, champs: {} };
+const sections = [...document.querySelectorAll('main > section')];
+let etape = 0, s = 0;
+
+// Ordre des réponses mélangé une fois pour toutes, pour ne pas deviner la « bonne »
+const ordre = SITUATIONS.map(() => ['S', 'E', 'A', 'I'].sort(() => Math.random() - .5));
+
+// ── Étapes
+const prog = document.getElementById('progres');
+sections.forEach((sec, k) => { const b = document.createElement('button'); b.textContent = (k + 1) + '. ' + sec.dataset.titre; b.onclick = () => aller(k); prog.appendChild(b); });
+function aller(k) {
+  etape = k; sections.forEach((sec, j) => sec.hidden = j !== k);
+  [...prog.children].forEach((b, j) => { b.classList.toggle('on', j === k); b.classList.toggle('fait', j < k); });
+  if (k === 1) situation(s);
+  if (k === sections.length - 1) bilan();
+  scrollTo(0, 0);
+}
+document.querySelectorAll('[data-va]').forEach(b => b.onclick = () => aller(+b.dataset.va));
+
+// ── Champs d'écriture et puces
+document.querySelectorAll('[data-champ]').forEach(c => c.addEventListener('input', () => { etat.champs[c.dataset.champ] = c.value; if (c.id.startsWith('je')) message(); }));
+document.querySelectorAll('.puces').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => {
+  const cle = g.dataset.groupe, multi = g.dataset.multi;
+  if (multi) { b.classList.toggle('pris'); etat.puces[cle] = [...g.querySelectorAll('.pris')].map(x => x.textContent); }
+  else { g.querySelectorAll('button').forEach(x => x.classList.toggle('pris', x === b)); etat.puces[cle] = [b.textContent]; }
+}));
+
+// ── Situations
+function situation(n) {
+  s = n; const sit = SITUATIONS[n], box = document.getElementById('situ');
+  box.innerHTML = `<div class="compte">Situation ${n + 1} sur ${SITUATIONS.length}</div><div class="texte">${sit.q}</div><div class="choix"></div>`;
+  const ch = box.querySelector('.choix');
+  ordre[n].forEach(k => { const b = document.createElement('button'); b.textContent = sit[k]; b.classList.toggle('pris', etat.situ[n] === k);
+    b.onclick = () => { etat.situ[n] = k; situation(n); }; ch.appendChild(b); });
+  document.getElementById('barreSitu').style.width = (100 * Object.keys(etat.situ).length / SITUATIONS.length) + '%';
+  document.getElementById('situPrec').disabled = n === 0;
+  const suiv = document.getElementById('situSuiv'); suiv.disabled = !etat.situ[n];
+  suiv.textContent = n === SITUATIONS.length - 1 ? 'Terminer les situations →' : 'Suivante →';
+}
+document.getElementById('situPrec').onclick = () => situation(Math.max(0, s - 1));
+document.getElementById('situSuiv').onclick = () => s < SITUATIONS.length - 1 ? situation(s + 1) : aller(2);
+
+// ── Tri verbal / non verbal, sain / malsain, avec rétroaction immédiate
+const zoneTri = document.getElementById('tri');
+TRI.forEach((it, n) => {
+  const d = document.createElement('div'); d.className = 'item';
+  d.innerHTML = `<p>« ${it.t} »</p>
+    <div class="rangee" data-dim="v"><span>C'est…</span><button data-r="V">Verbal</button><button data-r="N">Non verbal</button></div>
+    <div class="rangee" data-dim="s" style="margin-top:6px"><span>C'est une affirmation…</span><button data-r="S">Saine</button><button data-r="M">Malsaine</button></div>
+    <div class="retour" hidden></div>`;
+  d.querySelectorAll('.rangee').forEach(r => r.querySelectorAll('button').forEach(b => b.onclick = () => {
+    r.querySelectorAll('button').forEach(x => x.classList.toggle('pris', x === b));
+    etat.tri[n] = etat.tri[n] || {}; etat.tri[n][r.dataset.dim] = b.dataset.r;
+    const rep = etat.tri[n], ret = d.querySelector('.retour');
+    if (rep.v && rep.s) {
+      const ok = rep.v === it.v && rep.s === it.s; ret.hidden = false;
+      ret.className = 'retour ' + (ok ? 'oui' : 'pas');
+      ret.textContent = (ok ? 'Oui! ' : 'Pas encore : ') + it.pourquoi;
+    }
+  }));
+  zoneTri.appendChild(d);
+});
+
+// ── Message au « je »
+function message() {
+  const q = etat.champs.jeQuand, se = etat.champs.jeSens, a = etat.champs.jeAimer;
+  document.getElementById('apercu').textContent = (q || se || a) ? `« Quand ${q || '…'}, je me sens ${se || '…'}. J'aimerais ${a || '…'}. »` : 'Ton message apparaîtra ici.';
+}
+
+// ── Bilan
+function bilan() {
+  const n = { S: 0, E: 0, A: 0, I: 0 }; Object.values(etat.situ).forEach(k => n[k]++);
+  const total = Object.values(n).reduce((x, y) => x + y, 0);
+  document.getElementById('profil').innerHTML = Object.keys(TYPES).map(k =>
+    `<div class="l"><span>${TYPES[k][0]}</span><div class="b"><i style="width:${total ? 100 * n[k] / SITUATIONS.length : 0}%;background:${TYPES[k][1]}"></i></div><span>${n[k]}</span></div>`).join('');
+  const max = Object.keys(n).sort((a, b) => n[b] - n[a])[0];
+  document.getElementById('phrase').textContent = !total ? 'Réponds aux situations pour voir ton bilan.'
+    : max === 'S' ? 'Dans plusieurs situations, tu choisis déjà l\'affirmation saine. Repère celles où c\'est moins naturel pour toi : c\'est là que tu peux pratiquer.'
+    : `Dans ces situations, ta réaction la plus fréquente est : ${TYPES[max][0].toLowerCase()}. C'est une habitude, pas une identité : l'affirmation saine se pratique, une situation à la fois.`;
+  const tri = TRI.filter((it, k) => etat.tri[k] && etat.tri[k].v === it.v && etat.tri[k].s === it.s).length;
+  const L = [
+    'MON STYLE D\'AFFIRMATION · bilan', '',
+    'Avant : je me sens ' + ((etat.puces.avantSent || ['—'])[0]).toLowerCase() + ' quand je pense à m\'affirmer.',
+    'Pour moi, s\'affirmer, c\'est : ' + (etat.champs.avantDef || '—'), '',
+    'Mes réactions dans 12 situations :', ...Object.keys(TYPES).map(k => '  ' + TYPES[k][0] + ' : ' + n[k]), '',
+    'Verbal ou non verbal : ' + tri + ' exemples bien classés sur ' + TRI.length + '.',
+    'Ce qui m\'a fait réfléchir : ' + (etat.champs.pendant || '—'), '',
+    'Ce qui me freine parfois : ' + ((etat.puces.freins || []).join(', ') || '—') + (etat.champs.freinAutre ? ' · ' + etat.champs.freinAutre : ''), '',
+    'Mon message au « je » : ' + document.getElementById('apercu').textContent, '',
+    'Ce que je retiens : ' + (etat.champs.apresRetiens || '—'),
+    'Où je veux essayer : ' + (etat.champs.apresEssai || '—'),
+  ];
+  document.getElementById('texteBilan').value = L.join('\n');
+}
+document.getElementById('copier').onclick = function () {
+  bilan(); const ta = document.getElementById('texteBilan'), b = this;
+  const fin = ok => { b.textContent = ok ? 'Copié!' : 'Sélectionne le texte ci-dessous et copie-le'; setTimeout(() => b.textContent = 'Copier mon bilan', 2200); };
+  if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(() => fin(true), () => { ta.select(); fin(false); }); else { ta.select(); fin(false); }
+};
+document.getElementById('effacer').onclick = () => location.reload();
+document.querySelectorAll('[data-champ]').forEach(c => c.addEventListener('input', () => { if (etape === sections.length - 1) bilan(); }));
+aller(0);
+</script>
+</body>
+</html>
