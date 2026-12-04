@@ -1,0 +1,46 @@
+{
+  "notions": [
+    {
+      "id": "traits", "nom": "Traits de personnalité", "coul": "#1F64A6",
+      "question": "Qui est Alex, au fond?",
+      "elements": [
+        { "id": "aspirations", "nom": "Aspirations", "def": "Ce que je souhaite pour ma vie, maintenant ou plus tard.",
+          "exemples": ["Avoir mon propre appart", "Obtenir mon permis de conduire", "Trouver un emploi que j'aime", "Finir ma formation", "Être plus autonome", "Avoir un chien ou un chat", "Aider ma famille", "Voyager un jour", "Être fier·ère de moi"] },
+        { "id": "interets", "nom": "Champs d'intérêt", "def": "Ce qui m'intéresse, ce que j'aime faire de mon temps.",
+          "exemples": ["Les jeux vidéo", "La musique : rap, country, pop", "Le sport, le gym", "La cuisine", "La mode et les friperies", "Les animaux", "La nature, la pêche, le quad", "Le dessin, les tatouages", "La mécanique", "Faire des vidéos", "Les mangas et les animés"] },
+        { "id": "temperament", "nom": "Tempérament", "def": "Ma façon d'être, ma façon de réagir naturellement.", "continuum": true,
+          "exemples": ["Calme|Énergique", "Réservé·e|Jasant·e", "Patient·e|Impatient·e", "Prudent·e|Aventurier·ère", "Sérieux·se|Comique", "Organisé·e|Spontané·e"] }
+      ]
+    },
+    {
+      "id": "habiletes", "nom": "Habiletés", "coul": "#5E8A1E",
+      "question": "Qu'est-ce qu'Alex sait faire?",
+      "elements": [
+        { "id": "intellectuelles", "nom": "Intellectuelles", "def": "Ce que je fais bien avec ma tête.",
+          "exemples": ["Calculer la monnaie à la caisse", "Lire une recette", "Comprendre un horaire d'autobus", "Apprendre vite une nouvelle appli", "Retenir des codes ou des numéros", "Trouver la solution d'un jeu"] },
+        { "id": "sociales", "nom": "Sociales", "def": "Ce que je fais bien avec les autres.",
+          "exemples": ["Écouter un ami", "Accueillir un client", "Faire rire les autres", "Travailler en équipe", "Calmer une chicane", "Aider une personne nouvelle"] },
+        { "id": "manuelles", "nom": "Manuelles", "def": "Ce que je fais bien avec mes mains.",
+          "exemples": ["Cuisiner", "Réparer un vélo", "Monter un meuble", "Coudre", "Faire le ménage", "Plier et ranger les vêtements", "Coiffer ou maquiller"] },
+        { "id": "artistiques", "nom": "Artistiques", "def": "Ce que je fais bien pour créer.",
+          "exemples": ["Dessiner", "Chanter", "Écrire des textes de rap", "Jouer d'un instrument", "Faire des photos ou des vidéos", "Décorer une pièce", "Danser"] },
+        { "id": "organisationnelles", "nom": "Organisationnelles", "def": "Ce que je fais bien pour m'organiser.",
+          "exemples": ["Arriver à l'heure", "Préparer mon sac la veille", "Faire une liste", "Utiliser les rappels de mon cell", "Ranger mes affaires", "Planifier un repas"] }
+      ]
+    },
+    {
+      "id": "experiences", "nom": "Expériences", "coul": "#B7790B",
+      "question": "Qu'est-ce qu'Alex a vécu?",
+      "elements": [
+        { "id": "familiales", "nom": "En famille", "def": "Ce que j'ai vécu avec ma famille ou les personnes avec qui je vis.",
+          "exemples": ["M'occuper de mes petits frères et sœurs", "Aider un grand-parent", "Faire le souper", "Garder des enfants", "Vivre un déménagement", "Aller au chalet"] },
+        { "id": "scolaires", "nom": "À l'école", "def": "Ce que j'ai vécu à l'école ou au centre.",
+          "exemples": ["Réussir un projet", "Faire une présentation orale", "Faire partie d'une équipe sportive", "Changer d'école", "Participer à une sortie", "Travailler à un plateau du centre"] },
+        { "id": "professionnelles", "nom": "Au travail", "def": "Ce que j'ai vécu dans un emploi, un stage ou un petit contrat.",
+          "exemples": ["Un emploi d'été au dépanneur", "Travailler dans un restaurant", "Être animateur·rice de camp de jour", "Faire un stage", "Tondre des pelouses", "Déneiger pour des voisins"] },
+        { "id": "socioculturelles", "nom": "Dans ma communauté", "def": "Ce que j'ai vécu dans mes loisirs, ma culture, mon quartier.",
+          "exemples": ["Faire du bénévolat", "Aller à la maison des jeunes", "Jouer dans une ligue de sport", "Aller à un festival", "Participer à un camp", "Faire partie d'un groupe de musique"] }
+      ]
+    }
+  ]
+}

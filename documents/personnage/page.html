@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le personnage du groupe</title>
+<style>
+@font-face{font-family:M;font-weight:500;src:url(fonts/Montserrat-500-latin.woff2) format('woff2')}
+@font-face{font-family:M;font-weight:700;src:url(fonts/Montserrat-700-latin.woff2) format('woff2')}
+@font-face{font-family:M;font-weight:800;src:url(fonts/Montserrat-800-latin.woff2) format('woff2')}
+:root{--bleu:#004983;--nuit:#0E2440;--lime:#7AA32B;--creme:#F7F5EF;--encre:#1A1D24;--gris:#5B6474;--ligne:#D5D9E0;--blanc:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--creme);color:var(--encre);font-family:M,system-ui,sans-serif;font-weight:500;line-height:1.5}
+header{background:var(--nuit);color:#fff;padding:28px 16px 34px}
+.w{max-width:980px;margin:0 auto}
+header .w{display:flex;gap:18px;align-items:center}
+header img{width:64px;height:64px;background:#fff;border-radius:12px;padding:4px}
+.sur{font-weight:800;letter-spacing:.14em;font-size:.78rem;color:#F2B33D;text-transform:uppercase}
+h1{margin:.1em 0 0;font-size:clamp(1.7rem,4vw,2.5rem);font-weight:800}
+header p{margin:.3em 0 0;color:#C9D8EA}
+main{padding:0 16px 60px}
+h2{font-weight:800;color:var(--bleu);font-size:1.45rem;margin:38px 0 6px}
+.intro{color:var(--gris);margin:0 0 16px}
+.fichiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.fichiers a{display:block;background:#fff;border:1px solid var(--ligne);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--encre)}
+.fichiers a b{display:block;color:var(--bleu)}
+.fichiers a span{font-size:.86rem;color:var(--gris)}
+.fichiers a:hover{border-color:var(--bleu)}
+.etapes{counter-reset:e;list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
+.etapes li{counter-increment:e;background:#fff;border-radius:10px;padding:10px 14px 10px 50px;position:relative;border:1px solid var(--ligne)}
+.etapes li:before{content:counter(e);position:absolute;left:12px;top:9px;width:26px;height:26px;border-radius:50%;background:var(--lime);color:#fff;font-weight:800;display:grid;place-items:center;font-size:.9rem}
+fieldset{border:0;margin:0 0 16px;padding:0;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--ligne)}
+legend{display:contents}
+.band{color:#fff;font-weight:800;padding:10px 16px;font-size:1.05rem}
+.band small{display:block;font-weight:500;opacity:.9;font-style:italic}
+.champs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;padding:14px 16px 16px}
+label{display:block;font-weight:700;font-size:.92rem}
+label small{display:block;font-weight:500;color:var(--gris);font-size:.8rem}
+textarea,input[type=text]{width:100%;margin-top:4px;font:inherit;font-size:.95rem;border:1px solid var(--ligne);border-radius:8px;padding:8px 10px;background:#FCFCFA;color:var(--encre)}
+textarea{min-height:64px;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--bleu);outline-offset:1px}
+.styles{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px 16px}
+.styles label{font-weight:500;background:var(--creme);border:1px solid var(--ligne);border-radius:999px;padding:6px 14px;cursor:pointer}
+.styles input{margin-right:6px}
+.btn{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;background:var(--bleu);color:#fff;font-size:1rem}
+.btn.lime{background:var(--lime)}
+.btn.clair{background:#fff;color:var(--bleu);border:2px solid var(--bleu)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 14px}
+#sortie{min-height:320px;font-size:.88rem;background:#fff;line-height:1.45}
+.outils{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.outils a{font-weight:700;color:var(--bleu)}
+.note{background:#EEF4E4;border-left:6px solid var(--lime);border-radius:8px;padding:12px 16px;margin:14px 0;font-size:.92rem}
+#ok{color:var(--lime);font-weight:800}
+.exemples{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.exemples a{display:block;border-radius:10px;overflow:hidden;border:1px solid var(--ligne);background:#fff;text-decoration:none;color:var(--encre);font-size:.82rem}
+.exemples img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+.exemples span{display:block;padding:6px 8px;font-weight:700}
+footer{color:var(--gris);font-size:.8rem;text-align:center;padding:20px 16px}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <img src="logo-160.png" alt="Logo du CFGA De La Jonquière">
+  <div><div class="sur">Révision en équipe</div><h1>Le personnage du groupe</h1><p>Donner vie à Alex, puis faire son propre portrait.</p></div>
+</div></header>
+<main class="w">
+
+<h2>Les fichiers</h2>
+<div class="fichiers">
+  <a href="Le-personnage-du-groupe.pptx" download><b>PowerPoint d'Alex</b><span>Révision cliquable + cartes d'équipe. Une copie par cours.</span></a>
+  <a href="Mon-portrait.pdf" download><b>Mon portrait (PDF)</b><span>La feuille personnelle, à imprimer.</span></a>
+  <a href="Mon-portrait.docx" download><b>Mon portrait (Word)</b><span>Même feuille, modifiable.</span></a>
+  <a href="Guide-personnage-du-groupe.docx" download><b>Guide d'accompagnement</b><span>Déroulement, exemples, vigilance.</span></a>
+</div>
+
+<h2 id="infographie">L'infographie d'Alex</h2>
+<p class="intro">Une fois les cartes remplies, on transcrit ici ce que le groupe a trouvé. La page fabrique un prompt prêt à coller dans Gemini ou ChatGPT pour obtenir une infographie complète d'Alex.</p>
+<ol class="etapes">
+  <li>Remplir les cases avec les idées des équipes (quelques mots suffisent, on peut copier-coller du PowerPoint).</li>
+  <li>Choisir un style, puis cliquer sur « Créer le prompt ».</li>
+  <li>Copier le prompt et le coller dans Gemini ou ChatGPT, dans un compte où la création d'images est permise.</li>
+</ol>
+
+<form id="f" autocomplete="off">
+  <fieldset><legend><div class="band" style="background:var(--nuit)">Qui est Alex?<small>Ce que le groupe a décidé au début</small></div></legend>
+    <div class="champs">
+      <label>Âge<input type="text" name="age" placeholder="ex. 19 ans"></label>
+      <label>En ce moment<input type="text" name="moment" placeholder="ex. revient aux études pour avoir son appart"></label>
+      <label>Ce qu'Alex adore<input type="text" name="adore" placeholder="ex. la cuisine et son chat"></label>
+      <label>Un détail de plus<input type="text" name="detail" placeholder="ex. porte toujours une casquette verte"></label>
+    </div>
+  </fieldset>
+  <div id="notions"></div>
+  <fieldset><legend><div class="band" style="background:var(--bleu)">Le style de l'infographie</div></legend>
+    <div class="styles" id="styles"></div>
+  </fieldset>
+  <div class="actions">
+    <button type="button" class="btn" id="creer">Créer le prompt</button>
+    <button type="button" class="btn clair" id="vider">Tout effacer</button>
+  </div>
+</form>
+
+<label for="sortie">Le prompt</label>
+<textarea id="sortie" readonly placeholder="Le prompt apparaîtra ici."></textarea>
+<div class="actions">
+  <button type="button" class="btn lime" id="copier">Copier le prompt</button><span id="ok" aria-live="polite"></span>
+</div>
+<div class="outils"><a href="https://gemini.google.com/" target="_blank" rel="noopener">Ouvrir Gemini ↗</a><a href="https://chatgpt.com/" target="_blank" rel="noopener">Ouvrir ChatGPT ↗</a></div>
+<div class="note"><b>Si des mots sortent mal écrits sur l'image</b>, répondre simplement à l'outil : « Corrige l'orthographe des mots en français, sans changer le reste. » C'est fréquent : les générateurs d'images font encore des fautes. Belle occasion de demander aux élèves de jouer les correcteur·rices!</div>
+
+<h2>Les exemples (visuels de la révision)</h2>
+<p class="intro">Les mêmes visuels que dans le PowerPoint, à projeter ou à imprimer.</p>
+<div class="exemples" id="ex"></div>
+</main>
+<footer>CFGA De La Jonquière · Le personnage du groupe</footer>
+
+<script>
+const DATA = __DATA__;
+const STYLES = [
+  ['affiche', 'Affiche colorée', 'une affiche infographique verticale, moderne et colorée, avec des icônes simples'],
+  ['bd', 'Bande dessinée', 'une infographie verticale en style bande dessinée, avec des cases et des bulles'],
+  ['carte', 'Carte mentale', 'une carte mentale illustrée, avec Alex au centre et des branches pour chaque couleur'],
+  ['jeu', 'Fiche de personnage de jeu vidéo', 'une fiche de personnage de jeu vidéo, avec des barres de statistiques et des badges'],
+];
+const CLE = 'personnage-alex-v3';
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// Champs : un par élément de chaque couleur
+$('#notions').innerHTML = DATA.notions.map(no => `
+  <fieldset><legend><div class="band" style="background:${no.coul}">${esc(no.nom)}<small>${esc(no.question)}</small></div></legend>
+  <div class="champs">${no.elements.map(el => `
+    <label>${esc(el.nom)}<small>ex. ${esc(el.exemples.slice(0, 2).map(x => x.replace('|', ' ou ')).join(', '))}</small>
+    <textarea name="${no.id}-${el.id}"></textarea></label>`).join('')}
+  </div></fieldset>`).join('');
+$('#styles').innerHTML = STYLES.map(([v, nom], k) => `<label><input type="radio" name="style" value="${v}"${k ? '' : ' checked'}>${nom}</label>`).join('');
+$('#ex').innerHTML = DATA.notions.flatMap(no => no.elements.map(el =>
+  `<a href="exemples/${no.id}-${el.id}.jpg" target="_blank"><img src="exemples/${no.id}-${el.id}.jpg" alt="Exemples : ${esc(el.nom)}" loading="lazy"><span style="color:${no.coul}">${esc(el.nom)}</span></a>`)).join('');
+
+// Mémoire locale (pratique seulement : on peut fermer la page et revenir)
+const f = $('#f');
+const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(Object.fromEntries(new FormData(f)))); } catch (e) {} };
+try { const d = JSON.parse(localStorage.getItem(CLE) || '{}'); Object.entries(d).forEach(([k, v]) => { const c = f.elements[k]; if (!c) return; if (c instanceof RadioNodeList) c.value = v; else c.value = v; }); } catch (e) {}
+f.addEventListener('input', sauver);
+
+const nettoie = s => (s || '').trim().replace(/\s+/g, ' ');
+function prompt() {
+  const v = Object.fromEntries(new FormData(f));
+  const st = STYLES.find(s => s[0] === v.style) || STYLES[0];
+  const lignes = [];
+  lignes.push(`Crée ${st[2]}, au format vertical (portrait), qui présente un personnage fictif nommé « Alex ».`);
+  lignes.push(`Alex a été inventé·e par un groupe d'élèves de 16 à 24 ans en formation générale des adultes, au Québec. Le résultat doit leur ressembler : réaliste, positif, sans clichés.`);
+  lignes.push('');
+  lignes.push('QUI EST ALEX');
+  [['Âge', v.age], ['En ce moment', v.moment], ['Ce qu\'Alex adore', v.adore], ['Un détail', v.detail]].forEach(([k, x]) => { if (nettoie(x)) lignes.push(`- ${k} : ${nettoie(x)}`); });
+  let vide = true;
+  DATA.notions.forEach(no => {
+    const items = no.elements.map(el => [el.nom, nettoie(v[`${no.id}-${el.id}`])]).filter(x => x[1]);
+    if (!items.length) return; vide = false;
+    lignes.push('');
+    lignes.push(`SECTION « ${no.nom.toUpperCase()} » (couleur ${no.coul})`);
+    items.forEach(([k, x]) => lignes.push(`- ${k} : ${x}`));
+  });
+  lignes.push('');
+  lignes.push('CONSIGNES DE MISE EN PAGE');
+  lignes.push('- Titre en haut : « Alex, le personnage du groupe ».');
+  lignes.push('- Une illustration d\'Alex en haut ou au centre, style dessin (pas de photo réaliste). Alex peut être un garçon, une fille ou une personne non binaire : garde une apparence neutre et accueillante.');
+  lignes.push('- Une section par couleur, dans l\'ordre ci-dessus, avec son titre, sa couleur et une petite icône pour chaque élément.');
+  lignes.push('- Textes très courts (quelques mots par élément), en français du Québec, sans fautes d\'orthographe. Vérifie chaque mot avant de produire l\'image.');
+  lignes.push('- Fond clair, contraste élevé, texte lisible de loin (l\'image sera projetée en classe).');
+  lignes.push('- N\'ajoute aucune information qui n\'est pas dans cette liste.');
+  return vide && !nettoie(v.age + v.moment + v.adore + v.detail) ? '' : lignes.join('\n');
+}
+$('#creer').onclick = () => { const x = prompt(); $('#sortie').value = x || 'Remplissez au moins quelques cases avant de créer le prompt.'; $('#sortie').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+$('#copier').onclick = async () => {
+  const x = $('#sortie').value; if (!x) return;
+  try { await navigator.clipboard.writeText(x); } catch (e) { $('#sortie').select(); document.execCommand('copy'); }
+  $('#ok').textContent = 'Copié!'; setTimeout(() => $('#ok').textContent = '', 2500);
+};
+$('#vider').onclick = () => { if (!confirm('Effacer toutes les cases?')) return; f.reset(); $('#sortie').value = ''; try { localStorage.removeItem(CLE); } catch (e) {} };
+</script>
+</body>
+</html>
