@@ -3,13 +3,16 @@ Usage : python3 fbc_smart_atelier.py"""
 import os, subprocess, json
 from visuels import CSS, NUIT, JAUNE, CYAN, CORAIL, VERT, BLANC, GRIS
 from fbc_atelier3 import fr
+# Un seul accent : le jaune. Le flou reste en gris.
+CORAIL = GRIS
+CYAN = VERT = JAUNE
 
 ICI = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(ICI)
 OUT = os.path.join(R, "Visuels_Mentimeter", "FBC_Atelier-SMART")
 TMP = "/tmp/claude-0/pps/smv"
 os.makedirs(OUT, exist_ok=True); os.makedirs(TMP, exist_ok=True)
 PIED = "Qui tient la manette ? · Mon objectif SMART"
-BLEU = "#8FA8FF"
+BLEU = JAUNE
 
 
 def slide(nom, corps, kick="", titre=""):
@@ -67,7 +70,7 @@ S.append(slide("SM-03_La-recette", f'''
 
 # 04 · Les 5 lettres en questions
 L = [("S", "Quoi, au juste ?", "Les fractions ? Lesquelles ?", CYAN), ("M", "Combien ?", "8 sur 10. 2 pages.", JAUNE),
-     ("A", "Un pas de plus ?", "Un peu plus que ce que je réussis déjà.", CORAIL), ("R", "Avec quoi ?", "Mon moyen : un dessin, une vérification.", VERT),
+     ("A", "Un pas de plus ?", "Un peu plus que ce que je réussis déjà.", JAUNE), ("R", "Avec quoi ?", "Mon moyen : un dessin, une vérification.", VERT),
      ("T", "Quand ?", "D'ici vendredi. À la fin de la période.", BLEU)]
 S.append(slide("SM-04_SMART-en-5-questions", f'<div style="position:absolute;left:110px;right:110px;top:330px;display:grid;grid-template-columns:repeat(5,1fr);gap:26px">' +
                "".join(f'''<div style="border:4px solid {c};border-radius:28px;padding:34px 28px;height:560px;display:flex;flex-direction:column">
@@ -100,7 +103,7 @@ S.append(slide("SM-06_Je-le-rends-SMART", f'''
 S.append(slide("SM-07_Mon-signet", f'''
 <div style="position:absolute;left:150px;top:270px;width:400px;height:680px;border-radius:24px;background:{BLANC};color:{NUIT};padding:34px 30px;box-shadow:0 30px 60px rgba(0,0,0,.4)">
 <div style="font-size:22px;letter-spacing:.14em;font-weight:900;color:#1D4ED8">MON OBJECTIF SMART</div>
-{"".join(f'<div style="margin-top:22px"><div style="font-size:20px;font-weight:800;color:{c}">{t}</div><div style="border-bottom:3px solid #C7CEDB;height:34px;font-size:24px;font-weight:700;font-style:italic;color:#334155;padding-top:2px">{v}</div></div>' for t, v, c in [("Quand", "d'ici vendredi", "#A16207"), ("Quoi", "additions de fractions", "#1D4ED8"), ("Combien", "8 sur 10", "#15803D"), ("Mon moyen", "je dessine le rectangle", "#0E7490")])}
+{"".join(f'<div style="margin-top:22px"><div style="font-size:20px;font-weight:800;color:{c}">{t}</div><div style="border-bottom:3px solid #C7CEDB;height:34px;font-size:24px;font-weight:700;font-style:italic;color:#334155;padding-top:2px">{v}</div></div>' for t, v, c in [("Quand", "d'ici vendredi", "#1D4ED8"), ("Quoi", "additions de fractions", "#1D4ED8"), ("Combien", "8 sur 10", "#1D4ED8"), ("Mon moyen", "je dessine le rectangle", "#1D4ED8")])}
 <div style="margin-top:34px;font-size:20px;font-weight:800">Vendredi :</div><div style="font-size:22px;margin-top:8px">☐ atteint &nbsp; ☐ presque &nbsp; ☐ loin</div></div>
 <div style="position:absolute;left:660px;top:330px;right:110px">
 <div style="font-size:60px;font-weight:900;line-height:1.1">4 cases.<br><span style="color:{JAUNE}">5 minutes.</span><br>Pour cette période.</div>
@@ -122,8 +125,8 @@ S.append(slide("SM-08_Le-vendredi-je-verifie", f'<div style="position:absolute;l
 def recharge():
     lignes = "".join(f'''<div style="margin-top:7px"><div style="font-size:7.6pt;font-weight:800;color:{c};letter-spacing:.04em">{t}</div><div style="font-size:6.6pt;color:#5B6475">{ex}</div>
 <div style="border-bottom:1px solid #B8C0CF;height:22px"></div>{'<div style="border-bottom:1px solid #B8C0CF;height:22px"></div>' if deux else ''}</div>''' for t, ex, c, deux in [
-        ("QUAND ?", "d'ici vendredi · à la fin de la période", "#A16207", False), ("QUOI, AU JUSTE ?", "quelle notion, quelles pages", "#1D4ED8", True),
-        ("COMBIEN ?", "8 sur 10 · 2 pages", "#15803D", False), ("AVEC QUOI ? MON MOYEN", "un dessin · je vérifie · je demande", "#0E7490", True)])
+        ("QUAND ?", "d'ici vendredi · à la fin de la période", "#1D4ED8", False), ("QUOI, AU JUSTE ?", "quelle notion, quelles pages", "#1D4ED8", True),
+        ("COMBIEN ?", "8 sur 10 · 2 pages", "#1D4ED8", False), ("AVEC QUOI ? MON MOYEN", "un dessin · je vérifie · je demande", "#1D4ED8", True)])
     return f'''<div class="rec"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:8.6pt;color:#1D4ED8;letter-spacing:.06em">MON OBJECTIF SMART</b><span style="font-size:6.6pt;color:#5B6475">Date : _____</span></div>
 {lignes}<div style="margin-top:8px;font-size:7.4pt;font-weight:800">Un pas de plus ? <span style="font-weight:400">☐ oui</span></div>
 <div style="margin-top:6px;padding-top:5px;border-top:1px dashed #B8C0CF;font-size:7.4pt"><b>Vendredi :</b><br>☐ atteint &nbsp;☐ presque &nbsp;☐ loin</div></div>'''
