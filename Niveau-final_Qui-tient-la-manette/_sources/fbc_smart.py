@@ -62,7 +62,7 @@ GEN = [("Persévérer", [f"{u('Cette période')}, je reste {u('15 minutes')} sur
                           f"{u('Aujourd’hui')}, je fais {u('2 blocs de 25 minutes')}, avec une minuterie, et je note la page où je suis rendu·e après chaque bloc."]),
        ("Me corriger", [f"{u('Cette semaine')}, je corrige {u('chaque page')} avec le corrigé et j'écris {u('pourquoi')} je me suis trompé·e pour {u('1 erreur')}.",
                         f"{u('D’ici vendredi')}, je refais {u('3 numéros ratés')} {u('sans regarder le corrigé')}."]),
-       ("Demander de l'aide", [f"{u('D’ici vendredi')}, je pose {u('1 question par période')} avec ma recette : ce que j'ai essayé, où je bloque, ce que je pense.",
+       ("Demander de l'aide", [f"{u('D’ici vendredi')}, je pose {u('1 question par période')}, en montrant {u('ce que j’ai déjà essayé')}.",
                                f"{u('Cette semaine')}, je montre {u('1 page')} à l'enseignant·e avant de passer à la section suivante."]),
        ("Avancer dans mon cahier", [f"{u('Cette semaine')}, je fais {u('4 pages')}, {u('une période à la fois')}, et je coche chaque page finie.",
                                     f"{u('D’ici la fin du mois')}, je termine {u('la section des fractions')} et je fais le petit test de fin de section."])]
@@ -89,7 +89,7 @@ def p3():
     rows = "".join(f'''<tr><td style="width:23%"><span class="tag" style="color:{T};font-size:7.6pt">{n}</span></td><td style="width:26%;color:#5B6475;font-size:9.2pt">« {f} »</td>
 <td style="font-size:9.8pt;line-height:1.75">« {s} »</td></tr>''' for n, c, bg, f, s in ex)
     moyens = ["Je fais un dessin : rectangle, droite numérique, tableau de position.", "Je refais seulement les questions ratées.", "Je vérifie à la calculatrice ou en remplaçant x.",
-              "Je relis l'exemple de mon cahier avant de commencer.", "Je demande avec ma recette : ce que j'ai essayé, où je bloque, ce que je pense.", "Je fais 10 minutes par jour plutôt qu'une heure le vendredi."]
+              "Je relis l'exemple de mon cahier avant de commencer.", "Je montre ce que j'ai essayé quand je demande de l'aide.", "Je fais 10 minutes par jour plutôt qu'une heure le vendredi."]
     coche = "".join(f'<span style="display:inline-flex;align-items:center;gap:4px;margin-right:12px"><span style="width:13px;height:13px;border:1.5px solid {c};border-radius:3px;display:inline-block"></span><b style="color:{c}">{l}</b></span>' for l, m, q, d, c, bg in L5)
     corps = f'''<div class="cap">{ico("idee", T)} <b>Je choisis la ligne de ma notion, je change les nombres et le moyen pour qu'ils me ressemblent.</b> Les mots en bleu répondent à Quand ? Quoi ? Combien ? Avec quoi ?</div>
 <div class="card mt" style="padding:6px 10px"><table><tr><th>Ma notion</th><th>Flou</th><th>SMART</th></tr>{rows}</table></div>

@@ -56,17 +56,17 @@ S.append(slide("SM-02_Le-GPS", tel(160, "« Plus loin »", f'<span style="font-s
                f'<svg style="position:absolute;left:830px;top:600px" width="260" height="80"><path d="M10 40 H220 M180 10 L230 40 L180 70" fill="none" stroke="{JAUNE}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>',
                kick="Image", titre="Même un GPS a besoin d'une adresse"))
 
-# 03 · La recette
-S.append(slide("SM-03_La-recette", f'''
+# 03 · La liste d'épicerie
+S.append(slide("SM-03_La-liste-d-epicerie", f'''
 <div style="position:absolute;left:110px;top:310px;width:800px;height:640px;border:4px dashed {GRIS};border-radius:30px;padding:46px">
-<div style="font-size:28px;letter-spacing:.18em;font-weight:800;color:{GRIS}">RECETTE FLOUE</div>
-<div style="font-size:52px;font-weight:800;color:{GRIS};line-height:1.5;margin-top:26px">Un peu de farine.<br>Des œufs.<br>Cuire un bout.</div>
-<div style="font-size:44px;font-weight:900;color:{CORAIL};margin-top:40px">Résultat : une surprise.</div></div>
+<div style="font-size:28px;letter-spacing:.18em;font-weight:800;color:{GRIS}">LISTE FLOUE</div>
+<div style="font-size:52px;font-weight:800;color:{GRIS};line-height:1.5;margin-top:26px">Du lait.<br>Des œufs.<br>Passer un moment donné.</div>
+<div style="font-size:44px;font-weight:900;color:{CORAIL};margin-top:40px">Résultat : 3 allers-retours.</div></div>
 <div style="position:absolute;right:110px;top:310px;width:800px;height:640px;border:4px solid {VERT};border-radius:30px;padding:46px;background:#14284A">
-<div style="font-size:28px;letter-spacing:.18em;font-weight:800;color:{VERT}">RECETTE CLAIRE</div>
-<div style="font-size:52px;font-weight:800;line-height:1.5;margin-top:26px">{hl("250 ml", JAUNE)} de farine.<br>{hl("2", JAUNE)} œufs.<br>{hl("180 °C", CYAN)}, {hl("20 min", BLEU)}.</div>
-<div style="font-size:44px;font-weight:900;color:{VERT};margin-top:40px">Résultat : des muffins.</div></div>''',
-                kick="Image", titre="Un objectif, c'est une recette"))
+<div style="font-size:28px;letter-spacing:.18em;font-weight:800;color:{VERT}">LISTE CLAIRE</div>
+<div style="font-size:52px;font-weight:800;line-height:1.5;margin-top:26px">{hl("2 L", JAUNE)} de lait.<br>{hl("12", JAUNE)} œufs.<br>{hl("Avant 18 h", BLEU)}, {hl("en 20 min", BLEU)}.</div>
+<div style="font-size:44px;font-weight:900;color:{VERT};margin-top:40px">Résultat : un seul voyage.</div></div>''',
+                kick="Image", titre="Un objectif, c'est une liste d'épicerie"))
 
 # 04 · Les 5 lettres en questions
 L = [("S", "Quoi, au juste ?", "Les fractions ? Lesquelles ?", CYAN), ("M", "Combien ?", "8 sur 10. 2 pages.", JAUNE),
@@ -76,7 +76,7 @@ S.append(slide("SM-04_SMART-en-5-questions", f'<div style="position:absolute;lef
                "".join(f'''<div style="border:4px solid {c};border-radius:28px;padding:34px 28px;height:560px;display:flex;flex-direction:column">
 <div style="width:120px;height:120px;border-radius:26px;background:{c};color:{NUIT};display:flex;align-items:center;justify-content:center;font-size:80px;font-weight:900">{l}</div>
 <div style="font-size:42px;font-weight:900;line-height:1.05;margin-top:34px">{q}</div><div class="s" style="margin-top:auto;font-size:28px">{d}</div></div>''' for l, q, d, c in L) + "</div>",
-               kick="La recette", titre="SMART, c'est 5 questions"))
+               kick="Le truc", titre="SMART, c'est 5 questions"))
 
 # 05 · Jeu flou ou SMART
 P = [("1", "« Je vais travailler plus fort en math. »"), ("2", "« D'ici vendredi, je fais les pages 42 et 43 sur les décimaux et je vérifie avec la calculatrice. »"),
