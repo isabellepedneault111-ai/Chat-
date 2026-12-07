@@ -25,16 +25,22 @@ def hl(t, c):
 
 S = []
 # 01 · Lancer les yeux fermés
-S.append(slide("SM-01_Lancer-les-yeux-fermes", f'''
-<svg style="position:absolute;left:0;top:0" width="1920" height="1080">
-<g opacity=".95"><path d="M1380 760 L1460 1000 L1640 1000 L1720 760 Z" fill="none" stroke="{BLANC}" stroke-width="10" stroke-linejoin="round"/><line x1="1370" y1="760" x2="1730" y2="760" stroke="{BLANC}" stroke-width="14" stroke-linecap="round"/></g>
-<path d="M420 760 C 700 300, 1000 260, 1180 560" fill="none" stroke="{GRIS}" stroke-width="6" stroke-dasharray="18 16"/>
-<circle cx="1190" cy="600" r="44" fill="{GRIS}"/><text x="1265" y="660" font-size="40" font-weight="900" fill="{CORAIL}">raté</text>
-<path d="M420 760 C 760 160, 1300 160, 1550 850" fill="none" stroke="{VERT}" stroke-width="8"/><circle cx="1550" cy="880" r="44" fill="{VERT}"/><text x="1750" y="900" font-size="40" font-weight="900" fill="{VERT}">dedans</text>
-<g transform="translate(250 700)"><rect x="0" y="0" width="190" height="64" rx="32" fill="{JAUNE}"/><text x="95" y="44" text-anchor="middle" font-size="32" font-weight="900" fill="{NUIT}">MOI</text></g></svg>
-<div class="s" style="position:absolute;left:110px;top:330px;max-width:760px">Les yeux fermés, je lance… et j'espère.<br>Les yeux ouverts, <b style="color:{BLANC}">je vise.</b></div>''',
-                kick="Expérience", titre="Lancer les yeux fermés ?"))
-
+import random
+random.seed(7)
+def ligne(y, pts, c, lab, lx=140, ly=None):
+    g = f'<line x1="140" y1="{y}" x2="1780" y2="{y}" stroke="{GRIS}" stroke-width="5"/>'
+    for v in (0, 25, 50, 75, 100):
+        x = 140 + v * 16.4
+        g += f'<line x1="{x}" y1="{y-14}" x2="{x}" y2="{y+14}" stroke="{GRIS}" stroke-width="4"/><text x="{x}" y="{y+58}" text-anchor="middle" font-size="30" font-weight="700" fill="{GRIS}">{v}</text>'
+    for v, k in pts:
+        g += f'<circle cx="{140 + v * 16.4}" cy="{y - 34 - k * 34}" r="15" fill="{c}"/>'
+    return g + f'<text x="{lx}" y="{ly or y-120}" font-size="34" font-weight="800" fill="{c}">{lab}</text>'
+flou = [(v, 0) for v in random.sample(range(2, 99), 16)]
+clair = [(42, k) for k in range(5)] + [(48, 0), (42, 5), (36, 0), (42, 6)]
+S.append(slide("SM-01_Devinez-mon-nombre", f'''<svg style="position:absolute;left:0;top:0" width="1920" height="1080">
+{ligne(480, flou, CORAIL, "Indice : aucun. Tout le monde vise ailleurs.")}
+{ligne(870, clair, VERT, "Indice : entre 40 et 45, multiple de 6.", 1000, 700)}<text x="1000" y="750" font-size="34" font-weight="800" fill="{VERT}">Tout le monde vise 42.</text></svg>''',
+                kick="Expérience · Deviner le nombre", titre="Devinez mon nombre"))
 # 02 · Le GPS
 def tel(x, titre, ligne, c, ok):
     return f'''<div style="position:absolute;left:{x}px;top:300px;width:600px;height:690px;border:8px solid #2C3360;border-radius:60px;background:#151C40;padding:60px 46px">
