@@ -58,7 +58,7 @@ def p2():
 <td style="font-size:9.8pt;line-height:1.75">« {s} »</td></tr>''' for n, c, f, s in ex)
     moyens = ["Je relis mon texte à voix basse, une phrase à la fois.", "Je fais une relecture par sorte d'erreur : d'abord les accords, puis les homophones.",
               "Je remplace pour vérifier : « a » par « avait », « et » par « et puis », « son » par « mon ».", "Je cherche dans le dictionnaire ou le conjugueur.",
-              "Je demande avec ma recette : ce que j'ai essayé, où je bloque, ce que je pense.", "Je lis 10 minutes par jour plutôt qu'une heure le vendredi."]
+              "Je montre ce que j'ai essayé quand je demande de l'aide.", "Je lis 10 minutes par jour plutôt qu'une heure le vendredi."]
     coche = "".join(f'<span style="display:inline-flex;align-items:center;gap:4px;margin-right:12px"><span style="width:13px;height:13px;border:1.5px solid {c};border-radius:3px;display:inline-block"></span><b style="color:{c}">{l}</b></span>' for l, m, q, d, c, bg in L5)
     corps = f'''<div class="cap">{ico("idee", T)} <b>Je choisis la ligne de ma notion, je change les nombres et le moyen pour qu'ils me ressemblent.</b> Les mots en bleu répondent à Quand ? Quoi ? Combien ? Avec quoi ?</div>
 <div class="card mt" style="padding:6px 10px"><table><tr><th>Ma notion</th><th>Flou</th><th>SMART</th></tr>{rows}</table></div>
