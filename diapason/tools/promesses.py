@@ -21,7 +21,7 @@ routes = [p.split(':')[0].strip().strip("'") for p in corps.split(',') if p.stri
 routes = [x for x in dict.fromkeys(routes) if x != 'mur']
 
 # 2. Le pourquoi. Les outils (ranger, retrouver, se repérer) n'ont pas de prétention pédagogique : pas de source à citer.
-OUTILS = {'materiel', 'nouvelles', 'coffre', 'lexique', 'corbeille', 'arbre'}
+OUTILS = {'materiel', 'nouvelles', 'coffre', 'lexique', 'corbeille', 'arbre', 'telidon'}
 appuis = set(re.findall(r"^  '?(\w*)'?: \[", re.search(r"const APPUIS = \{(.*?)\n\};", app, re.S).group(1), re.M)) | {''} if 'home' in app else set()
 appuis = {('' if k == 'home' else k) for k in appuis}
 sans = [x or 'accueil' for x in routes if x not in appuis and x not in OUTILS]

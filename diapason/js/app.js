@@ -25,6 +25,7 @@ import arbre from './views/arbre.js';
 import materiel from './views/materiel.js';
 import elan from './views/elan.js';
 import cathedrale from './views/cathedrale.js';
+import telidon from './views/telidon.js';
 import passage from './views/passage.js';
 import calendrier from './views/calendrier.js';
 import { aVoir } from './suivi.js';
@@ -86,7 +87,7 @@ const APPUIS = {
   placer: ['La prosodie : quand les syllabes accentuées tombent sur les temps forts, le texte se chante tout seul ; à côté, il boite.', 'Pattison 2009'],
 };
 
-const routes = { '': home, miroir, tessiture, gym, mots, chantier, evasion, cercle, labo, studio, paroles, carnet, mur: carnet, session, depart, evolution, accord, relais, bilan, jeux, coffre, lexique, ecrire: ecrireV, atelier, corbeille, etincelles, oreille, placer, ames, arbre, materiel, nouvelles: home, elan, cathedrale, passage, calendrier, projet: home };
+const routes = { '': home, miroir, tessiture, gym, mots, chantier, evasion, cercle, labo, studio, paroles, carnet, mur: carnet, session, depart, evolution, accord, relais, bilan, jeux, coffre, lexique, ecrire: ecrireV, atelier, corbeille, etincelles, oreille, placer, ames, arbre, materiel, nouvelles: home, elan, cathedrale, telidon, passage, calendrier, projet: home };
 // Onglet en arrière-plan : le titre compte ce que l'autre vient d'ajouter, « (2) FLIP ». Revenir remet à zéro.
 {
   const base = document.title; let n = 0;
@@ -108,12 +109,12 @@ const LIEUX = {
   home: { nom: 'Accueil', pages: ['', 'evasion', 'calendrier', 'projet', 'bilan', 'passage'], aussi: ['nouvelles', 'ames', 'depart', 'evolution', 'arbre', 'elan'] },
   carnet: { nom: 'Nos idées', pages: ['carnet', 'relais', 'coffre'], aussi: ['mur', 'corbeille', 'etincelles'] },
   ecrire: { nom: 'Écrire', pages: ['ecrire', 'paroles', 'placer', 'jeux', 'lexique'], aussi: ['atelier'] },
-  studio: { nom: 'Jouer', pages: ['studio', 'cercle', 'accord', 'oreille', 'chantier', 'labo', 'cathedrale', 'materiel'], aussi: [...VOIX] },
+  studio: { nom: 'Jouer', pages: ['studio', 'cercle', 'accord', 'oreille', 'chantier', 'labo', 'cathedrale', 'telidon', 'materiel'], aussi: [...VOIX] },
 };
 const NOMS = { '': ['☼', 'Aujourd’hui'], evasion: ['🗝', 'L’évasion'], calendrier: ['◷', 'Calendrier'], projet: ['✦', 'Notre projet'], bilan: ['↗', 'Notre bilan'], passage: ['☾', 'Nos lunes'],
   carnet: ['▦', 'Le mur'], relais: ['⇄', 'Nos échanges'], coffre: ['✧', 'Le coffre'],
   ecrire: ['✎', 'Écrire'], paroles: ['¶', 'Paroles'], placer: ['↧', 'Placer mes paroles'], jeux: ['✺', 'Le grimoire'], lexique: ['Aa', 'Notre lexique'],
-  studio: ['♪', 'Jouer'], accord: ['♫', 'Ma voix'], oreille: ['◎', 'L’oreille'], chantier: ['⚒', 'Le chantier'], cercle: ['○', 'Le cercle'], labo: ['∿', 'Le labo'], cathedrale: ['✶', 'La cathédrale'], materiel: ['⌂', 'Mon studio'] };
+  studio: ['♪', 'Jouer'], accord: ['♫', 'Ma voix'], oreille: ['◎', 'L’oreille'], chantier: ['⚒', 'Le chantier'], cercle: ['○', 'Le cercle'], labo: ['∿', 'Le labo'], cathedrale: ['✶', 'La cathédrale'], telidon: ['▣', 'Telidon'], materiel: ['⌂', 'Mon studio'] };
 const NOMS_FAM = { projet: 'Le cap et le plan', depart: 'Notre point de départ', ames: 'Nos deux âmes' };
 const lieuDe = (id) => Object.keys(LIEUX).find((k) => LIEUX[k].pages.includes(id) || LIEUX[k].aussi.includes(id)) || null;
 const view = $('#view');

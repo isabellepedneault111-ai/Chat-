@@ -5297,3 +5297,25 @@ button.ce-g { font: inherit; color: inherit; text-align: left; width: 100%; back
 .ce-ajout b { font: 900 clamp(1.2rem, 2.6vw, 1.6rem) var(--display); } .ce-ajout small { color: #e6dfc8; }
 .ce-gestes { margin: 0 0 12px; } .ce-gestes summary { cursor: pointer; font-weight: 800; color: var(--ink); }
 .ce-autres { margin: -6px 0 14px; color: var(--ink-2); } .ce-autres button { font: 700 .9rem inherit; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--ink); background: #fff; cursor: pointer; } .ce-autres button.on { background: #1b1915; color: #fff7dc; }
+
+/* ---------- L'écran Telidon (Jouer · Telidon) ---------- */
+.tl-ecran { background: #15171c; border-radius: 22px; padding: clamp(10px, 2vw, 22px); box-shadow: inset 0 0 0 2px #2b3039; max-width: min(100%, calc((100dvh - 220px) * 4 / 3 + 44px)); margin: 0 auto 14px; }
+.tl-ecran canvas { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #000; image-rendering: pixelated; image-rendering: crisp-edges; }
+.tl-barre { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; margin-bottom: 18px; }
+.tl-niveau { width: 120px; height: 12px; border-radius: 6px; background: var(--surface2); overflow: hidden; }
+.tl-niveau i { display: block; height: 100%; width: 0; background: var(--cobalt); }
+.tl-reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 26px; }
+.tl-reglages h2 { font-size: 1.15rem; margin: 0 0 8px; }
+.tl-reglages label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 40px; }
+.tl-reglages .tl-sens { display: grid; gap: 4px; }
+.tl-reglages select, .tl-reglages input[type=range] { width: 100%; min-height: 40px; font: inherit; }
+.tl-reglages .tl-fichier { display: grid; gap: 6px; }
+.tl-mic { padding: 4px 10px; font-size: .9rem; }
+.tl-note { font-size: .9rem; }
+.tl-proj { position: fixed; inset: 0; background: #000; z-index: 10000; overflow: hidden; cursor: none; touch-action: none; }
+.tl-proj.ui, .tl-proj.adj { cursor: default; }
+.tl-proj canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; image-rendering: pixelated; image-rendering: crisp-edges; }
+.tl-coin { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 2px solid #fff; border-radius: 50%; background: rgba(255, 255, 255, .2); display: none; touch-action: none; cursor: grab; }
+.tl-proj.adj .tl-coin { display: block; }
+.tl-pbar { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: none; gap: 8px; flex-wrap: wrap; justify-content: center; background: rgba(0, 0, 0, .8); padding: 10px; border-radius: 14px; }
+.tl-proj.ui .tl-pbar, .tl-proj.adj .tl-pbar { display: flex; }

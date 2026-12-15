@@ -60,6 +60,10 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.42', quand: '2026-12-15', titre: 'L’écran Telidon : le son dessine', items: [
+    ['Jouer → Telidon', ['Un écran de vidéotex canadien de 1981 qui se trace en direct. Il suit le son de l’app, le micro et les claviers MIDI : le tracé accélère avec le volume, les couleurs s’éclairent avec les basses, la table de couleurs tourne sur les temps forts, et chaque note pose sa forme (une couleur par note).']],
+    ['Plein écran pour le mapping', ['Fond noir, sans interface, et 4 coins à ajuster pour projeter sur une surface vue de biais. Un dessin fait dans l’Atelier Telidon (.json) peut remplacer le paysage.']],
+  ] },
   { v: '1.41', quand: '2026-11-26', titre: 'Les voix, couche par couche ; un Cercle plus simple', items: [
     ['Les voix : on construit', ['On commence avec un seul groupe qui tient un son (OU). « + Ajouter un groupe » propose la suite : la rythmique (DOU sur chaque temps), un autre son qui va bien (A, plus haut), PA sur 2 et 4, TCHI, puis des mots. Chaque groupe a trois boutons : Son, Note, Rythme. On touche, ça change, et on l’entend aussitôt. Toutes les notes vont ensemble.']],
     ['Un Cercle plus épuré', ['Les gestes et les photos sont repliés en haut. Le chœur, l’orage et le trou passent dans « Autres jeux ». La table de mixage de La chanson est repliée.']],
