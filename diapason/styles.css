@@ -5319,3 +5319,8 @@ button.ce-g { font: inherit; color: inherit; text-align: left; width: 100%; back
 .tl-proj.adj .tl-coin { display: block; }
 .tl-pbar { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: none; gap: 8px; flex-wrap: wrap; justify-content: center; background: rgba(0, 0, 0, .8); padding: 10px; border-radius: 14px; }
 .tl-proj.ui .tl-pbar, .tl-proj.adj .tl-pbar { display: flex; }
+
+/* Telidon : la fenêtre du projecteur (rien que l'écran) */
+body.tl-seul .topbar, body.tl-seul .credits, body.tl-seul .tl-cache, body.tl-seul .subnav, body.tl-seul .etincelle, body.tl-seul .arret-son, body.tl-seul .appui { display: none !important; }
+body.tl-seul .tl-ecran { cursor: pointer; max-width: calc((100dvh - 80px) * 4 / 3 + 44px); margin: 0 auto; }
+.tl-projo-aide { text-align: center; color: var(--ink-2); margin: 4px 0 8px; }

@@ -60,9 +60,11 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
-  { v: '1.42', quand: '2026-12-15', titre: 'L’écran Telidon : le son dessine', items: [
+  { v: '1.42', quand: '2026-12-18', titre: 'L’écran Telidon : le son dessine', items: [
     ['Jouer → Telidon', ['Un écran de vidéotex canadien de 1981 qui se trace en direct. Il suit le son de l’app, le micro et les claviers MIDI : le tracé accélère avec le volume, les couleurs s’éclairent avec les basses, la table de couleurs tourne sur les temps forts, et chaque note pose sa forme (une couleur par note).']],
     ['Plein écran pour le mapping', ['Fond noir, sans interface, et 4 coins à ajuster pour projeter sur une surface vue de biais. Un dessin fait dans l’Atelier Telidon (.json) peut remplacer le paysage.']],
+    ['Des images qui changent toutes seules', ['La scène par défaut : un paysage, une géométrie, un soleil, ou l’onde du son de l’instant, puis une autre image, sans fin. Le paysage 1981, la grille et l’écran noir restent au choix.']],
+    ['Sur le projecteur, avec le son des autres onglets', ['« Ouvrir sur le projecteur » ouvre l’écran seul dans sa fenêtre : on la glisse sur le 2e écran et on touche l’image pour le plein écran. Elle suit le son des autres onglets de Diapason (le Cercle, la Chanson, le Chantier…). Et « Groove d’essai » pour la voir réagir tout de suite.']],
   ] },
   { v: '1.41', quand: '2026-11-26', titre: 'Les voix, couche par couche ; un Cercle plus simple', items: [
     ['Les voix : on construit', ['On commence avec un seul groupe qui tient un son (OU). « + Ajouter un groupe » propose la suite : la rythmique (DOU sur chaque temps), un autre son qui va bien (A, plus haut), PA sur 2 et 4, TCHI, puis des mots. Chaque groupe a trois boutons : Son, Note, Rythme. On touche, ça change, et on l’entend aussitôt. Toutes les notes vont ensemble.']],

@@ -2,8 +2,10 @@
 // Il écoute trois choses : le son de l'app (tout ce qui sort : beat, accords, piano, orchestre), le micro (la voix,
 // la guitare) et les claviers MIDI. Le tracé accélère avec le volume, les couleurs s'éclairent avec les basses,
 // la table de couleurs tourne sur les temps forts, et chaque note jouée pose sa forme. Un plein écran noir, avec
-// ses 4 coins réglables, sert au mapping vidéo.
-import { audio, finalOut, mic, startMic, onPitch, onMicStatus } from '../audio.js';
+// ses 4 coins réglables, sert au mapping vidéo. L'écran peut aussi s'ouvrir dans sa propre fenêtre (sur le
+// projecteur) : il suit alors le son des autres onglets de Diapason (le Cercle, la Chanson, le Chantier…).
+import { audio, finalOut, mic, startMic, onPitch, onMicStatus, drums, bass } from '../audio.js';
+import { canalTelidon } from '../telidon-son.js';
 import { onNotes } from '../materiel.js';
 import { store, toast } from '../ui.js';
 import { PAL0, raster } from '../telidon-noyau.js';
@@ -37,7 +39,47 @@ function grille() {
   L.push({ t: 'rect', c: 9, fill: false, p: [[0.004, 0.004], [0.992, 0.742]] });
   return L.map((c) => ({ ...c, p: (c.p || []).map((p) => p.map(snap)) }));
 }
-const SCENES = { paysage: ['Paysage 1981', paysage], grille: ['Grille de studio', grille], noir: ['Écran noir (les notes seules)', () => [{ t: 'clear', c: 0, p: [] }]] };
+// Des images qui changent toutes seules (paysage, géométrie, soleil, onde du son). Écrites en coordonnées d'écran
+// (x de 0 à 1, y de 0 à 1 vers le bas), puis converties vers le format du noyau (y de 0 à 0,75 vers le haut).
+const R = Math.random; const choix = (L) => L[Math.floor(R() * L.length)];
+function composerBrut(onde) {
+  const style = choix(['paysage', 'geometrie', 'onde', 'soleil']); const fond = choix([0, 0, 12, 3, 13]); const L = [{ t: 'efface', c: fond }];
+  if (style === 'paysage') {
+    const h = 0.45 + R() * 0.2; L.push({ t: 'rect', c: choix([11, 12, 13]), plein: true, p: [[0, 0], [1, h]] }, { t: 'rect', c: choix([10, 9]), plein: true, motif: 2, p: [[0, 0.02], [1, h - 0.02]] });
+    L.push({ t: 'cercle', c: choix([6, 5, 15]), plein: true, r: 0.07 + R() * 0.06, p: [[0.2 + R() * 0.6, h - 0.12]] });
+    for (let k = 0; k < 2; k++) { const pts = [[0, h]]; for (let x = 0; x <= 1.001; x += 0.08 + R() * 0.08) pts.push([Math.min(1, x), h - 0.05 - R() * 0.25]); pts.push([1, h]); L.push({ t: 'poly', c: choix([3, 2, 13, 8]), plein: true, p: pts }); }
+    L.push({ t: 'rect', c: choix([14, 8, 5]), plein: true, p: [[0, h], [1, 1]] }, { t: 'rect', c: choix([4, 5, 6]), plein: true, motif: 4, p: [[0, h], [1, h + 0.05]] });
+    for (let k = 0; k < 6; k++) { const y = h + 0.08 + k * k * 0.012; L.push({ t: 'ligne', c: choix([6, 9, 15]), p: [[0.5 - 0.1 * (k + 1), y], [0.5 + 0.1 * (k + 1), y]] }); }
+  } else if (style === 'geometrie') {
+    const cx = 0.5; const cy = 0.5; const n = 5 + Math.floor(R() * 5); const coul = [4, 5, 6, 7, 9, 10, 13, 15];
+    for (let k = n; k > 0; k--) { const r = (k / n) * 0.36; const rot = R() * Math.PI; const cote = choix([3, 4, 5, 6]); L.push({ t: 'poly', c: coul[k % coul.length], plein: k % 2 === 0, motif: k % 3 === 0 ? 4 : 0, p: [...Array(cote)].map((_, i) => [cx + r * 0.75 * Math.cos(rot + (i / cote) * 2 * Math.PI), cy + r * Math.sin(rot + (i / cote) * 2 * Math.PI)]) }); }
+    for (let k = 0; k < 16; k++) { const a = (k / 16) * 2 * Math.PI; L.push({ t: 'ligne', c: choix([1, 9, 6]), p: [[cx + 0.08 * Math.cos(a) * 0.75, cy + 0.08 * Math.sin(a)], [cx + 0.48 * Math.cos(a) * 0.75, cy + 0.48 * Math.sin(a)]] }); }
+  } else if (style === 'soleil') {
+    for (let k = 7; k > 0; k--) L.push({ t: 'cercle', c: [4, 5, 6, 15, 6, 5, 4][k - 1], plein: true, motif: k % 2 ? 0 : 3, r: k * 0.045, p: [[0.5, 0.55]] });
+    for (let k = 0; k < 10; k++) L.push({ t: 'arc', c: choix([6, 1, 9]), r: 0.3 + k * 0.012, a0: Math.PI, a1: 2 * Math.PI, p: [[0.5, 0.55]] });
+    L.push({ t: 'rect', c: choix([12, 11]), plein: true, motif: 2, p: [[0, 0.75], [1, 1]] });
+  } else {
+    for (let k = 0; k < 6; k++) L.push({ t: 'rect', c: [12, 11, 10, 13, 12, 11][k], plein: true, motif: k % 2 ? 2 : 0, p: [[0, k / 6], [1, (k + 1) / 6]] });
+  }
+  // L'onde : la forme du son de l'instant, tracée comme un trait incrémental
+  if (onde && onde.length) for (let r = 0; r < (style === 'onde' ? 5 : 1); r++) { const y0 = style === 'onde' ? 0.15 + r * 0.17 : 0.9; const amp = style === 'onde' ? 0.08 : 0.05; L.push({ t: 'ligne', c: choix([6, 9, 7, 1, 5]), p: onde.map((v, i) => [i / (onde.length - 1), y0 + v * amp * (1 + r * 0.3)]) }); }
+  return L;
+}
+
+const PT = ([x, y]) => [snap(Math.min(255 / 256, Math.max(0, x))), snap(Math.min(191 / 256, Math.max(0, (1 - y) * 0.75)))];
+function composer(onde) {
+  return composerBrut(onde).map((c) => {
+    if (c.t === 'efface') return { t: 'clear', c: c.c, p: [] };
+    if (c.t === 'rect') return { t: 'rect', c: c.c, fill: !!c.plein, pat: c.motif || 0, p: c.p.map(PT) };
+    if (c.t === 'poly') return { t: 'poly', c: c.c, fill: !!c.plein, pat: c.motif || 0, p: c.p.map(PT) };
+    if (c.t === 'ligne') return c.p.length === 2 ? { t: 'line', c: c.c, tex: 0, p: c.p.map(PT) } : { t: 'incr', c: c.c, fill: false, tex: 0, p: c.p.map(PT) };
+    if (c.t === 'cercle') { const [x, y] = c.p[0]; return { t: 'circle', c: c.c, fill: !!c.plein, pat: c.motif || 0, p: [PT([x - c.r, y]), PT([x + c.r, y])] }; }
+    if (c.t === 'arc') { const [x, y] = c.p[0]; const at = (a) => [x + c.r * Math.cos(a), y + ((c.r * 4) / 3) * Math.sin(a)]; return { t: 'arc', c: c.c, fill: false, tex: 0, p: [PT(at(c.a0)), PT(at((c.a0 + c.a1) / 2)), PT(at(c.a1))] }; }
+    return null;
+  }).filter(Boolean);
+}
+let ondeCourante = [];
+const SCENES = { auto: ['Images qui changent toutes seules', () => composer(ondeCourante)], paysage: ['Paysage 1981', paysage], grille: ['Grille de studio', grille], noir: ['Écran noir (les notes seules)', () => [{ t: 'clear', c: 0, p: [] }]] };
 
 // Une note devient une forme : sa hauteur la place de gauche à droite, sa classe de hauteur choisit la couleur
 // (12 couleurs, une par note de la gamme) et la forme, sa force (vélocité ou volume) choisit la taille.
@@ -79,29 +121,33 @@ export function homographie(src, dst) { const t = mul(base(dst), adj(base(src)))
 export default {
   id: 'telidon',
   mount(el) {
-    const etat = { scene: 'paysage', app: true, micro: true, midi: true, vitesse: true, basses: true, tourne: true, relance: false, notes: true, sens: 5, ...store.get(CLE, {}) };
+    const projo = window.name === 'telidon-projo'; // la fenêtre ouverte pour le projecteur
+    if (projo) document.body.classList.add('tl-seul');
+    const etat = { scene: 'auto', app: true, micro: true, midi: true, vitesse: true, basses: true, tourne: true, relance: false, notes: true, sens: 5, ...store.get(CLE, {}) };
     let dessin = null; // un dessin ouvert depuis l'Atelier Telidon (.json)
     try { dessin = store.get(CLE + '-dessin', null); } catch { dessin = null; }
     const garder = () => store.set(CLE, etat);
 
     el.innerHTML = `
-      <div class="mod-head"><div>
+      ${projo ? '<p class="tl-projo-aide">Touchez l’image pour le plein écran.</p>' : ''}<div class="mod-head tl-cache"><div>
         <p class="eyebrow">Jouer · Telidon</p>
         <h1>Le son dessine en Telidon.</h1>
         <p class="muted">Un écran de vidéotex canadien de 1981 qui se trace en direct : il suit le son de l’app, le micro et les claviers. Pour jouer, ou pour projeter en mapping.</p>
       </div></div>
       <div class="tl-ecran"><canvas width="${W}" height="${H}" aria-label="Écran Telidon qui réagit au son"></canvas></div>
-      <div class="tl-barre">
-        <button class="btn primary" data-tl="plein">⛶ Plein écran (mapping)</button>
-        <button class="btn" data-tl="retracer">↻ Retracer</button>
+      <div class="tl-barre tl-cache">
+        <button class="btn primary" data-tl="plein">Plein écran (mapping)</button>
+        <button class="btn" data-tl="fenetre">Ouvrir sur le projecteur</button>
+        <button class="btn" data-tl="groove" aria-pressed="false">Groove d’essai</button>
+        <button class="btn" data-tl="retracer">Retracer</button>
         <button class="btn" data-tl="effacer">Effacer les notes</button>
         <span class="tl-niveau" aria-hidden="true"><i></i></span>
         <span class="muted tl-lu">Silence</span>
       </div>
-      <section class="panel tl-reglages">
+      <section class="panel tl-reglages tl-cache">
         <div>
           <h2>Ce qu’il écoute</h2>
-          <label><input type="checkbox" data-k="app"> Le son de l’app (beat, accords, piano, orchestre)</label>
+          <label><input type="checkbox" data-k="app"> Le son de l’app (cet onglet et les autres : le Cercle, la Chanson, le Chantier…)</label>
           <label><input type="checkbox" data-k="micro"> Le micro (voix, guitare) <button class="btn tl-mic" data-tl="micro">Ouvrir le micro</button></label>
           <label><input type="checkbox" data-k="midi"> Les claviers MIDI</label>
         </div>
@@ -118,13 +164,13 @@ export default {
           <h2>Le dessin</h2>
           <label class="tl-sens">Scène <select data-k="scene" aria-label="Scène">${Object.entries(SCENES).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('')}<option value="atelier">Mon dessin de l’Atelier</option></select></label>
           <label class="tl-fichier">Ouvrir un dessin de l’Atelier Telidon (.json)<input type="file" accept=".json,application/json"></label>
-          <p class="muted tl-note">En plein écran : Échap pour sortir, C pour ajuster les 4 coins, Espace pour retracer, R pour recentrer.</p>
+          <p class="muted tl-note">En plein écran : Échap pour sortir, C pour ajuster les 4 coins, Espace pour retracer, R pour recentrer. « Ouvrir sur le projecteur » ouvre l’écran dans sa propre fenêtre : glissez-la sur le 2e écran, touchez l’image pour le plein écran ; elle suit le son des autres onglets.</p>
         </div>
       </section>
       <div class="tl-proj" hidden>
         <canvas width="${W * 5}" height="${H * 5}"></canvas>
         ${[0, 1, 2, 3].map((i) => `<span class="tl-coin" data-i="${i}" aria-hidden="true"></span>`).join('')}
-        <div class="tl-pbar"><button class="btn" data-tl="coins">Ajuster les coins</button><button class="btn" data-tl="recentrer">Recentrer</button><button class="btn" data-tl="retracer">↻ Retracer</button><button class="btn primary" data-tl="sortir">Quitter</button></div>
+        <div class="tl-pbar"><button class="btn" data-tl="coins">Ajuster les coins</button><button class="btn" data-tl="recentrer">Recentrer</button><button class="btn" data-tl="retracer">Retracer</button><button class="btn primary" data-tl="sortir">Quitter</button></div>
       </div>`;
     const $ = (s) => el.querySelector(s);
     const ecran = $('.tl-ecran canvas'), ctx = ecran.getContext('2d');
@@ -163,6 +209,11 @@ export default {
     });
     const offNotes = onNotes((k, note, vel, on) => { if (on && etat.midi && etat.notes) poser(note, vel / 127); });
 
+    const loin = { lvl: 0, bass: 0, t: 0 };
+    const bonjour = () => { try { canalTelidon?.postMessage({ t: 'bonjour', de: canalTelidon.id }); } catch { /* rien */ } };
+    const minBonjour = setInterval(() => { if (etat.app) bonjour(); }, 1000); bonjour();
+    const recoit = (e) => { if (e.data?.t === 'son') { loin.lvl = e.data.lvl; loin.bass = e.data.bass; loin.t = performance.now(); } };
+    canalTelidon?.addEventListener('message', recoit);
     const S = { lvl: 0, bass: 0, moy: 0, rot: 0, temps: 0 };
     const gain = () => (etat.sens || 5) / 5;
     function mesurer(an) {
@@ -175,7 +226,10 @@ export default {
       if (anApp) { const [x, y] = mesurer(anApp); l = Math.max(l, x); b = Math.max(b, y); }
       if (etat.micro && mic.active && mic.analyser) { const [x, y] = mesurer(mic.analyser); l = Math.max(l, x); b = Math.max(b, y); }
       const g = gain();
-      S.lvl = Math.min(1, l * 4 * g); S.bass = Math.min(1, b * 1.3 * g); S.moy = S.moy * 0.94 + S.bass * 0.06;
+      const ll = etat.app && now - loin.t < 500 ? loin.lvl / 4 : 0; const lb = etat.app && now - loin.t < 500 ? loin.bass / 1.3 : 0; // un autre onglet de Diapason
+      l = Math.max(l, ll); b = Math.max(b, lb);
+      S.lvl = Math.min(1, l * 4 * g); S.bass = Math.min(1, b * 1.3 * g);
+      if (anApp) { const n = 64; const pas = Math.floor(td.length / n); ondeCourante = [...Array(n)].map((_, i) => Math.max(-1, Math.min(1, ((td[i * pas] - 128) / 128) * 4))); } S.moy = S.moy * 0.94 + S.bass * 0.06;
       if (S.bass > 0.15 && S.bass > S.moy * 1.25 + 0.04 && now - S.temps > 300) { S.temps = now; S.rot++; if (etat.relance) retracer(); }
     }
 
@@ -238,6 +292,8 @@ export default {
       else if (a === 'effacer') notes = [];
       else if (a === 'micro') { etat.micro = true; garder(); el.querySelector('[data-k=micro]').checked = true; startMic(); }
       else if (a === 'plein') ouvrir();
+      else if (a === 'fenetre') { const w = window.open(location.href, 'telidon-projo', 'popup,width=1024,height=768'); if (!w) toast('Le navigateur a bloqué la fenêtre : autorisez les fenêtres surgissantes pour ce site.'); }
+      else if (a === 'groove') basculerGroove(b);
       else if (a === 'coins') reglerCoins(!PJ.adj);
       else if (a === 'recentrer') { PJ.c = coinsDefaut(); appliquer(); garderCoins(); }
       else if (a === 'sortir') fermer();
@@ -254,6 +310,19 @@ export default {
         toast(`Dessin ouvert : ${cmds.length} instructions.`);
       } catch { toast('Ce fichier n’est pas un dessin de l’Atelier Telidon.'); }
     });
+
+    // Un groove d'essai (batterie + basse), joué par Diapason : de quoi voir l'écran réagir tout de suite.
+    let groove = null;
+    function basculerGroove(b) {
+      if (groove) { clearInterval(groove); groove = null; b.setAttribute('aria-pressed', 'false'); b.classList.remove('primary'); return; }
+      audio(); // réveille le moteur (au cas où le navigateur l'a mis en pause)
+      const d = 60 / 104 / 2; const basse = [40, 40, 43, 45]; let prochain = c.currentTime + 0.1; let n = 0;
+      const kk = drums.kickOrigine || drums.kick; const sn = drums.snareOrigine || drums.snare; const ht = drums.hatOrigine || drums.hat;
+      groove = setInterval(() => { while (prochain < c.currentTime + 0.25) { const q = n % 8; const m = Math.floor(n / 8) % 4; if (q === 0 || q === 3 || q === 5) kk(prochain, 0.9); if (q === 2 || q === 6) sn(prochain, 0.6); ht(prochain, q % 2 ? 0.2 : 0.35); if (q % 2 === 0) bass(440 * 2 ** ((basse[m] - 69) / 12), prochain, d * 1.6, 0.5); prochain += d; n++; } }, 30);
+      b.setAttribute('aria-pressed', 'true'); b.classList.add('primary');
+    }
+    // Dans la fenêtre du projecteur : toucher l'image passe en plein écran.
+    if (projo) $('.tl-ecran').addEventListener('click', () => ouvrir());
 
     // ---------- Le plein écran pour le mapping ----------
     const pj = $('.tl-proj'), pcv = pj.querySelector('canvas'), pctx = pcv.getContext('2d');
@@ -304,7 +373,7 @@ export default {
     return () => {
       cancelAnimationFrame(raf); fermer(); clearTimeout(PJ.t);
       removeEventListener('keydown', touche, true); removeEventListener('resize', redim); document.removeEventListener('fullscreenchange', sortiePlein);
-      offMic(); offPitch(); offNotes();
+      offMic(); offPitch(); offNotes(); clearInterval(minBonjour); canalTelidon?.removeEventListener('message', recoit); if (groove) clearInterval(groove); document.body.classList.remove('tl-seul');
       if (anApp) { try { finalOut().disconnect(anApp); } catch { /* déjà débranché */ } anApp = null; }
     };
   },
