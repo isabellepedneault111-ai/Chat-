@@ -5297,3 +5297,29 @@ button.ce-g { font: inherit; color: inherit; text-align: left; width: 100%; back
 .ce-ajout b { font: 900 clamp(1.2rem, 2.6vw, 1.6rem) var(--display); } .ce-ajout small { color: #e6dfc8; }
 .ce-gestes { margin: 0 0 12px; } .ce-gestes summary { cursor: pointer; font-weight: 800; color: var(--ink); }
 .ce-autres { margin: -6px 0 14px; color: var(--ink-2); } .ce-autres button { font: 700 .9rem inherit; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--ink); background: #fff; cursor: pointer; } .ce-autres button.on { background: #1b1915; color: #fff7dc; }
+
+/* L'écran Telidon (1.42) */
+.tl-ecran { position: relative; background: #191c22; border-radius: 26px; padding: clamp(10px, 2vw, 24px); box-shadow: inset 0 0 0 2px #2b3039, 0 18px 40px #0005; max-width: calc((100dvh - 200px) * 4 / 3 + 48px); margin: 0 auto; }
+.tl-verre { position: relative; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; background: #000; transform-origin: 0 0; }
+.tl-cv { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+.tl-ecran.crt .tl-verre::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, #0000 0 2px, #0004 2px 3px), radial-gradient(ellipse at center, #0000 60%, #000a 100%); }
+.tl-ecran.crt .tl-cv { filter: saturate(1.15) contrast(1.05) blur(.25px); }
+.tl-etat { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tl-led { width: 10px; height: 10px; border-radius: 50%; background: #6b6455; }
+.tl-ecran.rx ~ .tl-etat .tl-led { background: #3fe07a; box-shadow: 0 0 8px #3fe07a; }
+.tl-ctrl { display: grid; gap: 10px; max-width: 980px; margin: 0 auto; }
+.tl-rang { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line, #d6d0c4); }
+.tl-rang > b { font: 900 1rem var(--display); min-width: 7.5em; }
+.tl-rang button { font: 700 .95rem inherit; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
+.tl-rang button.on, .tl-rang .tl-pri { background: var(--ink); color: #fff7dc; }
+.tl-rang label { display: inline-flex; align-items: center; gap: 6px; }
+.tl-note { color: var(--ink-2); font-size: .9rem; margin: 0; }
+.tl-poignees, .tl-barre-p { display: none; }
+.tl-ecran.plein { position: fixed; inset: 0; z-index: 900; max-width: none; padding: 0; border-radius: 0; background: #000; box-shadow: none; cursor: none; }
+.tl-ecran.plein .tl-verre { position: absolute; left: 0; top: 0; border-radius: 0; aspect-ratio: auto; }
+.tl-ecran.plein.ui, .tl-ecran.plein.ajuste { cursor: default; }
+.tl-ecran.plein.ui .tl-barre-p, .tl-ecran.plein.ajuste .tl-barre-p { display: flex; position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); gap: 8px; flex-wrap: wrap; justify-content: center; background: #000c; padding: 10px; border-radius: 14px; z-index: 2; }
+.tl-barre-p button { font: 700 .95rem inherit; padding: 10px 14px; border-radius: 12px; border: 1px solid #3a4458; background: #1b2230; color: #fff; cursor: pointer; }
+.tl-ecran.plein.ajuste .tl-poignees { display: block; }
+.tl-h { position: fixed; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 2px solid #fff; border-radius: 50%; background: #fff3; touch-action: none; cursor: grab; z-index: 3; }
+body.tl-seul .topbar, body.tl-seul .credits, body.tl-seul .tl-cache, body.tl-seul .lieux, body.tl-seul .sous-nav { display: none !important; }

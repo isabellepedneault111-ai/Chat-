@@ -60,6 +60,11 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.42', quand: '2026-12-18', titre: 'L’écran Telidon', items: [
+    ['Le son devient image, façon 1981', ['Jouer › Telidon : un affichage façon vidéotex canadien. Des formes (rectangles, polygones, cercles, arcs, et l’onde du son) se tracent point par point sur fond noir, en 16 couleurs. Le tracé accélère avec le volume (de 1 200 à 9 600 bit/s), les couleurs s’éclairent avec les basses, la palette tourne sur les temps forts.']],
+    ['Ce qu’il écoute', ['Le son de Diapason (cet onglet et les autres : le Cercle, la Chanson, le Chantier…), le micro et les instruments branchés. Un « Groove d’essai » pour le voir réagir tout de suite.']],
+    ['Pour projeter', ['Plein écran, avec les 4 coins ajustables (touche C) pour projeter sur un mur, une boîte, un angle. Ou « Ouvrir sur le projecteur » : une fenêtre à glisser sur le 2e écran, qui suit le son des autres onglets.']],
+  ] },
   { v: '1.41', quand: '2026-11-26', titre: 'Les voix, couche par couche ; un Cercle plus simple', items: [
     ['Les voix : on construit', ['On commence avec un seul groupe qui tient un son (OU). « + Ajouter un groupe » propose la suite : la rythmique (DOU sur chaque temps), un autre son qui va bien (A, plus haut), PA sur 2 et 4, TCHI, puis des mots. Chaque groupe a trois boutons : Son, Note, Rythme. On touche, ça change, et on l’entend aussitôt. Toutes les notes vont ensemble.']],
     ['Un Cercle plus épuré', ['Les gestes et les photos sont repliés en haut. Le chœur, l’orage et le trou passent dans « Autres jeux ». La table de mixage de La chanson est repliée.']],
