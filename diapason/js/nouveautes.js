@@ -60,6 +60,11 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.45', quand: '2026-12-18', titre: 'Plus simple, plus solide', items: [
+    ['Telidon, en deux gestes', ['Sous l’écran : « Fais-le réagir » (Groove d’essai, Micro, et le niveau qu’il entend) et « Projette-le » (Plein écran, Sur le projecteur, Nouvelle image). Les réglages fins sont repliés. Échap sort vraiment du plein écran (avant, on restait sur une page noire).']],
+    ['Le test des tonalités', ['Les étapes numérotées sur chaque tonalité (1 Écouter, 2 Chanter, 3 Comment c’était?), un panneau de chant toujours visible en bas de l’écran avec « Arrêter », un message clair si le micro est refusé, et « Recommencer le test ».']],
+    ['Sur le téléphone', ['Plus aucune page ne glisse de côté, et les boutons flottants (la flamme, « Arrêter le son ») ne cachent plus le bas des pages.']],
+  ] },
   { v: '1.44', quand: '2026-12-18', titre: 'À faire : de vraies cases, les bons liens, et un coucou', items: [
     ['De vraies cases à cocher', ['Chaque chose à faire a sa case. Cochée, elle reste visible (barrée) jusqu’au lendemain, et la pastille d’Accueil baisse tout de suite. Ce que l’app voit fait (une plage proposée, un objectif fixé) se coche aussi tout seul au lieu de disparaître. Les pas qu’on s’est donnés se cochent pour de bon, même si l’autre les a modifiés entre-temps.']],
     ['Les liens mènent au bon endroit', ['« Fixer l’objectif de la semaine » et « Semer ton intention » descendent jusqu’au bon champ de l’accueil, l’allument et placent le curseur. Plus de retour au haut de la page.']],

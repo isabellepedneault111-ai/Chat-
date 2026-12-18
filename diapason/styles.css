@@ -5310,7 +5310,6 @@ button.ce-g { font: inherit; color: inherit; text-align: left; width: 100%; back
 .tl-reglages .tl-sens { display: grid; gap: 4px; }
 .tl-reglages select, .tl-reglages input[type=range] { width: 100%; min-height: 40px; font: inherit; }
 .tl-reglages .tl-fichier { display: grid; gap: 6px; }
-.tl-mic { padding: 4px 10px; font-size: .9rem; }
 .tl-note { font-size: .9rem; }
 .tl-proj { position: fixed; inset: 0; background: #000; z-index: 10000; overflow: hidden; cursor: none; touch-action: none; }
 .tl-proj.ui, .tl-proj.adj { cursor: default; }
@@ -5347,3 +5346,43 @@ body.tl-seul .tl-ecran { cursor: pointer; max-width: calc((100dvh - 80px) * 4 / 
 .pa-liste .pa-case { width: 22px; height: 22px; margin-top: 2px; flex: 0 0 auto; accent-color: #1b1915; cursor: pointer; }
 .pa-liste li.fait .ce-t b { text-decoration: line-through; opacity: .6; }
 .repere { outline: 4px solid #f1cf4e; outline-offset: 6px; border-radius: 12px; transition: outline-color .4s; }
+
+/* Téléphone : rien ne doit dépasser sur la largeur (la page ne glisse jamais de côté) */
+html { overflow-x: clip; }
+.ce-scene > *, .ce-corps > *, .tl-reglages > *, .vi-grille > * { min-width: 0; }
+.ce-select, .tl-reglages input[type=file], .tl-reglages select { max-width: 100%; min-width: 0; }
+.or-dossier, .vi-ressenti, .vi-grille { overflow-wrap: anywhere; max-width: 100%; }
+.btn { max-width: 100%; white-space: normal; }
+@media (max-width: 640px) {
+  .vi-grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; grid-template-areas: "ton genre" "inst inst" "refs refs" !important; }
+  .ce-haut { justify-content: space-between; }
+  .ce-tempos button, .ce-plein { padding: 6px 10px; font-size: .85rem; }
+}
+
+/* Le test des tonalités : le panneau du chant en bas de l'écran, les étapes numérotées */
+.tv-live { position: fixed; left: 50%; bottom: 14px; top: auto; transform: translateX(-50%); width: min(94vw, 640px); z-index: 60; box-shadow: 0 10px 30px #0006; display: grid; gap: 4px; justify-items: center; }
+.tv-live[hidden] { display: none; }
+.tv-live .btn { margin-top: 6px; }
+.tv-b i, .tv-q i { display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; margin-right: 4px; border-radius: 50%; background: currentColor; font-style: normal; font-size: .8em; }
+.tv-b i { color: inherit; background: none; border: 2px solid currentColor; }
+.tv-q { margin: 6px 0 2px; font-weight: 700; } .tv-q i { background: #f1cf4e; color: #1b1915; }
+.tv-ton.active { outline: 4px solid #f1cf4e; outline-offset: 2px; }
+.tv-tons { padding-bottom: 8px; }
+body.tv-chante .arret-son, body.tv-chante .etincelle { display: none !important; }
+
+/* Telidon : deux rangées claires, les réglages repliés */
+.tl-actions { display: grid; gap: 8px; max-width: 980px; margin: 14px auto; }
+.tl-rangee { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.tl-rangee > b { font: 900 1.05rem var(--display); min-width: 8.5em; }
+.tl-ecoute { display: inline-flex; align-items: center; gap: 8px; }
+.tl-aide { margin: 0 0 6px; color: var(--ink-2); font-size: .92rem; }
+.tl-reglages-d { max-width: 980px; margin: 0 auto 14px; }
+.tl-reglages-d > summary { cursor: pointer; font-weight: 800; padding: 4px 0; }
+.tl-reglages-d .tl-reglages { margin-top: 10px; }
+.tl-reglages .btn { justify-self: start; }
+@media (max-width: 640px) { .tl-rangee > b { min-width: 100%; } }
+/* Les boutons flottants (la flamme, « Arrêter le son ») ne cachent jamais le bas d'une page : on peut toujours défiler au-dessus. */
+main.view { padding-bottom: max(96px, env(safe-area-inset-bottom)); }
+@media (max-width: 640px) { .tl-niveau { width: 70px; } .tl-ecoute { flex-wrap: nowrap; } .tl-lu { font-size: .9rem; } }
+.tl-reglages label:not(.tl-sens):not(.tl-fichier) { flex-wrap: nowrap; align-items: flex-start; }
+.tl-reglages label input[type=checkbox] { flex: 0 0 auto; margin-top: 4px; }

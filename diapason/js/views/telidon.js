@@ -4,7 +4,7 @@
 // la table de couleurs tourne sur les temps forts, et chaque note jouée pose sa forme. Un plein écran noir, avec
 // ses 4 coins réglables, sert au mapping vidéo. L'écran peut aussi s'ouvrir dans sa propre fenêtre (sur le
 // projecteur) : il suit alors le son des autres onglets de Diapason (le Cercle, la Chanson, le Chantier…).
-import { audio, finalOut, mic, startMic, onPitch, onMicStatus, drums, bass } from '../audio.js';
+import { audio, finalOut, mic, startMic, stopMic, onPitch, onMicStatus, drums, bass } from '../audio.js';
 import { canalTelidon } from '../telidon-son.js';
 import { onNotes } from '../materiel.js';
 import { store, toast } from '../ui.js';
@@ -135,27 +135,32 @@ export default {
         <p class="muted">Un écran de vidéotex canadien de 1981 qui se trace en direct : il suit le son de l’app, le micro et les claviers. Pour jouer, ou pour projeter en mapping.</p>
       </div></div>
       <div class="tl-ecran"><canvas width="${W}" height="${H}" aria-label="Écran Telidon qui réagit au son"></canvas></div>
-      <div class="tl-barre tl-cache">
-        <button class="btn primary" data-tl="plein">Plein écran (mapping)</button>
-        <button class="btn" data-tl="fenetre">Ouvrir sur le projecteur</button>
-        <button class="btn" data-tl="groove" aria-pressed="false">Groove d’essai</button>
-        <button class="btn" data-tl="retracer">Retracer</button>
-        <button class="btn" data-tl="effacer">Effacer les notes</button>
-        <span class="tl-niveau" aria-hidden="true"><i></i></span>
-        <span class="muted tl-lu">Silence</span>
+      <div class="tl-actions tl-cache">
+        <div class="tl-rangee"><b>Fais-le réagir</b>
+          <button class="btn primary" data-tl="groove" aria-pressed="false">Groove d’essai</button>
+          <button class="btn tl-mic" data-tl="micro" aria-pressed="false">Micro</button>
+          <span class="tl-ecoute"><span class="tl-niveau" aria-hidden="true"><i></i></span><span class="tl-lu">Silence</span></span>
+        </div>
+        <p class="tl-aide">Ou fais jouer Diapason dans un autre onglet (le Cercle, la Chanson…) : l’écran suit. Les claviers MIDI branchés posent aussi leurs notes.</p>
+        <div class="tl-rangee"><b>Projette-le</b>
+          <button class="btn" data-tl="plein">Plein écran</button>
+          <button class="btn" data-tl="fenetre">Sur le projecteur (2e écran)</button>
+          <button class="btn" data-tl="retracer">Nouvelle image</button>
+        </div>
       </div>
-      <section class="panel tl-reglages tl-cache">
+      <details class="panel tl-reglages-d tl-cache"><summary>Réglages</summary>
+      <section class="tl-reglages">
         <div>
           <h2>Ce qu’il écoute</h2>
-          <label><input type="checkbox" data-k="app"> Le son de l’app (cet onglet et les autres : le Cercle, la Chanson, le Chantier…)</label>
-          <label><input type="checkbox" data-k="micro"> Le micro (voix, guitare) <button class="btn tl-mic" data-tl="micro">Ouvrir le micro</button></label>
+          <label><input type="checkbox" data-k="app"> Le son de Diapason (cet onglet et les autres)</label>
+          <label><input type="checkbox" data-k="micro"> Le micro (voix, guitare)</label>
           <label><input type="checkbox" data-k="midi"> Les claviers MIDI</label>
         </div>
         <div>
           <h2>Comment il réagit</h2>
           <label><input type="checkbox" data-k="vitesse"> Le tracé accélère avec le volume</label>
           <label><input type="checkbox" data-k="basses"> Les couleurs s’éclairent avec les basses</label>
-          <label><input type="checkbox" data-k="tourne"> La table de couleurs tourne sur les temps forts</label>
+          <label><input type="checkbox" data-k="tourne"> Les couleurs tournent sur les temps forts</label>
           <label><input type="checkbox" data-k="relance"> Chaque temps fort relance le tracé</label>
           <label><input type="checkbox" data-k="notes"> Chaque note pose sa forme (couleur = note)</label>
           <label class="tl-sens">Sensibilité <input type="range" min="1" max="10" data-k="sens" aria-label="Sensibilité"></label>
@@ -164,9 +169,10 @@ export default {
           <h2>Le dessin</h2>
           <label class="tl-sens">Scène <select data-k="scene" aria-label="Scène">${Object.entries(SCENES).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('')}<option value="atelier">Mon dessin de l’Atelier</option></select></label>
           <label class="tl-fichier">Ouvrir un dessin de l’Atelier Telidon (.json)<input type="file" accept=".json,application/json"></label>
-          <p class="muted tl-note">En plein écran : Échap pour sortir, C pour ajuster les 4 coins, Espace pour retracer, R pour recentrer. « Ouvrir sur le projecteur » ouvre l’écran dans sa propre fenêtre : glissez-la sur le 2e écran, touchez l’image pour le plein écran ; elle suit le son des autres onglets.</p>
+          <button class="btn" data-tl="effacer">Effacer les formes des notes</button>
+          <p class="muted tl-note">En plein écran : touche l’écran pour les boutons. Échap pour sortir, C pour ajuster les 4 coins (projeter sur un mur, une boîte), Espace pour une nouvelle image, R pour recentrer. « Sur le projecteur » ouvre l’écran seul dans sa fenêtre : glisse-la sur le 2e écran et touche l’image.</p>
         </div>
-      </section>
+      </section></details>
       <div class="tl-proj" hidden>
         <canvas width="${W * 5}" height="${H * 5}"></canvas>
         ${[0, 1, 2, 3].map((i) => `<span class="tl-coin" data-i="${i}" aria-hidden="true"></span>`).join('')}
@@ -197,7 +203,7 @@ export default {
     }
     brancherApp();
     const micBtn = $('.tl-mic');
-    const majMic = () => { micBtn.textContent = mic.active ? 'Micro ouvert' : 'Ouvrir le micro'; micBtn.disabled = mic.active; };
+    const majMic = () => { micBtn.textContent = mic.active ? 'Micro ouvert (couper)' : 'Micro'; micBtn.classList.toggle('primary', !!mic.active); micBtn.setAttribute('aria-pressed', String(!!mic.active)); };
     majMic();
     const offMic = onMicStatus(majMic);
     // Une note au micro : quand la hauteur change de demi-ton et se tient, elle pose sa forme.
@@ -278,7 +284,7 @@ export default {
       const dt = Math.min(100, now - avant); avant = now;
       ecouter(now); avancer(dt); peindre();
       if (PJ.on) { pctx.imageSmoothingEnabled = false; pctx.drawImage(ecran, 0, 0, pcv.width, pcv.height); }
-      if (now - dernierTexte > 120) { dernierTexte = now; barre.style.width = `${Math.round(S.lvl * 100)}%`; lu.textContent = S.lvl > 0.02 ? `Volume ${Math.round(S.lvl * 100)} % · basses ${Math.round(S.bass * 100)} %` : 'Silence'; }
+      if (now - dernierTexte > 120) { dernierTexte = now; barre.style.width = `${Math.round(S.lvl * 100)}%`; lu.textContent = S.lvl > 0.02 ? `Volume ${Math.round(S.lvl * 100)} %` : 'Silence'; }
       raf = requestAnimationFrame(image);
     }
     retracer();
@@ -290,7 +296,7 @@ export default {
       const a = b.dataset.tl;
       if (a === 'retracer') retracer();
       else if (a === 'effacer') notes = [];
-      else if (a === 'micro') { etat.micro = true; garder(); el.querySelector('[data-k=micro]').checked = true; startMic(); }
+      else if (a === 'micro') { if (mic.active) stopMic(); else { etat.micro = true; garder(); el.querySelector('[data-k=micro]').checked = true; startMic(); } }
       else if (a === 'plein') ouvrir();
       else if (a === 'fenetre') { const w = window.open(location.href, 'telidon-projo', 'popup,width=1024,height=768'); if (!w) toast('Le navigateur a bloqué la fenêtre : autorisez les fenêtres surgissantes pour ce site.'); }
       else if (a === 'groove') basculerGroove(b);
@@ -314,12 +320,12 @@ export default {
     // Un groove d'essai (batterie + basse), joué par Diapason : de quoi voir l'écran réagir tout de suite.
     let groove = null;
     function basculerGroove(b) {
-      if (groove) { clearInterval(groove); groove = null; b.setAttribute('aria-pressed', 'false'); b.classList.remove('primary'); return; }
+      if (groove) { clearInterval(groove); groove = null; b.setAttribute('aria-pressed', 'false'); b.textContent = 'Groove d’essai'; return; }
       audio(); // réveille le moteur (au cas où le navigateur l'a mis en pause)
       const d = 60 / 104 / 2; const basse = [40, 40, 43, 45]; let prochain = c.currentTime + 0.1; let n = 0;
       const kk = drums.kickOrigine || drums.kick; const sn = drums.snareOrigine || drums.snare; const ht = drums.hatOrigine || drums.hat;
       groove = setInterval(() => { while (prochain < c.currentTime + 0.25) { const q = n % 8; const m = Math.floor(n / 8) % 4; if (q === 0 || q === 3 || q === 5) kk(prochain, 0.9); if (q === 2 || q === 6) sn(prochain, 0.6); ht(prochain, q % 2 ? 0.2 : 0.35); if (q % 2 === 0) bass(440 * 2 ** ((basse[m] - 69) / 12), prochain, d * 1.6, 0.5); prochain += d; n++; } }, 30);
-      b.setAttribute('aria-pressed', 'true'); b.classList.add('primary');
+      b.setAttribute('aria-pressed', 'true'); b.textContent = 'Arrêter le groove';
     }
     // Dans la fenêtre du projecteur : toucher l'image passe en plein écran.
     if (projo) $('.tl-ecran').addEventListener('click', () => ouvrir());
@@ -341,7 +347,7 @@ export default {
     function ouvrir() {
       const s = store.get(CLE + '-coins', null); PJ.c = Array.isArray(s) && s.length === 4 ? s : coinsDefaut();
       PJ.on = true; pj.hidden = false; reglerCoins(false); appliquer();
-      try { const r = pj.requestFullscreen || pj.webkitRequestFullscreen; const q = r?.call(pj); q?.catch?.(() => {}); } catch { /* le navigateur refuse : la page noire suffit */ }
+      PJ.plein = false; try { const r = pj.requestFullscreen || pj.webkitRequestFullscreen; const q = r?.call(pj); if (q?.then) q.then(() => { PJ.plein = true; }).catch(() => {}); else PJ.plein = !!document.fullscreenElement; } catch { /* le navigateur refuse : la page noire suffit */ }
       montrerBarre(true);
     }
     function fermer() {
@@ -359,7 +365,7 @@ export default {
     addEventListener('keydown', touche, true);
     const redim = () => { if (PJ.on) appliquer(); };
     addEventListener('resize', redim);
-    const sortiePlein = () => { if (PJ.on && !document.fullscreenElement && !document.webkitFullscreenElement) { /* on reste sur la page noire : Quitter ou Échap la ferme */ } };
+    const sortiePlein = () => { if (PJ.on && PJ.plein && !document.fullscreenElement && !document.webkitFullscreenElement) fermer(); };
     document.addEventListener('fullscreenchange', sortiePlein);
     pj.addEventListener('pointerdown', (e) => { if (e.target.closest('.tl-pbar,.tl-coin')) return; if (!PJ.adj) montrerBarre(!pj.classList.contains('ui')); });
     pj.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !PJ.adj && !pj.classList.contains('ui')) montrerBarre(true); });

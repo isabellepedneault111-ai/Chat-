@@ -5,7 +5,7 @@
 import { audio, click, startMic, onPitch, mic } from '../audio.js';
 import { notePiano, prechargerSons } from '../sampler.js';
 import { nameFR } from '../music.js';
-import { store } from '../ui.js';
+import { store, toast } from '../ui.js';
 
 // Frère Jacques, une fois chaque phrase : [degré en demi-tons depuis la tonique, durée en temps, syllabe]
 const MELO = [[0, 1, 'Frè'], [2, 1, 're'], [4, 1, 'Jac'], [0, 1, 'ques'], [4, 1, 'Dor'], [5, 1, 'mez'], [7, 2, 'vous?'], [7, 0.5, 'Son'], [9, 0.5, 'nez'], [7, 0.5, 'les'], [5, 0.5, 'ma'], [4, 1, 'ti'], [0, 1, 'nes'], [0, 1, 'Ding'], [-5, 1, 'dang'], [0, 2, 'dong']];
@@ -28,11 +28,12 @@ export default {
     el.innerHTML = `
       <div class="mod-head"><div><p class="eyebrow">Ma voix · Le test des tonalités</p><h1>Quel type de voix?</h1>
         <p class="muted">Tu vas chanter <b>Frère Jacques</b> dans 5 tonalités, de très grave à aiguë. Pour chacune : <b>Écouter</b>, puis <b>Chanter</b> seule (le piano se tait, pour que le micro n’entende que toi), puis dis comment c’était. Ta voix va bouger dans la mélodie, c’est voulu : on cherche la tonalité où <i>toute</i> la chanson est confortable.</p></div></div>
-      <div class="tv-live" hidden><p class="tv-syl"></p><p class="tv-notes"><span class="tv-cible"></span><span class="tv-toi"></span></p><p class="tv-dit"></p></div>
+      <div class="tv-live" hidden role="status"><p class="tv-dit"></p><p class="tv-syl"></p><p class="tv-notes"><span class="tv-cible"></span><span class="tv-toi"></span></p><button class="btn" data-stop>Arrêter</button></div>
       <div class="tv-tons">${TONS.map(([t, nom], i) => `<section class="panel tv-ton" data-ton="${t}">
         <h2><span class="tv-n">${i + 1}</span> ${nom} <small>${nameFR(t)} · la mélodie va de ${nameFR(t - 5)} à ${nameFR(t + 9)}</small></h2>
-        <div class="tv-b"><button class="btn" data-ecoute="${t}">Écouter</button><button class="btn primary" data-chante="${t}">Chanter</button></div>
+        <div class="tv-b"><button class="btn" data-ecoute="${t}"><i>1</i> Écouter</button><button class="btn primary" data-chante="${t}"><i>2</i> Chanter</button></div>
         <p class="tv-mesure"></p>
+        <p class="tv-q"><i>3</i> Comment c’était?</p>
         <div class="tv-avis" role="group" aria-label="Comment c’était?">${AVIS.map(([k, l]) => `<button class="btn" data-avis="${k}" data-t="${t}">${l}</button>`).join('')}</div>
       </section>`).join('')}</div>
       <section class="panel tv-resultat" aria-live="polite"></section>
@@ -56,7 +57,9 @@ export default {
         for (let b = 0; b < TEMPS; b++) click(t0 + b * d, false); // la pulsation, tout doucement, pendant qu'on chante
       }
       enCours = { t, t0, piano: avecPiano, frames: [] };
-      $('.tv-live').hidden = false; $('.tv-dit').textContent = avecPiano ? 'On écoute…' : 'Ta première note… 1, 2, 3, 4, et on chante!';
+      $('.tv-cible').textContent = ''; $('.tv-toi').textContent = ''; $('.tv-toi').className = 'tv-toi'; $('.tv-syl').innerHTML = MELO.map((n) => `<span>${n[2]}</span>`).join(' ');
+      el.querySelectorAll('.tv-ton').forEach((x) => x.classList.toggle('active', +x.dataset.ton === t));
+      $('.tv-live').hidden = false; document.body.classList.add('tv-chante'); $('.tv-dit').textContent = avecPiano ? 'On écoute…' : 'Ta première note… 1, 2, 3, 4, et on chante!';
       cancelAnimationFrame(raf); raf = requestAnimationFrame(suivre);
       minuteries.push(setTimeout(() => finir(), (t0 - c.currentTime + TEMPS * d + 0.4) * 1000));
     }
@@ -74,7 +77,7 @@ export default {
     // ---------- Chanter : on note la hauteur chantée pendant chaque note ----------
     const offPitch = onPitch((r) => { if (enCours && !enCours.piano && r) enCours.frames.push([r.t, r.midi]); });
     function finir() {
-      if (!enCours) return; const e = enCours; enCours = null; cancelAnimationFrame(raf); $('.tv-live').hidden = true;
+      if (!enCours) return; const e = enCours; enCours = null; cancelAnimationFrame(raf); $('.tv-live').hidden = true; document.body.classList.remove('tv-chante'); el.querySelectorAll('.tv-ton.active').forEach((x) => x.classList.remove('active'));
       if (e.piano) return;
       let ok = 0; let vus = 0; const oct = [];
       MELO.forEach(([deg, l], i) => {
@@ -87,7 +90,7 @@ export default {
       store.set('typeVoix', res); majTon(e.t); conclure();
       el.querySelector(`.tv-ton[data-ton="${e.t}"] .tv-avis`).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
-    function arreter() { enCours = null; cancelAnimationFrame(raf); minuteries.splice(0).forEach(clearTimeout); }
+    function arreter() { enCours = null; cancelAnimationFrame(raf); minuteries.splice(0).forEach(clearTimeout); $('.tv-live').hidden = true; document.body.classList.remove('tv-chante'); el.querySelectorAll('.tv-ton.active').forEach((x) => x.classList.remove('active')); }
 
     // ---------- La conclusion ----------
     function conclure() {
@@ -103,6 +106,7 @@ export default {
       R.innerHTML = `<h2>Ton résultat</h2>
         <p class="tv-verdict">Ta voix est le plus à l’aise quand la mélodie va de <b>${nameFR(bas)}</b> à <b>${nameFR(haut)}</b> : ça ressemble à une voix de <b>${type}</b>.</p>
         <p>${zone.length > 1 ? `Tu es confortable dans ${zone.length} tonalités : ta zone va de ${nameFR(Math.min(...zone) - 5 + 12 * off)} à ${nameFR(Math.max(...zone) + 9 + 12 * off)}. ` : ''}${type.startsWith('contralto') && res[55]?.avis === 'facile' ? 'Le très grave est facile pour toi : c’est l’indice le plus fort d’une voix de contralto. ' : ''}${off < 0 ? 'Tu chantes une octave plus bas que le piano : une voix d’homme, ou une voix de femme très grave. ' : ''}</p>
+        <p><button class="btn" data-refaire>Recommencer le test</button></p>
         <p class="muted">C’est un indice, pas un diagnostic : refais le test un autre jour, voix reposée. Une professeure de chant confirmera en écoutant aussi les changements de registre et la couleur de ta voix. Pour chanter tes chansons, choisis des tonalités où la mélodie reste dans cette zone.</p>`;
       store.set('typeVoixResultat', { type, bas, haut, at: Date.now() });
     }
@@ -110,9 +114,15 @@ export default {
 
     el.addEventListener('click', async (e) => {
       const ec = e.target.closest('[data-ecoute]'); if (ec) { jouer(+ec.dataset.ecoute, true); return; }
-      const ch = e.target.closest('[data-chante]'); if (ch) { if (!mic.active) { try { await startMic(); } catch { return; } } jouer(+ch.dataset.chante, false); return; }
+      const ch = e.target.closest('[data-chante]'); if (ch) {
+        if (!mic.active) { try { await startMic(); } catch { /* l'aide du micro s'affiche */ } }
+        if (!mic.active) { toast('Le micro n’est pas ouvert : autorise-le, puis touche Chanter de nouveau.'); return; }
+        jouer(+ch.dataset.chante, false); return;
+      }
+      if (e.target.closest('[data-stop]')) { arreter(); return; }
+      if (e.target.closest('[data-refaire]')) { Object.keys(res).forEach((k) => delete res[k]); store.set('typeVoix', {}); TONS.forEach(([t]) => majTon(t)); conclure(); el.scrollIntoView({ behavior: 'smooth' }); return; }
       const av = e.target.closest('[data-avis]'); if (av) { const t = +av.dataset.t; res[t] = { ...(res[t] || {}), avis: av.dataset.avis }; store.set('typeVoix', res); majTon(t); conclure(); }
     });
-    return () => { arreter(); offPitch(); };
+    return () => { arreter(); offPitch(); document.body.classList.remove('tv-chante'); };
   },
 };
