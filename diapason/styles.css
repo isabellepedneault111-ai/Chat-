@@ -5324,3 +5324,17 @@ button.ce-g { font: inherit; color: inherit; text-align: left; width: 100%; back
 body.tl-seul .topbar, body.tl-seul .credits, body.tl-seul .tl-cache, body.tl-seul .subnav, body.tl-seul .etincelle, body.tl-seul .arret-son, body.tl-seul .appui { display: none !important; }
 body.tl-seul .tl-ecran { cursor: pointer; max-width: calc((100dvh - 80px) * 4 / 3 + 44px); margin: 0 auto; }
 .tl-projo-aide { text-align: center; color: var(--ink-2); margin: 4px 0 8px; }
+
+/* Le test des tonalités (quel type de voix?) */
+.tv-tons { display: grid; gap: 12px; }
+.tv-ton h2 { font-size: 1.2rem; margin: 0 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.tv-ton h2 small { font: 600 .9rem inherit; color: var(--ink-2); }
+.tv-n { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: #f1cf4e; color: #1b1915; font-size: .9em; }
+.tv-b, .tv-avis { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.tv-mesure { margin: 4px 0; min-height: 1.2em; }
+.tv-live { position: sticky; top: 8px; z-index: 5; background: #14120f; color: #fff7dc; border-radius: 18px; padding: 14px 18px; margin-bottom: 12px; text-align: center; }
+.tv-syl { font: 800 clamp(1.1rem, 3vw, 1.8rem) var(--display); margin: 0; color: #a39b87; } .tv-syl .on { color: #f1cf4e; }
+.tv-notes { display: flex; justify-content: center; gap: 24px; margin: 8px 0 0; font: 800 1.2rem var(--display); }
+.tv-toi.juste { color: #3fe07a; } .tv-toi.faux { color: #ff8a3d; }
+.tv-dit { margin: 6px 0 0; color: #e6dfc8; }
+.tv-resultat h2 { margin: 0 0 6px; } .tv-verdict { font-size: 1.15rem; }

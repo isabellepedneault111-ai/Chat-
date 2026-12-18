@@ -42,6 +42,7 @@ import { maybeTour } from './views/tour.js';
 import home from './views/home.js';
 import miroir from './views/miroir.js';
 import tessiture from './views/tessiture.js';
+import typevoix from './views/typevoix.js';
 import gym from './views/gym.js';
 import mots from './views/mots.js';
 import chantier from './views/chantier.js';
@@ -70,6 +71,7 @@ const APPUIS = {
   ames: ['Une vision commune avant de composer : savoir ensemble d’où on part et où on va.', 'Merchán-Sánchez-Jara 2023'],
   calendrier: ['Des séances courtes, régulières et planifiées d’avance tiennent mieux que les élans de dernière minute ; un rendez-vous fixé à deux est un engagement.', 'Rohrer 2004 · Gollwitzer 1999'],
   miroir: ['Voir sa hauteur pendant qu’on chante corrige la justesse plus vite que l’oreille seule.', 'Welch, Howard & Rush 1989'],
+  typevoix: ['On classe une voix par sa tessiture (où elle chante longtemps sans effort) plus que par ses notes extrêmes ; chanter la même mélodie dans plusieurs tonalités la révèle.', 'Miller 1986'],
   tessiture: ['Chanter dans sa tessiture confortable ménage la voix : moins d’effort, moins de fatigue.', 'Titze 1994'],
   cercle: ['Bouger ensemble sur une même pulsation crée un sentiment d’appartenance, et les rythmes sur des mots rendent la musique accessible sans solfège.', 'Kirschner et Tomasello 2010'],
   evasion: ['On retient mieux ce qu’on a fait que ce qu’on a lu : chaque cadenas fait faire le geste, sur une vraie chanson.', 'Freeman et al. 2014'],
@@ -88,7 +90,7 @@ const APPUIS = {
   placer: ['La prosodie : quand les syllabes accentuées tombent sur les temps forts, le texte se chante tout seul ; à côté, il boite.', 'Pattison 2009'],
 };
 
-const routes = { '': home, miroir, tessiture, gym, mots, chantier, evasion, cercle, labo, studio, paroles, carnet, mur: carnet, session, depart, evolution, accord, relais, bilan, jeux, coffre, lexique, ecrire: ecrireV, atelier, corbeille, etincelles, oreille, placer, ames, arbre, materiel, nouvelles: home, elan, cathedrale, telidon, passage, calendrier, projet: home };
+const routes = { '': home, miroir, tessiture, typevoix, gym, mots, chantier, evasion, cercle, labo, studio, paroles, carnet, mur: carnet, session, depart, evolution, accord, relais, bilan, jeux, coffre, lexique, ecrire: ecrireV, atelier, corbeille, etincelles, oreille, placer, ames, arbre, materiel, nouvelles: home, elan, cathedrale, telidon, passage, calendrier, projet: home };
 // Onglet en arrière-plan : le titre compte ce que l'autre vient d'ajouter, « (2) FLIP ». Revenir remet à zéro.
 {
   const base = document.title; let n = 0;
@@ -110,7 +112,7 @@ const LIEUX = {
   home: { nom: 'Accueil', pages: ['', 'evasion', 'calendrier', 'projet', 'bilan', 'passage'], aussi: ['nouvelles', 'ames', 'depart', 'evolution', 'arbre', 'elan'] },
   carnet: { nom: 'Nos idées', pages: ['carnet', 'relais', 'coffre'], aussi: ['mur', 'corbeille', 'etincelles'] },
   ecrire: { nom: 'Écrire', pages: ['ecrire', 'paroles', 'placer', 'jeux', 'lexique'], aussi: ['atelier'] },
-  studio: { nom: 'Jouer', pages: ['studio', 'cercle', 'accord', 'oreille', 'chantier', 'labo', 'cathedrale', 'telidon', 'materiel'], aussi: [...VOIX] },
+  studio: { nom: 'Jouer', pages: ['studio', 'cercle', 'accord', 'oreille', 'chantier', 'labo', 'cathedrale', 'telidon', 'materiel'], aussi: [...VOIX, 'typevoix'] },
 };
 const NOMS = { '': ['☼', 'Aujourd’hui'], evasion: ['🗝', 'L’évasion'], calendrier: ['◷', 'Calendrier'], projet: ['✦', 'Notre projet'], bilan: ['↗', 'Notre bilan'], passage: ['☾', 'Nos lunes'],
   carnet: ['▦', 'Le mur'], relais: ['⇄', 'Nos échanges'], coffre: ['✧', 'Le coffre'],

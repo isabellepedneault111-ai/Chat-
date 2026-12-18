@@ -132,7 +132,7 @@ export default {
           <p class="mono range-line">${nameFR(recLow)} → ${nameFR(recHigh)} · ${spanText(span)}</p>
           <p>${best.desc}</p>
           <p class="muted">Tu partages aussi du terrain avec la famille <b>${second.name}</b>. Les voix ne rentrent jamais parfaitement dans des cases — et elles changent, surtout à l’adolescence.</p>
-          <div class="tip-box"><b>Concrètement</b><p>Ton centre de gravité est autour de <b>${nameFR(center)}</b>. Pour une chanson, vise une mélodie qui reste entre <b>${nameFR(recLow + 2)}</b> et <b>${nameFR(recHigh - 2)}</b>. Si c’est trop haut, transpose vers ${pcFR(center - 2)} ou ${pcFR(center - 3)}.</p></div>
+          <div class="tip-box"><b>Concrètement</b><p>Ton centre de gravité est autour de <b>${nameFR(center)}</b>. Pour une chanson, vise une mélodie qui reste entre <b>${nameFR(recLow + 2)}</b> et <b>${nameFR(recHigh - 2)}</b>. Si c’est trop haut, transpose vers ${pcFR(center - 2)} ou ${pcFR(center - 3)}.</p><p>Ton type de voix se voit mieux en chantant une vraie mélodie : <a href="#/typevoix">le test des tonalités</a>.</p></div>
           <div class="row">
             <input class="input" data-name placeholder="Prénom ou pseudo" maxlength="20" aria-label="Prénom ou pseudo">
             <button class="btn primary" data-act="add-group">+ Ajouter à la zone du duo</button>

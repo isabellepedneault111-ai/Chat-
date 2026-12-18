@@ -60,6 +60,10 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.43', quand: '2026-12-18', titre: 'Quel type de voix? Le test des tonalités', items: [
+    ['Un vrai test, en chantant', ['Frère Jacques dans 5 tonalités, de très grave à aiguë. Pour chacune : on l’écoute, on la chante seule (le micro mesure la justesse, note par note), et on dit si c’était facile, correct, si ça forçait. L’app trouve la tonalité où ta voix est la plus à l’aise, juste ET confortable, et ce qu’elle suggère : contralto, mezzo, soprano (ou basse, baryton, ténor).']],
+    ['Où le trouver', ['Ma voix › Empreinte : un lien sous ton résultat. Ou directement : #/typevoix.']],
+  ] },
   { v: '1.42', quand: '2026-12-18', titre: 'L’écran Telidon : le son dessine', items: [
     ['Jouer → Telidon', ['Un écran de vidéotex canadien de 1981 qui se trace en direct. Il suit le son de l’app, le micro et les claviers MIDI : le tracé accélère avec le volume, les couleurs s’éclairent avec les basses, la table de couleurs tourne sur les temps forts, et chaque note pose sa forme (une couleur par note).']],
     ['Plein écran pour le mapping', ['Fond noir, sans interface, et 4 coins à ajuster pour projeter sur une surface vue de biais. Un dessin fait dans l’Atelier Telidon (.json) peut remplacer le paysage.']],
