@@ -9,6 +9,14 @@ import { photosDuStudio } from './piece.js';
 import { deLautre, fait, decrire } from './suivi.js';
 import { asksOf } from './views/relais.js';
 import { lundi, semaines, objectifSemaine } from './objectifs.js';
+import { store } from './ui.js';
+
+// Ce que j'ai coché à la main (sur cet appareil) : la tâche reste visible, cochée, jusqu'au lendemain.
+const JOUR = 20 * 3600e3;
+export const cochees = () => { const c = store.get('tachesCochees', {}); const n = Date.now(); return Object.fromEntries(Object.entries(c).filter(([, t]) => n - t < JOUR)); };
+export function cocher(id, oui) { const c = cochees(); if (oui) c[id] = Date.now(); else delete c[id]; store.set('tachesCochees', c); dispatchEvent(new Event('diapason:taches')); }
+// Ce qui reste vraiment à faire (pour la pastille d'Accueil) : sans ce que j'ai coché.
+export const aFaire = (me) => { const c = cochees(); return mesTaches(me).filter((x) => !c[x.id]); };
 
 // Un pas écrit à la main mène là où ses mots le disent (« recréer mon studio » → mon studio) ; sinon, au calendrier.
 const LIEUX_PAS = [[/studio|mat[ée]riel|branch/i, '#/materiel'], [/labo|disque/i, '#/labo'], [/cath[ée]drale/i, '#/cathedrale'], [/parole|texte|[ée]cri/i, '#/ecrire'], [/chanson|accord|beat/i, '#/studio?tab=chanson'], [/voix|chant/i, '#/accord'], [/plage|calendrier/i, '#/calendrier?proposer'], [/session|s[ée]ance/i, '#/session'], [/mur|id[ée]e/i, '#/carnet']];
@@ -55,9 +63,9 @@ export function mesTaches(me = espace.me) {
     const mesSons = sonsMur.filter((e) => e.author === me && e.createdAt >= Date.now() - 7 * 864e5).length;
     if (sonsMur.length < 4 && mesSons < 2) t.push({ id: 'bouts-bruts', titre: me === 'Frog' ? 'Lancer deux ou trois bouts de clavier bruts' : 'Lancer deux ou trois bouts de voix bruts', pourquoi: `${sonsMur.length === 0 ? 'Le mur n’a aucun son' : sonsMur.length === 1 ? 'Le mur n’a qu’un seul son' : `Le mur n’a que ${sonsMur.length} sons`} : presque rien à faire rencontrer avec vos mots. Dix secondes, pas fini, pas mixé (${mesSons} sur 2 cette semaine).`, lien: '#/relais' });
     // L'objectif de la semaine, à fixer à deux ; la semaine passée, à évaluer chacun.
-    if (!objectifSemaine()) t.push({ id: 'objectif', titre: 'Fixer l’objectif de la semaine', pourquoi: `Un objectif qu’on pourra vérifier dimanche, à deux${o ? ` avec ${o}` : ''}.`, lien: '#/' });
+    if (!objectifSemaine()) t.push({ id: 'objectif', titre: 'Fixer l’objectif de la semaine', pourquoi: `Un objectif qu’on pourra vérifier dimanche, à deux${o ? ` avec ${o}` : ''}.`, lien: '#/?voir=objectif' });
     const avant = semaines().find((x) => x.data.debut === l0 - 7 * 864e5);
-    if (avant && !avant.data.eval?.[me]?.v) t.push({ id: 'eval-semaine', titre: 'Évaluer la semaine passée', pourquoi: `Vous visiez « ${avant.data.texte} » : atteint, en partie, pas encore? Deux mots pour toi, deux pour ${o}.`, lien: '#/' });
+    if (avant && !avant.data.eval?.[me]?.v) t.push({ id: 'eval-semaine', titre: 'Évaluer la semaine passée', pourquoi: `Vous visiez « ${avant.data.texte} » : atteint, en partie, pas encore? Deux mots pour toi, deux pour ${o}.`, lien: '#/?voir=objectif' });
   }
   if (moi && o) {
     // La relance douce : le fil de l'autre pâlit depuis cinq jours. Une invitation simple, pas un rappel à l'ordre ;
@@ -65,11 +73,11 @@ export function mesTaches(me = espace.me) {
     const go = gestes(o); const dernier = go[go.length - 1] || 0; const calme = Math.floor((Date.now() - dernier) / 864e5);
     const jeViensDeLancer = espace.entries.some((e) => e.author === me && ['audio', 'note', 'texte', 'image', 'lien', 'paroles'].includes(e.type) && !e.data?.corbeille && Date.now() - e.createdAt < 2 * 864e5);
     // La relance jusqu'au téléphone : à activer une fois, ou à décliner.
-    if (!profileOf(me)?.relance && !profileOf(me)?.relanceNon) t.push({ id: 'relance-tel', titre: 'Recevoir la relance douce sur ton téléphone', pourquoi: 'Une notification quand ton fil est calme depuis cinq jours, jamais plus d’une fois par cinq jours. Aucun numéro de téléphone. Ou « Pas pour moi ».', lien: '#/nouvelles' });
+    if (!profileOf(me)?.relance && !profileOf(me)?.relanceNon) t.push({ id: 'relance-tel', titre: 'Recevoir la relance douce sur ton téléphone', pourquoi: 'Une notification quand ton fil est calme depuis cinq jours, jamais plus d’une fois par cinq jours. Aucun numéro de téléphone. Ou « Pas pour moi ».', lien: '#/?voir=relance' });
     if (dernier && calme >= 5 && !jeViensDeLancer) t.push({ id: 'relance', titre: `Lancer quelque chose de simple à ${o}`, pourquoi: `Son fil est calme depuis ${calme} jours. Un son de 10 secondes, un mot, une photo : une invitation, sans attente.`, lien: '#/relais' });
   }
   const l = lune(); const lm = luneCourante(espace.meta);
-  if (!lm.intentions?.[me] && l.age < 18) t.push({ id: 'semer', titre: 'Semer ton intention du cycle', pourquoi: 'Une phrase pour cette lune. On la relira la dernière semaine du cycle.', lien: '#/' });
+  if (!lm.intentions?.[me] && l.age < 18) t.push({ id: 'semer', titre: 'Semer ton intention du cycle', pourquoi: 'Une phrase pour cette lune. On la relira la dernière semaine du cycle.', lien: '#/?voir=lune' });
   if (l.age > 18) {
     if (lm.intentions?.[me] && !lm.relue?.[me]) t.push({ id: 'relire', titre: 'Relire ton intention du cycle', pourquoi: 'C’est la dernière semaine du cycle : tenue, transformée ou lâchée ?', lien: '#/passage' });
     if (!espace.meta?.luneProchaine?.intentions?.[me]) t.push({ id: 'passage', titre: 'Faire le passage de la nouvelle lune', pourquoi: `Fermer ce cycle à deux et semer le suivant${espace.meta?.luneProchaine?.intentions?.[o] ? ` : ${o} a déjà semé le sien` : ''}.`, lien: '#/passage' });

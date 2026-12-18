@@ -60,6 +60,11 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.44', quand: '2026-12-18', titre: 'À faire : de vraies cases, les bons liens, et un coucou', items: [
+    ['De vraies cases à cocher', ['Chaque chose à faire a sa case. Cochée, elle reste visible (barrée) jusqu’au lendemain, et la pastille d’Accueil baisse tout de suite. Ce que l’app voit fait (une plage proposée, un objectif fixé) se coche aussi tout seul au lieu de disparaître. Les pas qu’on s’est donnés se cochent pour de bon, même si l’autre les a modifiés entre-temps.']],
+    ['Les liens mènent au bon endroit', ['« Fixer l’objectif de la semaine » et « Semer ton intention » descendent jusqu’au bon champ de l’accueil, l’allument et placent le curseur. Plus de retour au haut de la page.']],
+    ['Un coucou à l’autre, une fois par jour', ['La première chose que tu ajoutes dans la journée envoie un coucou à l’autre : une notification sur son téléphone (s’il a activé la relance douce), ou un texto quand le service de textos est branché. Une seule fois par jour, même si tu ajoutes dix choses.']],
+  ] },
   { v: '1.43', quand: '2026-12-18', titre: 'Quel type de voix? Le test des tonalités', items: [
     ['Un vrai test, en chantant', ['Frère Jacques dans 5 tonalités, de très grave à aiguë. Pour chacune : on l’écoute, on la chante seule (le micro mesure la justesse, note par note), et on dit si c’était facile, correct, si ça forçait. L’app trouve la tonalité où ta voix est la plus à l’aise, juste ET confortable, et ce qu’elle suggère : contralto, mezzo, soprano (ou basse, baryton, ténor).']],
     ['Où le trouver', ['Ma voix › Empreinte : un lien sous ton résultat. Ou directement : #/typevoix.']],

@@ -30,7 +30,7 @@ import telidon from './views/telidon.js';
 import passage from './views/passage.js';
 import calendrier from './views/calendrier.js';
 import { aVoir } from './suivi.js';
-import { mesTaches } from './taches.js';
+import { mesTaches, aFaire } from './taches.js';
 import { installerFilet } from './filet.js';
 import { installerMotOuvert } from './motoutil.js';
 import { installerGlossaire } from './glossaire.js';
@@ -300,10 +300,11 @@ function showBadge() {
 }
 // Pastille sur Plan : ce que l'autre a ajouté et que je n'ai pas encore vu (Nos nouvelles).
 function majNouvelles() {
-  const b = $('#nav [data-id=home] .nv-badge'); if (!b) return; const v = aVoir().length; const t = mesTaches().length; const n = v + t;
+  const b = $('#nav [data-id=home] .nv-badge'); if (!b) return; const v = aVoir().length; const t = aFaire().length; const n = v + t;
   b.hidden = !n; b.textContent = n > 9 ? '9+' : n; b.title = [v ? `${v} nouvelle${v > 1 ? 's' : ''} à voir` : '', t ? `${t} chose${t > 1 ? 's' : ''} à faire pour toi` : ''].filter(Boolean).join(' · ');
 }
 onEspace((what) => { if (what === 'entries' || what === 'meta') majNouvelles(); });
+addEventListener('diapason:taches', majNouvelles); // une tâche cochée à la main : la pastille suit tout de suite
 // Nos nouvelles sont tout en haut d'Aujourd'hui : toucher la pastille mène à l'accueil, comme le reste du bouton.
 onEspace((what, extra) => {
   if (what === 'entries') $('#nav .nav-session').classList.toggle('live', !!activeSession());

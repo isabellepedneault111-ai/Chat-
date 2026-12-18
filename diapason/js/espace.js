@@ -154,6 +154,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && es
 // Enregistre une entrée. baseUpdatedAt : version connue, pour détecter un conflit.
 const PROJET_TYPES = new Set(['note', 'texte', 'audio', 'lien', 'essai', 'paroles']);
 // Enregistre une entrée (idée, séance, profil, plage…) dans l’espace partagé ; signale un conflit si l’autre l’a modifiée entre-temps.
+// Le coucou du jour : la première chose que j'ajoute dans la journée prévient l'autre (notification sur son téléphone,
+// ou texto si le serveur a ce qu'il faut). Une seule fois par jour, ici et côté serveur. Aucun numéro dans l'app.
+function coucou() {
+  const jour = new Date().toLocaleDateString('fr-CA'); if (store.get('coucouJour', '') === jour || !espace.id || !espace.me) return;
+  store.set('coucouJour', jour);
+  fetch(`/api/push/${espace.id}/${encodeURIComponent(espace.me)}/coucou`, { method: 'POST' }).catch(() => {});
+}
 export async function saveEntry(entry, { baseUpdatedAt, force } = {}) {
   if (entry.demo || entry.data?.demo) return { entry }; // un exemple fictif ne s'enregistre jamais
   const id = entry.id || uid();
@@ -167,6 +174,7 @@ export async function saveEntry(entry, { baseUpdatedAt, force } = {}) {
     body: JSON.stringify({ entry: { ...entry, author: entry.author || espace.me, editedBy: espace.me }, baseUpdatedAt, force }),
   });
   if (status === 409) return { conflict: true, current: data.current };
+  if (!espace.entries.some((e) => e.id === id) && !['profil', 'trace', 'evaluation', 'parcours', 'semaine'].includes(entry.type)) coucou(); // quelque chose de nouveau : un coucou à l'autre (une fois par jour)
   espace.entries = espace.entries.filter((e) => e.id !== id);
   espace.trash = espace.trash.filter((e) => e.id !== id);
   if (data.entry.data?.corbeille) espace.trash.unshift(data.entry); else espace.entries.unshift(data.entry);

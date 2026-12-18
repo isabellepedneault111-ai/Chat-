@@ -12,7 +12,7 @@ import { enAttenteDeMoi } from '../corbeille.js';
 import { lune, luneSVG, TEMPS, CYCLE, prochainTemps, numeroLune, luneCourante, patchLune } from '../lune.js';
 import { nouveautesHTML } from '../nouveautes.js';
 import nouvelles from './nouvelles.js';
-import { mesTaches } from '../taches.js';
+import { mesTaches, cochees, cocher } from '../taches.js';
 import { carteDeLaSemaine } from '../sources.js';
 import { CARTES } from './jeux.js';
 import { attendMoi } from '../elan.js';
@@ -63,13 +63,19 @@ function commencerHTML() {
 // À faire : UNE liste à cocher, sur une feuille (le collant jaune en haut). Nos prochains pas d'abord (l'app les
 // coche d'elle-même quand c'est fait), puis les premiers pas du duo : cochés quand ils sont faits.
 function listeHTML() {
-  const t = mesTaches(); const dep = commencerHTML(); const reste = dep.filter((x) => !x[3]); const faits = dep.filter((x) => x[3]);
-  const ligne = (titre, sous, lien, fait = false) => `<li class="${fait ? 'fait' : ''}"><a href="${lien}"><span class="case" aria-hidden="true">${fait ? '✓' : ''}</span><span class="ce-t"><b>${esc(titre)}</b>${sous && !fait ? `<small>${esc(sous)}</small>` : ''}</span></a></li>`;
-  // Un pas qu'on s'est donné : sa case se coche ici même ; son titre mène là où ses mots le disent.
-  const manuel = (x) => `<li class="manuel"><span class="coche-l"><input class="pa-case" type="checkbox" data-pas-fait="${esc(x.manuel)}" aria-label="Fait : ${esc(x.titre)}"><a href="${x.lien}" class="ce-t"><b>${esc(x.titre)}</b><small>${esc(x.pourquoi || '')}</small></a></span></li>`;
+  const t = mesTaches(); const dep = commencerHTML().map(([ti, d, h, f]) => ({ id: `dep-${ti}`, titre: ti, pourquoi: d, lien: h, fait: f }));
+  // Ce que l'app voyait à faire et qui a disparu de la liste : c'est fait. On le garde, coché, jusqu'au lendemain.
+  const n = Date.now(); const vues = store.get('tachesVues', {}); const ici = new Set([...t, ...dep].map((x) => x.id));
+  [...t, ...dep].forEach((x) => { vues[x.id] = { titre: x.titre, lien: x.lien, t: n, fait: x.fait ? vues[x.id]?.fait || n : 0 }; });
+  Object.entries(vues).forEach(([id, v]) => { if (!ici.has(id) && !v.fait) v.fait = n; if (v.fait && n - v.fait > 20 * 3600e3 && !ici.has(id)) delete vues[id]; });
+  store.set('tachesVues', vues);
+  const c = cochees(); const finis = Object.entries(vues).filter(([id, v]) => !ici.has(id) && v.fait).map(([id, v]) => ({ id, titre: v.titre, lien: v.lien, fait: true }));
+  const aFaire = [...t, ...dep.filter((x) => !x.fait)].filter((x) => !c[x.id]); const faits = [...[...t, ...dep].filter((x) => x.fait || c[x.id]), ...finis];
+  // Chaque ligne : une vraie case à cocher, et le titre qui mène là où ça se fait.
+  const ligne = (x, fait = false) => `<li class="${fait ? 'fait' : ''} ${x.manuel ? 'manuel' : ''}"><span class="coche-l"><input class="pa-case" type="checkbox" ${fait ? 'checked' : ''} ${x.manuel ? `data-pas-fait="${esc(x.manuel)}"` : `data-tache="${esc(x.id)}"`} aria-label="Fait : ${esc(x.titre)}"><a href="${x.lien}" class="ce-t"><b>${esc(x.titre)}</b>${x.pourquoi && !fait ? `<small>${esc(x.pourquoi)}</small>` : ''}</a></span></li>`;
   return `<section class="papier pa-liste"><span class="collant" aria-hidden="true"></span><div class="pa-tete"><h2>À faire</h2><a class="small" href="#/calendrier">Tous nos pas →</a></div>
-    <ul class="coche">${t.map((x) => (x.manuel ? manuel(x) : ligne(x.titre, x.pourquoi, x.lien))).join('')}${reste.map(([ti, d, h]) => ligne(ti, d, h)).join('')}${faits.map(([ti, , h]) => ligne(ti, '', h, true)).join('')}</ul>
-    ${!t.length && !reste.length ? '<p class="pa-vide">Rien d’urgent. Une idée te vient? La flamme, en bas à gauche.</p>' : ''}</section>`;
+    <ul class="coche">${aFaire.map((x) => ligne(x)).join('')}${faits.map((x) => ligne(x, true)).join('')}</ul>
+    ${!aFaire.length ? '<p class="pa-vide">Rien d’urgent. Une idée te vient? La flamme, en bas à gauche.</p>' : ''}</section>`;
 }
 const OU_ALLER = [
   ['Jouer ensemble', 'Dans la même pièce ou à distance, une séance guidée qui finit par une prise.', [['session', 'Lancer une séance'], ['accord', 'Voix + piano']]],
@@ -88,8 +94,15 @@ export default {
     const offNv = nouvelles.mount(nvEl, { inclus: true });
     // Cocher un pas qu'on s'est donné, ici même : il est fait (on le retrouve, coché, dans le calendrier).
     el.addEventListener('change', async (e) => {
+      const tache = e.target.dataset?.tache; if (tache) { cocher(tache, e.target.checked); render(); if (e.target.checked) toast('Coché. Bravo.'); return; }
       const id = e.target.dataset?.pasFait; if (!id) return; const en = espace.entries.find((x) => x.id === id); if (!en) return;
-      try { await saveEntry({ ...en, data: { ...en.data, fait: true, faitAt: Date.now() } }, { baseUpdatedAt: en.updatedAt }); toast('Fait. Bravo.'); } catch (err) { e.target.checked = false; toast(err.message); }
+      const oui = e.target.checked; const data = (d) => ({ ...d, fait: oui, faitAt: oui ? Date.now() : null });
+      try {
+        let r = await saveEntry({ ...en, data: data(en.data) }, { baseUpdatedAt: en.updatedAt });
+        if (r?.conflict) r = await saveEntry({ ...r.current, data: data(r.current.data) }, { baseUpdatedAt: r.current.updatedAt }); // quelqu'un l'a modifié entre-temps : on coche la version à jour
+        if (r?.conflict) throw new Error('L’enregistrement n’a pas pris. Réessaie dans un instant.');
+        toast(oui ? 'Fait. Bravo.' : 'Décoché.'); render();
+      } catch (err) { e.target.checked = !oui; toast(err.message); }
     });
     const placerNv = () => { const s = el.querySelector('.nv-slot'); if (s) s.replaceWith(nvEl);
       // Les réponses en son de la carte de la semaine : leur adresse se charge après le dessin.
@@ -197,6 +210,14 @@ export default {
 
     // Redessine l’accueil (ou Notre projet), et note ma visite pour que l’autre sache ce que j’ai vu.
     function render() { dessiner(); placerNv(); }
+    // Une tâche mène ici (#/?voir=…) : on descend jusqu'à l'endroit, on l'allume, et le curseur est prêt à écrire.
+    function allerA() {
+      const v = new URLSearchParams(location.hash.split('?')[1] || '').get('voir'); if (!v) return;
+      const cible = el.querySelector({ objectif: '.ob-sem, .ob-eval', lune: '.cycle .cy-int, .cycle', relance: '.relance-host' }[v] || ''); if (!cible) return;
+      cible.scrollIntoView({ block: 'center', behavior: 'smooth' }); cible.classList.add('repere'); setTimeout(() => cible.classList.remove('repere'), 2600);
+      const champ = cible.querySelector('input:not([type=checkbox]), textarea'); if (champ) setTimeout(() => champ.focus({ preventScroll: true }), 500);
+      history.replaceState(null, '', '#/');
+    }
     function dessiner() {
       // La dernière visite de chacun, partagée : elle dit à l'autre ce qu'il n'a pas encore vu.
       const vu = espace.meta?.seen?.[espace.me];
@@ -441,6 +462,7 @@ export default {
     };
     raf = requestAnimationFrame(wave);
     render();
+    setTimeout(allerA, 350); // après le dessin (et les nouvelles, qui arrivent un peu après)
     // Le compteur des séances ensemble monte jusqu'à son chiffre, une seule fois.
     const cnt = el.querySelector('.ensemble b');
     if (cnt && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

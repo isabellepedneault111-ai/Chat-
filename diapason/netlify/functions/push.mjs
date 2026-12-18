@@ -93,6 +93,24 @@ export async function handle(req, coffre, espaces) {
     await coffre.setJSON(cle, { abonnement, at: Date.now() }); return json({ ok: true });
   }
   if (!essai && m === 'DELETE') { await coffre.delete(cle); return json({ ok: true }); }
+  // Le coucou du jour : « qui » vient d'ajouter quelque chose ; l'autre est prévenu, une fois par jour (heure de Montréal).
+  if (essai === 'coucou' && m === 'POST') {
+    const autre = (meta.members || []).find((x) => x !== qui); if (!autre) return json({ envoye: false });
+    const jour = new Date().toLocaleDateString('fr-CA', { timeZone: 'America/Montreal' }); const k = `coucou/${sid}/${autre}`;
+    if ((await coffre.get(k, { type: 'json' }))?.jour === jour) return json({ envoye: false, deja: true });
+    const msg = { titre: `Coucou de ${qui}`, texte: `${qui} vient d’ajouter quelque chose dans Diapason. Viens voir quand tu veux.`, url: './#/' };
+    let ok = false;
+    // Le texto : seulement si le numéro de l'autre et les clés Twilio sont dans les réglages privés de Netlify
+    // (COUCOU_TEL_<NOM>, TWILIO_SID, TWILIO_TOKEN, TWILIO_FROM). Jamais dans le dépôt.
+    const tel = process.env[`COUCOU_TEL_${autre.toUpperCase().replace(/[^A-Z0-9]/g, '')}`]; const { TWILIO_SID: s, TWILIO_TOKEN: t, TWILIO_FROM: de } = process.env;
+    if (tel && s && t && de) {
+      const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${s}/Messages.json`, { method: 'POST', headers: { authorization: `Basic ${Buffer.from(`${s}:${t}`).toString('base64')}`, 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ To: tel, From: de, Body: `Coucou de ${qui} : du nouveau dans Diapason. https://diapason-labo.netlify.app` }) }).catch(() => null);
+      ok = !!r?.ok; if (!ok) console.error('texto', r?.status);
+    }
+    if (!ok) { const abo = await coffre.get(`abo/${sid}/${autre}`, { type: 'json' }); if (abo) { await cles(coffre); ok = await envoyer(coffre, `abo/${sid}/${autre}`, abo.abonnement, msg); } }
+    if (ok) await coffre.setJSON(k, { jour, at: Date.now() });
+    return json({ envoye: ok });
+  }
   if (essai === 'essai' && m === 'POST') {
     const abo = await coffre.get(cle, { type: 'json' }); if (!abo) return fail(404, 'Pas d’abonnement');
     await cles(coffre);
