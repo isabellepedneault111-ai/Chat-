@@ -60,6 +60,13 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.57', quand: '2026-12-20', titre: 'Le grand ménage', items: [
+    ['Un menu par verbes', ['Commencer, Jouer, Écrire, Retrouver, Apprendre, Se relier. Chaque lieu montre ses pages principales ; les autres sont dans « Plus », chacune avec ce qu’on y fait. Se lancer (la séance guidée) et ● Enregistrer sont des gestes, toujours en haut.']],
+    ['Chaque lieu a sa couleur', ['Jouer en framboise, Écrire en bleu, Retrouver en vert, Apprendre en violet, Se relier en orange : on sait où on est d’un coup d’œil.']],
+    ['Où faire quoi?', ['Le bouton ? en haut : tout ce qu’on peut faire, rangé par verbe, avec une recherche, et à quoi sert chaque bouton. Le tour éclair (60 s) s’y relance.']],
+    ['Le défi éclair', ['Sur l’accueil : 3 minutes, une consigne, « C’est parti » t’y amène et lance le chrono.']],
+    ['Plus léger', ['L’accueil : le défi, les portes, à faire, ce que l’autre a ajouté ; le plan et les rituels sont repliés. Jouer : l’essentiel visible, « Plus de réglages » pour le reste ; le REC du beat devient « Prise sur la boucle ».']],
+  ] },
   { v: '1.56', quand: '2026-12-20', titre: 'On se retrouve', items: [
     ['Qu’est-ce qu’on fait?', ['En haut de l’accueil, huit portes : enregistrer, faire un beat, tripper avec l’image, jouer en cercle, écrire, nos idées, brancher le studio, tester sa voix. Un verbe, une ligne, un clic.']],
     ['Ici, tu peux', ['En haut des pages principales, les trois gestes de la page. Les boutons font vraiment la chose (lancer le beat, faire réagir l’image, enregistrer…) et montrent où elle se trouve.']],
@@ -795,7 +802,8 @@ const cle = (v) => `diapason:maj:version ${v}:${espace.id}`;
 export function majAvecAmour({ revoir = false } = {}) {
   if (!espace.connected || !espace.me) return;
   // Quand l'app a beaucoup changé depuis la dernière visite de Frog : la grande visite remplace, cette fois, la liste.
-  if (!revoir) { import('./grandevisite.js').then((g) => { if (g.grandeVisiteDue()) g.lancerGrandeVisite({ obligatoire: true, onFin: () => VERSIONS.forEach((x) => { try { localStorage.setItem(cle(x.v), '1'); } catch { /* */ } }) }); else majListe(); }); return; }
+  // Le tour éclair (60 s) remplace, une fois, la liste des nouveautés et la longue visite : on voit tout, sans lire.
+  if (!revoir) { import('./tour-eclair.js').then((t) => { if (!t.tourEclairVu()) t.lancerTourEclair({ onFin: () => VERSIONS.forEach((x) => { try { localStorage.setItem(cle(x.v), '1'); } catch { /* */ } }) }); else majListe(); }); return; }
   majListe({ revoir });
 }
 // La liste des versions que je n’ai pas encore vues.

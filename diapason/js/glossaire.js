@@ -49,15 +49,13 @@ const T = [
   [/\bdebrief\b/i, 'Debrief', 'Le petit retour à la fin : ce qu’on visait, ce qu’on a entendu, ce qu’on garde pour la prochaine fois.'],
 ];
 const ONGLETS = {
-  home: 'L’accueil : ce qu’on fait aujourd’hui (le mois, l’objectif de la semaine, la prochaine séance) et ce que l’autre a fait depuis ta dernière visite. La pastille compte ce qui t’attend.',
-  carnet: 'Le mur : toutes nos idées. Plus une idée avance (brute → en chantier → presque prête → prête), plus elle s’approche du centre.',
-  session: 'Une séance guidée, à deux ou seul : étape par étape, avec la musique, et toujours une prise à la fin.',
-  relais: 'Le relais : tu envoies un son, l’autre répond par-dessus quand il veut. Couche après couche.',
-  ecrire: 'Écrire : notre journal, les paroles, le grimoire, placer ses mots sur une musique, nos idées pour le labo.',
-  studio: 'Jouer : un beat, nos propres accords, où improviser sur le clavier, les prises et la scène.',
-  elan: 'Notre élan : la tresse de nos deux fils dans le temps.',
-  voix: 'La voix : ton clavier coache ma voix, la tessiture, les exercices de justesse.',
-  labo: 'Le labo : des disques qui tournent selon des nombres, qu’on regroupe et qu’on relie ; et La cathédrale, qui en fait une pièce entière.',
+  home: 'Commencer : quoi faire aujourd’hui, ce que l’autre a ajouté depuis ta dernière visite, un défi éclair. La pastille compte ce qui t’attend.',
+  studio: 'Jouer : le beat et les accords, Telidon (l’image qui danse), le cercle, la cathédrale, mon studio (brancher la console).',
+  ecrire: 'Écrire : notre journal, les paroles, placer ses mots sur une musique, le grimoire.',
+  carnet: 'Retrouver : le mur de nos idées (sons, textes, photos) et le chantier pour réviser une chanson.',
+  apprendre: 'Apprendre : la voix avec le piano, quel type de voix, l’oreille (analyser une pièce), le labo, le lexique.',
+  relier: 'Se relier : s’envoyer des sons, le calendrier de nos rencontres, notre projet, les rituels de lune.',
+  session: 'Se lancer : une séance guidée, à deux ou seul, étape par étape, avec toujours une prise à la fin.',
 };
 
 const SAUTER = new Set(['H1', 'A', 'BUTTON', 'SELECT', 'OPTION', 'TEXTAREA', 'INPUT', 'SCRIPT', 'STYLE', 'CANVAS', 'SVG', 'CODE', 'LABEL']);

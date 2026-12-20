@@ -115,22 +115,24 @@ const PROJET = ['projet', 'depart', 'ames']; // notre projet, et ses deux sectio
 // Le grand ménage (1.57) : chaque lieu montre ses pages principales ; les autres sont rangées dans « Plus »,
 // chacune avec une ligne qui dit ce qu'on y fait. La page ouverte reste toujours visible dans la barre.
 const LIEUX = {
-  home: { nom: 'Accueil', pages: ['', 'projet', 'calendrier'], plus: ['bilan', 'passage', 'evasion'], aussi: ['nouvelles', 'ames', 'depart', 'evolution', 'arbre', 'elan', 'guide'] },
-  carnet: { nom: 'Nos idées', pages: ['carnet', 'relais'], plus: ['coffre'], aussi: ['mur', 'corbeille', 'etincelles'] },
-  ecrire: { nom: 'Écrire', pages: ['ecrire', 'paroles', 'placer'], plus: ['jeux', 'lexique'], aussi: ['atelier'] },
-  studio: { nom: 'Jouer', pages: ['studio', 'telidon', 'cercle', 'cathedrale', 'materiel'], plus: ['accord', 'oreille', 'chantier', 'labo'], aussi: [...VOIX, 'typevoix'] },
+  home: { nom: 'Commencer', pages: [''], plus: [], aussi: ['nouvelles', 'depart', 'evolution', 'arbre', 'elan', 'guide'] },
+  studio: { nom: 'Jouer', pages: ['studio', 'telidon', 'cercle', 'cathedrale', 'materiel'], plus: [], aussi: [] },
+  ecrire: { nom: 'Écrire', pages: ['ecrire', 'paroles', 'placer'], plus: ['jeux'], aussi: ['atelier'] },
+  carnet: { nom: 'Retrouver', pages: ['carnet', 'chantier'], plus: ['coffre'], aussi: ['mur', 'corbeille', 'etincelles'] },
+  apprendre: { nom: 'Apprendre', pages: ['accord', 'typevoix', 'oreille', 'labo'], plus: ['lexique', 'evasion'], aussi: [...VOIX] },
+  relier: { nom: 'Se relier', pages: ['relais', 'calendrier', 'projet', 'passage'], plus: ['bilan'], aussi: ['ames'] },
 };
 const DESC = { '': 'Ce qu’on fait aujourd’hui', projet: 'Notre cap, notre plan de six mois', calendrier: 'Proposer et voir nos rencontres', bilan: 'Où on est rendus, ce qui progresse', passage: 'Le rituel de la nouvelle lune', evasion: 'Découvrir l’app en jouant (escape room)',
   carnet: 'Tout ce qu’on a gardé', relais: 'Se lancer des sons quand on n’est pas ensemble', coffre: 'Nos petites perles, la visite d’accueil',
   ecrire: 'Le journal, une carte pour partir', paroles: 'Sections, syllabes, rimes', placer: 'Où tombent mes syllabes sur une pièce de Frog', jeux: 'Des jeux pour délier l’écriture', lexique: 'Chaque mot de l’app, expliqué',
   studio: 'Le beat, les accords, enregistrer', telidon: 'L’image qui danse avec la musique', cercle: 'Jeux de rythme et de voix à plusieurs', cathedrale: 'Des accords deviennent un orchestre', materiel: 'Brancher la console, les claviers, le pont',
-  accord: 'La voix avec le piano : justesse, tessiture', oreille: 'Dépose une pièce : tempo, tonalité, accords', chantier: 'Travailler une chanson, commenter à la seconde', labo: 'Quand un rythme devient une note' };
-const NOMS = { '': ['☼', 'Aujourd’hui'], evasion: ['🗝', 'L’évasion'], calendrier: ['◷', 'Calendrier'], projet: ['✦', 'Notre projet'], bilan: ['↗', 'Notre bilan'], passage: ['☾', 'Nos lunes'],
+  accord: 'La voix avec le piano : justesse, tessiture', typevoix: 'Chanter une chanson connue dans 5 tons : ton type de voix', oreille: 'Dépose une pièce : tempo, tonalité, accords', chantier: 'Travailler une chanson, commenter à la seconde', labo: 'Quand un rythme devient une note' };
+const NOMS = { '': ['☼', 'Aujourd’hui'], typevoix: ['◐', 'Quel type de voix?'], evasion: ['🗝', 'L’évasion'], calendrier: ['◷', 'Calendrier'], projet: ['✦', 'Notre projet'], bilan: ['↗', 'Notre bilan'], passage: ['☾', 'Nos lunes'],
   carnet: ['▦', 'Le mur'], relais: ['⇄', 'Nos échanges'], coffre: ['✧', 'Le coffre'],
   ecrire: ['✎', 'Écrire'], paroles: ['¶', 'Paroles'], placer: ['↧', 'Placer mes paroles'], jeux: ['✺', 'Le grimoire'], lexique: ['Aa', 'Notre lexique'],
   studio: ['♪', 'Jouer'], accord: ['♫', 'Ma voix'], oreille: ['◎', 'L’oreille'], chantier: ['⚒', 'Le chantier'], cercle: ['○', 'Le cercle'], labo: ['∿', 'Le labo'], cathedrale: ['✶', 'La cathédrale'], telidon: ['▣', 'Telidon'], materiel: ['⌂', 'Mon studio'] };
 const NOMS_FAM = { projet: 'Le cap et le plan', depart: 'Notre point de départ', ames: 'Nos deux âmes' };
-const lieuDe = (id) => Object.keys(LIEUX).find((k) => LIEUX[k].pages.includes(id) || LIEUX[k].aussi.includes(id)) || null;
+const lieuDe = (id) => Object.keys(LIEUX).find((k) => LIEUX[k].pages.includes(id) || (LIEUX[k].plus || []).includes(id) || LIEUX[k].aussi.includes(id)) || null;
 const view = $('#view');
 installerGlossaire(view); // les mots de musique s'expliquent au survol
 installerFilet(); // le filet : la dernière minute, toujours gardée
@@ -190,7 +192,7 @@ async function route() {
   view.replaceChildren(host);
   const ici = routes[id] && id !== 'nouvelles' ? id : ''; // la route elle-même (Nos nouvelles vivent dans Aujourd'hui)
   const lieu = lieuDe(ici === '' ? '' : ici === 'mur' ? 'carnet' : ici) || lieuDe(v.id);
-  if (lieu) {
+  if (lieu && (LIEUX[lieu].pages.length > 1 || (LIEUX[lieu].plus || []).length)) {
     const sub = document.createElement('nav');
     sub.className = 'subnav';
     sub.setAttribute('aria-label', LIEUX[lieu].nom);
@@ -223,7 +225,8 @@ async function route() {
   const ap = APPUIS[ici === 'projet' ? 'projet' : v.id];
   if (ap) { const f = document.createElement('p'); f.className = 'appui'; f.innerHTML = `<span>Pourquoi :</span> ${ap[0]} <cite>${ap[1]}</cite>`; view.appendChild(f); }
   const group = lieu || v.id;
-  $$('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.id === group));
+  document.body.dataset.lieu = group || 'home'; // la signature visuelle du lieu (couleur, motif)
+  $$('#nav a, .tools .nav-session').forEach((a) => a.classList.toggle('active', a.dataset.id === group));
   if (v.id === 'carnet') { unseen = 0; showBadge(); }
   document.title = mod ? `${mod.name} · Diapason Labo` : 'Diapason Labo · FLIP';
   renderPistes();
@@ -326,7 +329,7 @@ onEspace((what) => { if (what === 'entries' || what === 'meta') majNouvelles(); 
 addEventListener('diapason:taches', majNouvelles); // une tâche cochée à la main : la pastille suit tout de suite
 // Nos nouvelles sont tout en haut d'Aujourd'hui : toucher la pastille mène à l'accueil, comme le reste du bouton.
 onEspace((what, extra) => {
-  if (what === 'entries') $('#nav .nav-session').classList.toggle('live', !!activeSession());
+  if (what === 'entries') $('.nav-session')?.classList.toggle('live', !!activeSession());
   if (what === 'entries' && extra?.fresh?.length && currentId !== 'carnet') {
     unseen += extra.fresh.length;
     showBadge();

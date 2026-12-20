@@ -6,7 +6,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const STEPS = [
   { route: '#/', sel: '#nav [data-id=home]', t: 'L’accueil', d: 'Ce qu’on fait aujourd’hui, et ce que l’autre a fait depuis ta dernière visite.' },
   { route: '#/', sel: '.fil', t: 'Toujours ensemble', d: 'Dans la même pièce, à distance, ou chacun son tour : on continue toujours.' },
-  { route: '#/session', sel: '#nav [data-id=session]', t: 'La séance', d: 'Une séance guidée, étape par étape. Elle finit toujours par un enregistrement.' },
+  { route: '#/session', sel: '.nav-session', t: 'La séance', d: 'Une séance guidée, étape par étape. Elle finit toujours par un enregistrement.' },
   { route: '#/carnet', sel: '.sky-map, #nav [data-id=carnet]', t: 'Le mur', d: 'Toutes nos idées. Au centre, l’album. Plus une idée avance, plus elle s’en approche.' },
   { route: '#/relais', sel: '.subnav a[href="#/relais"], #nav [data-id=carnet]', t: 'Nos échanges', d: 'Tu m’envoies un son. Je chante par-dessus. Tu ajoutes une couche.' },
   { route: '#/ecrire', sel: '.ec-entry[data-id="demo-j0"], #nav [data-id=ecrire]', t: 'Écrire', d: 'Ta musique joue, je chante sans mots (le mumble), et les paroles viennent après. Ici, sur Projet 1.' },
