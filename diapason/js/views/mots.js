@@ -186,13 +186,13 @@ export default {
             <option value="oreille">🎧 ${esc(store.get('oreilleGrille', null)?.nom ? `« ${nomPropre(store.get('oreilleGrille', null).nom)} », la dernière passée dans L’oreille` : 'La dernière chanson passée dans L’oreille')}</option>${piecesEsp().length ? `<optgroup label="⭐ Nos pièces">${piecesEsp().map((e) => `<option value="piece:${esc(e.id)}">⭐ ${esc(e.title || 'Notre pièce')}</option>`).join('')}</optgroup>` : ''}<optgroup label="🐸 Les pièces de Frog (la vraie musique)"><option value="frog:Joy Walk">Joy Walk</option><option value="frog:Projet 1">Projet 1</option></optgroup>${chansonsJouer().length ? `<optgroup label="♪ Nos chansons de Jouer">${chansonsJouer().map((e) => `<option value="ch:${esc(e.id)}">${esc(e.title || 'Chanson')}</option>`).join('')}</optgroup>` : ''}<option value="jouer">🎹 Ce qui joue dans Jouer (« ${esc(nomJouer())} »)</option><option value="main">✏️ Des accords que j’écris moi-même</option></select></label>
           <p class="mo-src-aide muted small"></p>
           <label class="field mo-main" ${st.source === 'main' ? '' : 'hidden'}><span>Un accord par mesure</span><input type="text" data-m="main" value="${esc(st.main)}" placeholder="Lam Fa Do Sol"></label>
-          <div class="mo-princ" hidden></div>
+          <div class="mo-princ" hidden data-cache="1"></div>
         </div>
         <div class="mo-gestes mo-actions">
-          <div class="mo-act"><button class="btn primary" data-m="generer">↻ Écrire des lignes</button><small>FLIP propose des paroles qui riment et tombent sur les temps, avec tes thèmes et tes mots-clés.</small></div>
-          <div class="mo-act"><button class="btn primary" data-m="chanter">▶ Les entendre chantées</button><small>Une voix-guide chante tes lignes sur les accords : tu entends tout de suite si ça sonne.</small></div>
-          <div class="mo-act"><button class="btn" data-m="caler">✨ Caler sur la vraie chanson</button><small>Avec une pièce de Frog : tes lignes commencent là où la voix entre, et suivent ses attaques.</small></div>
-          <div class="mo-act"><button class="btn" data-m="texte">📄 Voir le texte seul</button><small>Tes paroles en grand, la musique dessous : pour les lire, les apprendre, les copier.</small></div>
+          <div class="mo-act"><button class="btn primary mo-gros" data-m="chanter">▶ Écouter</button><small>La musique, et une voix-guide qui chante tes lignes.</small></div>
+          <div class="mo-act"><button class="btn mo-gros mo-rec" data-m="menreg">● M’enregistrer</button><small>La musique joue, tu chantes par-dessus. Ensuite : « Me réécouter ».</small><button class="btn mo-reecoute-h" data-m="reecoute" hidden>🎧 Me réécouter</button></div>
+          <div class="mo-act"><button class="btn mo-gros" data-m="generer">✨ D’autres lignes</button><small>FLIP propose des paroles qui riment et tombent sur les temps. « Garder » protège une ligne.</small></div>
+          <details class="mo-plus-act"><summary>Plus</summary><button class="btn" data-m="caler">Caler les lignes sur la vraie chanson</button><button class="btn" data-m="texte">Le texte en grand</button></details>
           <span class="mo-info muted small"></span></div>
       </section>
       <details class="panel mo-reg" ${lignes.length ? '' : 'open'}>
@@ -213,7 +213,7 @@ export default {
         </div>
         <div class="mo-sous" ${chanson ? '' : 'hidden'}><label class="mo-vraie"><input type="checkbox" data-m="vraie" checked> Sous les paroles : la vraie chanson${chanson ? ` (« ${esc(String(chanson.nom).slice(0, 40))} »)` : ''}</label><label class="mo-vraie"><input type="checkbox" data-m="piano" ${store.get('oreilleGrille', null)?.propose ? 'checked' : ''}> + les accords au piano</label></div>
         <label class="mo-vraie mo-guide"><input type="checkbox" data-m="miclive" ${store.get('motsMicLive', false) ? 'checked' : ''}> <span data-bulle="Le micro dessine ta hauteur sur la mélodie : vert quand c’est juste. Des écouteurs aident.">🎤 Ma voix en direct pendant le chant</span></label>
-        <label class="mo-vraie mo-guide"><input type="checkbox" data-m="guide"> <span data-bulle="Des « ouuu » synthétiques chantent la note de chaque syllabe ; éteints d’office, ou ligne par ligne avec 🎤.">🎤 Chœurs sur toutes les lignes</span></label>
+        <label class="mo-vraie mo-guide"><input type="checkbox" data-m="guide"> <span data-bulle="Une voix chante la note de chaque syllabe, pour que tu entendes la mélodie. Décoche pour n’avoir que la musique.">🎤 La voix-guide chante mes lignes</span></label>
 
       <div class="ec-row mo-reg-fin"><button class="btn primary" data-m="generer" data-fermer="1">↻ Écrire les lignes avec ces réglages</button></div>
       </details>
@@ -225,7 +225,7 @@ export default {
         <div class="ec-row"><button class="btn" data-m="placer" title="Écrire → Placer mes paroles : chaque ligne essayée sur 7 rythmes (sur le temps, contretemps, syncopé…), notée, et chantée sur une pièce">→ Essayer 7 rythmes par ligne (Placer)</button><button class="btn" data-m="copier">Copier le texte</button>${espace.connected ? '<button class="btn" data-m="journal">Dans le journal</button>' : ''}</div>
         <p class="muted small">Comment c’est fait : pas d’intelligence artificielle. Des tournures de phrases, des banques de mots par thème, tes mots-clés et leurs synonymes (le dictionnaire de l’app). Pour chaque ligne, FLIP essaie quelques centaines de phrases et garde celle dont les accents tombent le mieux sur les temps forts (le calcul de « Placer ») et qui rime comme demandé. Le genre des mots-clés est deviné : relis les « le / la ».</p>
       </section>
-      <nav class="mo-dock" aria-label="Toujours à portée : chanter, écrire, réglages"><button class="btn primary" data-m="chanter" data-lbl="▶ Chanter">▶ Chanter</button><button class="btn" data-m="generer" aria-label="Écrire les lignes">↻ Écrire</button><button class="btn" data-m="texte" aria-label="Le texte seul">📄 Texte</button><button class="btn" data-m="ouvrir-reg" aria-label="Thèmes, mots-clés et réglages">⚙</button><button class="btn mo-reecoute" data-m="reecoute" hidden aria-label="Réécoute-toi avec la musique">🎧 Réécoute</button></nav>`;
+      <nav class="mo-dock" aria-label="Toujours à portée"><button class="btn primary" data-m="chanter" data-lbl="▶ Écouter">▶ Écouter</button><button class="btn mo-rec" data-m="menreg">● M’enregistrer</button><button class="btn mo-reecoute" data-m="reecoute" hidden>🎧 Me réécouter</button><button class="btn" data-m="ouvrir-reg">⚙ Réglages</button></nav>`;
     const q = (s) => el.querySelector(s);
     // La barre flottante : seulement quand les boutons du haut sont hors de vue (sinon, elle cache les thèmes).
     { const g = q('.mo-gestes'), d = q('.mo-dock'); if (g && d && 'IntersectionObserver' in window) { d.classList.add('cache'); new IntersectionObserver(([x]) => d.classList.toggle('cache', x.isIntersecting)).observe(g); } }
@@ -252,7 +252,7 @@ export default {
       const vraiOk = !!chanson && (st.source === 'oreille' ? !chanson.src : chanson.src === st.source);
       const sous = q('.mo-sous'); if (sous) { sous.hidden = !vraiOk; const l = sous.querySelector('.mo-vraie'); if (l && chanson) l.lastChild.textContent = ` Sous les paroles : la vraie chanson (« ${String(chanson.nom).slice(0, 40)} »)`; }
       // La voix-guide : à toi de choisir ; sinon, elle se tait quand la vraie chanson joue.
-      const cb = q('[data-m=guide]'); if (cb) cb.checked = !!store.get('motsChoeurs', false); // éteints d'office
+      const cb = q('[data-m=guide]'); if (cb) cb.checked = !!store.get('motsChoeursV2', true); // la voix-guide chante, d'office (on peut l'éteindre)
     }
     const grilleChanson = () => { const e = chansonsJouer().find((x) => `ch:${x.id}` === st.source); const g = e && grilleMain(accordsDeChanson(e), store.get('bpm', 92)); return g ? { ...g, nom: e.title } : null; };
     const grille = () => (st.source.startsWith('ch:') ? grilleChanson() : st.source.startsWith('piece:') ? grillePiece() : st.source === 'oreille' ? grilleOreille() : st.source === 'main' ? grilleMain(st.main, store.get('bpm', 92)) : grilleJouer()) || grilleJouer();
@@ -309,7 +309,7 @@ export default {
       const nomsSrc = st.source === 'oreille' && !grilleOreille() ? 'Pas encore de grille dans L’oreille : je prends celle de Jouer. ' : '';
       q('.mo-info').textContent = `${nomsSrc}${g.nom} · ${g.bpm} BPM · ${g.mesures.length} mesure${g.mesures.length > 1 ? 's' : ''} · une ligne = deux mesures`;
       const aide = q('.mo-src-aide'); if (aide) aide.textContent = st.source === 'oreille' ? (store.get('oreilleGrille', null)?.ton ? 'Les accords et le tempo trouvés par L’oreille dans cette chanson ; la vraie chanson joue sous tes paroles.' : 'Cette grille vient d’une ancienne écoute (avant la 1.13) : repasse la chanson dans L’oreille, le tempo et les accords seront plus justes.') : st.source.startsWith('piece:') ? 'Une chanson gardée dans Nos pièces : ses accords, son tempo, et la vraie chanson sous tes paroles.' : st.source === 'jouer' ? 'Les accords qui tournent en ce moment dans Jouer (au piano, sans la vraie chanson).' : 'Tape un accord par mesure, par exemple « Lam Fa Do Sol » (ou « Fa/Do » pour deux dans la mesure).';
-      const ap = accordPrincipal(g); const pb = q('.mo-princ');
+      const ap = accordPrincipal(g); const pb = q('.mo-princ'); if (pb?.dataset.cache) { const inf = q('.mo-info'); if (inf) inf.dataset.acc = `★ ${nomAcc(ap)}`; }
       pb.hidden = false;
       pb.innerHTML = `<span class="mo-princ-k">★ Accord principal</span><b class="mo-princ-n">${esc(nomAcc(ap))}</b>${diagramme(ap.r, ap.q, { taille: 46 })}<button class="btn small" data-m="ecouter-princ" aria-label="Écouter l’accord principal">▶</button><details class="mo-princ-pq"><summary>c’est quoi?</summary><p>La « maison » de la chanson : c’est là qu’elle se repose. Une ligne qui finit sur ${esc(nomAcc(ap))} sonne finie ; une ligne qui finit ailleurs donne envie d’entendre la suite. Les ★ le marquent dans les lignes.</p></details>`;
       principal = ap;
@@ -465,12 +465,12 @@ export default {
 
     function arreter() {
       cancelAnimationFrame(raf);
-      if (priseEnCours) { const { pr, t0, quelles, avecIntro } = priseEnCours; priseEnCours = null; const r = pr.stop(); if (r && r.buf.duration > 1.5) { derniere = { buf: r.buf, decal: r.debut - t0, quelles, avecIntro }; const b = q('.mo-dock [data-m=reecoute]'); if (b) b.hidden = false; toast('🎧 Ta prise est gardée : « Réécoute » pour t’entendre avec la musique.'); } }
+      if (priseEnCours) { const { pr, t0, quelles, avecIntro } = priseEnCours; priseEnCours = null; const r = pr.stop(); if (r && r.buf.duration > 1.5) { derniere = { buf: r.buf, decal: r.debut - t0, quelles, avecIntro }; el.querySelectorAll('[data-m=reecoute]').forEach((x) => { x.hidden = false; }); el.querySelectorAll('[data-m=menreg]').forEach((x) => { x.textContent = '● M’enregistrer'; }); toast('🎧 Ta prise est gardée : « Réécoute » pour t’entendre avec la musique.'); } }
       if (lecture) { lecture.stop = true; try { lecture.bus.gain.value = 0; lecture.bus.disconnect(); } catch { /* déjà coupé */ } lecture.src.forEach((s) => { try { s.stop(); } catch { /* déjà arrêtée */ } }); lecture = null; }
       el.querySelectorAll('.pl-tete').forEach((t) => { t.style.opacity = 0; });
       el.querySelectorAll('.mo-l.karaoke').forEach((x) => { x.classList.remove('karaoke'); x.querySelector('.mo-kara')?.remove(); });
       el.querySelectorAll('.mo-l.chante').forEach((x) => x.classList.remove('chante'));
-      el.querySelectorAll('[data-m=chanter]').forEach((b) => { b.textContent = b.dataset.lbl || '▶ Les entendre chantées'; });
+      el.querySelectorAll('[data-m=chanter]').forEach((b) => { b.textContent = b.dataset.lbl || '▶ Écouter'; b.classList.remove('joue'); }); el.querySelectorAll('[data-m=menreg]').forEach((b) => { b.textContent = '● M’enregistrer'; b.classList.remove('joue'); });
       el.querySelectorAll('[data-m=une]').forEach((x) => { x.textContent = '▶'; }); el.querySelectorAll('[data-m=boucle]').forEach((x) => { x.textContent = '🔁'; });
       el.querySelectorAll('.pl-syl.dit').forEach((x) => x.classList.remove('dit'));
       const lb = q('.mo-lecteur'); if (lb) { lb.hidden = true; lb.innerHTML = ''; } cleBarre = ''; document.body.classList.remove('mo-lit');
@@ -597,7 +597,7 @@ export default {
       });
       const fin = cur;
       lecture = { src, bus, stop: false };
-      if (bouton) bouton.textContent = '■ Arrêter';
+      if (bouton) { bouton.textContent = '■ Arrêter'; bouton.classList.add('joue'); }
       const tick = () => {
         if (!lecture) return; const t = c.currentTime;
         if (t > fin + 0.3) { arreter(); return; }
@@ -625,6 +625,9 @@ export default {
       if (m === 'generer') { arreter(); await generer(); if (b.dataset.fermer) { const r = q('.mo-reg'); if (r) r.open = false; q('.mo-a-qui')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
       if (m === 'caler') { await caler(false); return; }
       if (m === 'texte') { ouvrirTexte(); return; }
+      if (m === 'menreg') { if (b.textContent.startsWith('■')) { arreter(); return; } micLive = true; store.set('motsMicLive', true); const c = q('[data-m=miclive]'); if (c) c.checked = true;
+        if (!(await ouvrirMic())) { toast('Le micro n’est pas ouvert : autorise-le, puis réessaie.'); return; }
+        if (!lignes.length) await generer(); const ch = q('.mo-gestes [data-m=chanter]'); await chanter(lignes.map((_, i) => i).filter((i) => lignes[i].txt || lignes[i].pause), ch, true); el.querySelectorAll('[data-m=menreg]').forEach((x) => { x.textContent = '■ Arrêter'; }); return; }
       if (m === 'reecoute') { if (!derniere) return; arreter(); const d = derniere; await chanter(d.quelles, q('.mo-gestes [data-m=chanter]'), d.avecIntro, d); return; }
       if (m === 'ouvrir-reg') { const r = q('.mo-reg'); if (r) { r.open = true; r.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
       if (m === 'ranger') { rangerAilleurs(); return; }
@@ -652,7 +655,7 @@ export default {
     el.addEventListener('pointerdown', (e) => { if (e.target.closest('.mo-lb-stop') && lecture) { e.preventDefault(); arreter(); } });
     el.addEventListener('change', (e) => {
       const k = e.target.dataset.m;
-      if (e.target.dataset.m === 'guide') { store.set('motsChoeurs', e.target.checked); return; }
+      if (e.target.dataset.m === 'guide') { store.set('motsChoeursV2', e.target.checked); return; }
       if (e.target.dataset.m === 'miclive') { micLive = e.target.checked; store.set('motsMicLive', micLive); if (micLive) ouvrirMic(); else if (micOuvert) { stopMic(); micOuvert = false; } return; }
       if (e.target.dataset.garde != null) { lignes[+e.target.dataset.garde].garde = e.target.checked; e.target.closest('.mo-l').classList.toggle('garde', e.target.checked); sauver(); return; }
       if (k === 'dest') { const i = q('[data-m=destnom]'); if (i) { i.hidden = e.target.value !== '__nom'; if (!i.hidden) i.focus(); } return; }

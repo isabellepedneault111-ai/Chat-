@@ -5605,3 +5605,15 @@ a.gd-item:hover, button.gd-item:hover { transform: translateY(-2px); border-colo
 .mo-l.pause .mo-pause-txt { font-weight: 700; font-size: 1.05rem; margin: 0; }
 .mo-parler { margin-left: auto; border-width: 2px; font-weight: 700; }
 .mo-taire { white-space: nowrap; }
+/* Mots sur la grille : trois gestes, un Stop qui ne ressemble pas à un REC */
+.mo-princ[data-cache] { display: none !important; }
+.mo-info[data-acc]::after { content: ' · ' attr(data-acc); }
+.mo-gros { font-size: 1.1rem; padding: 12px 20px; }
+.mo-rec { background: #fff; color: #c92a2a; border-color: #c92a2a; }
+.btn.joue, .mo-rec.joue { background: #2b2b33 !important; color: #fff !important; border-color: #2b2b33 !important; }
+.mo-reecoute-h { margin-top: 4px; }
+.mo-plus-act { align-self: start; padding: 12px; }
+.mo-plus-act > summary { cursor: pointer; font-weight: 700; }
+.mo-plus-act .btn { display: block; margin-top: 8px; }
+.mo-dock .btn { font-size: 1rem; }
+.mo-lb-stop { background: #3a3a44 !important; border-radius: 16px !important; box-shadow: none !important; color: #fff !important; }
