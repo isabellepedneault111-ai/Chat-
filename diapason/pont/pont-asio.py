@@ -16,6 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 os.environ.setdefault('SD_ENABLE_ASIO', '1')  # doit précéder l'import : sounddevice charge alors sa version avec l'ASIO
 
 ORIGINES = ('https://diapason-labo.netlify.app', 'http://localhost', 'http://127.0.0.1')
+VERSION = '1.55'  # Diapason vérifie ce numéro : un pont trop vieux lui est signalé
 BLOC = 512  # échantillons par envoi (environ 11 ms à 48 kHz)
 SITE = os.environ.get('DIAPASON_SITE', 'https://diapason-labo.netlify.app')
 SAUTER = {'connection', 'keep-alive', 'transfer-encoding', 'content-encoding', 'content-length', 'upgrade', 'proxy-connection', 'strict-transport-security', 'alt-svc'}
@@ -101,7 +102,7 @@ class Pont:
         self.muet = False  # mode d'essai : l'appareil « muet » n'envoie que du silence
 
     def bonjour(self):
-        return json.dumps({'t': 'bonjour', 'nom': self.nom, 'voies': self.voies, 'sr': self.sr, 'bloc': BLOC, 'courant': self.courant,
+        return json.dumps({'t': 'bonjour', 'version': VERSION, 'nom': self.nom, 'voies': self.voies, 'sr': self.sr, 'bloc': BLOC, 'courant': self.courant,
                            'appareils': [{'i': a['i'], 'nom': a['nom'], 'voies': a['voies'], 'hote': a['hote']} for a in self.liste]})
 
     def mesurer(self, octets):  # les niveaux de chaque voie (pour la fenêtre noire et l'aide « on ne reçoit que du silence »)
@@ -230,34 +231,50 @@ async def principal(args):
         serveur = websockets.serve(accueil, '127.0.0.1', args.port, max_size=2 ** 20, process_request=page)
     except TypeError:
         serveur = websockets.serve(accueil, '127.0.0.1', args.port, max_size=2 ** 20)
-    relais = ThreadingHTTPServer(('127.0.0.1', args.port + 1), Relais)
-    threading.Thread(target=relais.serve_forever, daemon=True).start()
-    async with serveur:
-        print(f'Le pont est ouvert sur ws://127.0.0.1:{args.port}. Ouvre Diapason > Mon studio > Le pont ASIO.')
-        print(f'Si le navigateur ne trouve pas le pont : ouvre Diapason par le pont, http://127.0.0.1:{args.port + 1}')
-        print('Pour arrêter : ferme cette fenêtre (ou Ctrl+C).')
-        asyncio.ensure_future(temoins())
-        if not args.test:
-            await asyncio.Future()
-        else:  # mode d'essai : des sons inventés, une note et un rythme différents par voie
-            t0, k = time.monotonic(), 0
-            while True:
-                n, sr = pont.voies, pont.sr
-                buf = bytearray(BLOC * n * 2)
-                if not pont.muet:
-                    for i in range(BLOC):
-                        t = (k + i) / sr
-                        for v in range(n):
-                            env = 0.5 + 0.5 * math.sin(2 * math.pi * (0.5 + v * 0.3) * t)
-                            s = math.sin(2 * math.pi * (110 * (v + 1)) * t) * env * 0.4
-                            struct.pack_into('<h', buf, (i * n + v) * 2, int(s * 32767))
-                k += BLOC
-                pont.envoyer(bytes(buf))
-                attente = t0 + k / sr - time.monotonic()
-                await asyncio.sleep(max(0, attente))
+    try:
+        relais = ThreadingHTTPServer(('127.0.0.1', args.port + 1), Relais)
+        threading.Thread(target=relais.serve_forever, daemon=True).start()
+    except OSError:
+        print('\n  ATTENTION : un autre pont est deja ouvert sur cet ordinateur.')
+        print('  Ferme TOUTES les fenetres noires du pont, puis relance le lanceur.\n')
+        return
+    async def corps(serveur):
+        async with serveur:
+            print(f'Le pont est ouvert sur ws://127.0.0.1:{args.port}. Ouvre Diapason > Mon studio > Le pont ASIO.')
+            print(f'Si le navigateur ne trouve pas le pont : ouvre Diapason par le pont, http://127.0.0.1:{args.port + 1}')
+            print('Pour arrêter : ferme cette fenêtre (ou Ctrl+C).')
+            asyncio.ensure_future(temoins())
+            if not args.test:
+                await asyncio.Future()
+            else:  # mode d'essai : des sons inventés, une note et un rythme différents par voie
+                t0, k = time.monotonic(), 0
+                while True:
+                    n, sr = pont.voies, pont.sr
+                    buf = bytearray(BLOC * n * 2)
+                    if not pont.muet:
+                        for i in range(BLOC):
+                            t = (k + i) / sr
+                            for v in range(n):
+                                env = 0.5 + 0.5 * math.sin(2 * math.pi * (0.5 + v * 0.3) * t)
+                                s = math.sin(2 * math.pi * (110 * (v + 1)) * t) * env * 0.4
+                                struct.pack_into('<h', buf, (i * n + v) * 2, int(s * 32767))
+                    k += BLOC
+                    pont.envoyer(bytes(buf))
+                    attente = t0 + k / sr - time.monotonic()
+                    await asyncio.sleep(max(0, attente))
+
+
+    try:
+        await corps(serveur)
+    except OSError as e:
+        if getattr(e, 'errno', None) not in (98, 48, 10048) and 'address' not in str(e).lower():
+            raise
+        print('\n  ATTENTION : un autre pont est deja ouvert sur cet ordinateur.')
+        print('  Ferme TOUTES les fenetres noires du pont, puis relance le lanceur.\n')
 
 
 def main():
+    print(f'=== Le pont ASIO de Diapason · version {VERSION} ===')
     p = argparse.ArgumentParser(description='Le pont ASIO de Diapason')
     p.add_argument('--liste', action='store_true')
     p.add_argument('--appareil')

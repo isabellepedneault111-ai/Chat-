@@ -3,7 +3,7 @@
 // pour l'activer. Ce qui est actif, le filet l'écoute ; les témoins s'allument quand le son ou les notes passent.
 // Une photo de la vraie pièce peut servir de calque. Et l'autre peut voir le studio, s'il est partagé.
 import { toast } from '../ui.js';
-import { pont, onPont, brancher, debrancher, parLePont, lienParLePont, choisirAppareil, silencePont } from '../pont.js';
+import { pont, onPont, brancher, debrancher, parLePont, lienParLePont, choisirAppareil, silencePont, pontAJour, PONT_VERSION } from '../pont.js';
 import { nav, windows, garderTelechargement, autoriserPont, aideMidi } from '../navigateur.js';
 import { inventaire, appareils, proposes, garder, ignorer, ignores, retablir, regler, ajouter, retirer, detecter, onMateriel, onActivite, SORTES, filet, tendre, relacher, niveau, DUREES, duree, choisirDuree, dureeTexte } from '../materiel.js';
 import { pieceSVG, dessin, COULEURS, TEINTES, teinteG, MEUBLES, SOLS, MURS, piece, reglerPiece, ajouterMeuble, reglerMeuble, retirerMeuble, studioActuel, pos, ficheDe, reglerFiche, couleurDePhoto, restaurerDepuisProfil, photosDuStudio } from '../piece.js';
@@ -193,6 +193,11 @@ export default {
         hotePont.innerHTML = `<h2>Le pont ASIO · branché</h2>
           <p><b>${pont.nom.replace(/[&<>]/g, '')}</b> · ${pont.voies} voies, chacune devenue une entrée du studio (actives d’office : décoche celles qui ne jouent pas).</p>
           <div class="m-pont-voies">${Array.from({ length: pont.voies }, (_, v) => `<span class="m-pont-v"><i style="--n:0"></i><b>${v + 1}</b></span>`).join('')}</div>
+          ${!pontAJour() ? `<div class="m-pont-err"><p><b>Ce pont est une ancienne version${pont.version ? ` (${pont.version})` : ''} : il faut la ${PONT_VERSION}.</b></p><ol>
+            <li>Ferme <b>toutes</b> les fenêtres noires du pont.</li>
+            <li>Efface les anciens « lancer-le-pont.bat » de tes Téléchargements.</li>
+            <li>Retélécharge le lanceur : <a class="btn small" href="pont/lancer-le-pont.bat" download>⬇ lancer-le-pont.bat</a>, puis double-clique dessus.</li>
+            <li>La fenêtre noire doit commencer par « Le pont ASIO de Diapason · version ${PONT_VERSION} ».</li></ol></div>` : `<p class="muted small">Pont version ${pont.version}.</p>`}
           ${pont.appareils.length > 1 ? `<label class="m-sel m-pont-app"><span>Appareil lu par le pont</span><select data-pont-app>${pont.appareils.map((a) => `<option value="${a.i}"${a.i === pont.courant ? ' selected' : ''}>${a.nom.replace(/[&<>]/g, '')} · ${a.voies} voie${a.voies > 1 ? 's' : ''} · ${a.hote}</option>`).join('')}</select></label>` : ''}
           ${pont.erreurAppareil ? `<p class="m-pont-err">${pont.erreurAppareil.replace(/[&<>]/g, '')}</p>` : ''}
           <div class="m-pont-err m-pont-muet" hidden><p><b>Le pont est branché, mais rien n’entre (que du silence).</b> Essaie, dans l’ordre :</p><ol>

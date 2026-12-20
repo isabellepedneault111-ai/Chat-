@@ -56,7 +56,7 @@ export function brancher({ silencieux = false } = {}) {
       module ||= c.audioWorklet.addModule(URL.createObjectURL(new Blob([CODE], { type: 'application/javascript' })));
       await module;
       fermerNoeuds();
-      pont.nom = m.nom; pont.voies = m.voies; pont.sr = m.sr; pont.niveaux = new Array(m.voies).fill(0); pont.appareils = m.appareils || []; pont.courant = m.courant ?? null; pont.erreurAppareil = ''; pont.sonVu = performance.now();
+      pont.nom = m.nom; pont.voies = m.voies; pont.sr = m.sr; pont.niveaux = new Array(m.voies).fill(0); pont.appareils = m.appareils || []; pont.version = m.version || ''; pont.courant = m.courant ?? null; pont.erreurAppareil = ''; pont.sonVu = performance.now();
       noeud = new AudioWorkletNode(c, 'pont', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [m.voies], processorOptions: { voies: m.voies, sr: m.sr } });
       split = c.createChannelSplitter(m.voies); noeud.connect(split);
       melange = c.createGain(); melange.gain.value = 1 / Math.sqrt(m.voies);
@@ -74,6 +74,9 @@ export function brancher({ silencieux = false } = {}) {
   ws.onclose = () => { if (moi !== ws) return; ws = null; fermerNoeuds(); const etait = pont.etat === 'ouvert'; pont.etat = 'ferme'; pont.voies = 0; signaler();
     if (etait && store.get('pontAuto', false) && essai < 20) { essai++; setTimeout(() => brancher({ silencieux: true }), 3000); } };
 }
+// La version du pont attendue par l'app : un pont plus vieux est signalé (il faut relancer le nouveau lanceur).
+export const PONT_VERSION = '1.55';
+export const pontAJour = () => { const a = (pont.version || '0').split('.').map(Number), b = PONT_VERSION.split('.').map(Number); return a[0] > b[0] || (a[0] === b[0] && (a[1] || 0) >= b[1]); };
 // Demander au pont un autre appareil (une autre entrée de l'ordinateur).
 export function choisirAppareil(i) { try { ws?.send(JSON.stringify({ t: 'appareil', i: +i })); } catch { /* fermé */ } }
 // Depuis combien de secondes le pont n'envoie que du silence.

@@ -60,6 +60,9 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.55', quand: '2026-12-20', titre: 'Le bon pont, à coup sûr', items: [
+    ['Un pont à jour', ['La fenêtre noire commence par son numéro de version, et Mon studio avertit si le pont branché est une ancienne version (avec quoi faire). Un deuxième pont ouvert par erreur le dit au lieu de planter, et le lanceur prend toujours le pont le plus récent.']],
+  ] },
   { v: '1.54', quand: '2026-12-20', titre: 'Le pont : choisir l’appareil, voir le son', items: [
     ['Choisir l’appareil', ['Branché, le pont montre dans Mon studio la liste des entrées de l’ordinateur : on choisit celle qu’il lit (par exemple une autre ligne « XONE »), sans relancer.']],
     ['Quand rien n’entre', ['Si le pont n’envoie que du silence pendant 6 secondes, une aide apparaît : monter une voie de la console, fermer les autres logiciels de musique, essayer un autre appareil. La fenêtre noire montre aussi le niveau de chaque voie (0 = silence).']],

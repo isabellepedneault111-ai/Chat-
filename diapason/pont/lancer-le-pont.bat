@@ -8,7 +8,8 @@ cd /d "%DOSSIER%"
 title Le pont ASIO de Diapason
 
 rem 1. Prendre la derniere version du pont (Windows 10 et 11 ont curl).
-curl -s -f -o pont-asio.py https://diapason-labo.netlify.app/pont/pont-asio.py
+del /q pont-asio.py >nul 2>nul
+curl -s -f -H "Cache-Control: no-cache" -o pont-asio.py "https://diapason-labo.netlify.app/pont/pont-asio.py?v=%RANDOM%"
 if not exist pont-asio.py if exist "%~dp0pont-asio.py" copy /y "%~dp0pont-asio.py" pont-asio.py >nul
 if not exist pont-asio.py goto pas_de_pont
 
