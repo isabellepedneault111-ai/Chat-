@@ -771,6 +771,12 @@ export default {
     const voulu = (location.hash.match(/[?&]son=([\w-]+)/) || [])[1];
     const sel = q('[data-o=choix]');
     if (voulu && sel.querySelector(`option[value="id:${voulu}"]`)) { sel.value = `id:${voulu}`; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    // Arrivée depuis Mots sur la grille (#/oreille?piece=Projet 1&vers=mots) : la pièce est écoutée, puis on y retourne avec ses accords.
+    const pieceVoulue = decodeURIComponent((location.hash.match(/[?&]piece=([^&]+)/) || [])[1] || '');
+    if (pieceVoulue) { const o = [...sel.options].find((x) => x.value.startsWith('url:') && x.text.toLowerCase().startsWith(pieceVoulue.toLowerCase()));
+      if (o) { sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true }));
+        if (/[?&]vers=mots/.test(location.hash)) { const ici = location.hash; let n = 0; const attendre = setInterval(() => { n++; const b = q('[data-o=mots]'); const pret = q('.or-accords')?.textContent.trim().length > 5;
+          if (location.hash !== ici || n > 120) { clearInterval(attendre); return; } if (b && pret && b.offsetParent) { clearInterval(attendre); setTimeout(() => b.click(), 400); } }, 500); } } }
     // Choisir un passage en glissant sur l'onde (un simple toucher, lui, fait écouter à partir de là).
     let glisse = false;
     const tDe = (e) => { const r = q('.or-canvas').getBoundingClientRect(); return Math.max(0, Math.min(res.duree, ((e.clientX - r.left) / r.width) * res.duree)); };

@@ -60,6 +60,10 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.62', quand: '2026-12-20', titre: 'Mots sur la grille, sur la vraie musique', items: [
+    ['Les pièces de Frog et nos chansons', ['« La chanson » propose Joy Walk et Projet 1 (L’oreille trouve leurs accords et leur tempo, puis on revient avec la vraie musique dessous), et nos chansons de Jouer (À l’aube, Stolen Dance…). Les lignes déjà écrites pour une chanson reviennent avec elle.']],
+    ['Plus calme', ['Les réglages en deux blocs : de quoi ça parle, comment ça sonne. Plus de doublons de « Chanter sur la grille » ; la barre flottante n’apparaît que quand les boutons du haut sont hors de vue.']],
+  ] },
   { v: '1.61', quand: '2026-12-20', titre: 'Quel type de voix, pour vrai', items: [
     ['Le résultat vient de ta voix', ['Le micro note chaque note chantée : juste ou pas, tenue ou pas. Le résultat montre tes notes justes et tenues (en vert), de la plus grave à la plus aiguë, et en tire le type de voix. Tes « facile / ça force » ne font plus que départager.']],
     ['Gym vocal : choisis ce que tu veux travailler', ['Réveiller la voix, justesse, souffle, agilité, aigus, graves, pour improviser : 13 exercices, chacun en 3 niveaux (plus vite, plus de répétitions, une série qui monte). 80 % débloque le niveau suivant. Écouter joue l’exercice au piano, et la syllabe à chanter s’affiche sur chaque note.']],

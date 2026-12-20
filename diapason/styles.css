@@ -5585,3 +5585,12 @@ a.gd-item:hover, button.gd-item:hover { transform: translateY(-2px); border-colo
 .gd-txt { display: grid; gap: 3px; }
 .gd-txt b { font-size: 1.05rem; }
 .gd-txt span { color: var(--muted, #6b655c); font-size: .92rem; line-height: 1.35; }
+/* Mots sur la grille, plus calme */
+.mo-dock.cache { opacity: 0; pointer-events: none; transform: translateY(20px); }
+.mo-dock { transition: opacity .2s, transform .2s; }
+.mo-bloc-t { font: 700 .95rem var(--mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #6b655c); margin: 18px 0 10px; }
+.mo-reg .mo-choix { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 18px; align-items: end; }
+.mo-reg .mo-choix .field { display: grid; gap: 4px; margin: 0; }
+.mo-reg .mo-choix .field > span { font-weight: 700; font-size: .9rem; }
+.mo-reg .mo-guide { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; }
+.mo-reg .mo-cles { display: grid; gap: 6px; margin: 12px 0 0; }

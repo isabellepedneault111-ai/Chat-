@@ -15,7 +15,7 @@ import { ouvrirFeuille } from '../feuille.js';
 import { THEMES, SCHEMAS, banque, ligne, partenaire, hasard, ecarte } from '../paroles-gen.js';
 import { PROGRESSIONS } from '../data.js';
 import { diagramme } from '../guitare.js';
-import { chordIntervals } from '../music.js';
+import { chordIntervals, chordName } from '../music.js';
 
 const NOMS = ['Do', 'Do♯', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
 const IV = { M: [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], sus2: [0, 2, 7], sus4: [0, 5, 7], dim: [0, 3, 6], add9: [0, 4, 7, 14] };
@@ -91,6 +91,9 @@ function gammeDe(g) {
 // La chanson venue de L'oreille reste en mémoire tant que la page n'est pas rechargée.
 let chansonGardee = null;
 const chansonsPieces = new Map(); // id → promesse du son décodé
+const chansonsJouer = () => (espace.connected ? espace.entries.filter((e) => e.type === 'chanson' && e.data?.sections?.length) : []);
+const accordsDeChanson = (e) => { const d = e.data; const ordre = d.ordre?.length ? d.ordre : d.sections.map((x) => x.id);
+  return ordre.map((id) => d.sections.find((x) => x.id === id)).filter(Boolean).flatMap((sec) => (sec.chords || []).flatMap(([deg, q, b]) => Array(Math.max(1, Math.round((b || 4) / 4))).fill(chordName(((deg % 12) + 12) % 12, q)))).join(' '); };
 const piecesEsp = () => (espace.connected ? espace.entries.filter((e) => e.audio && e.data?.piece?.grille?.length) : []);
 
 // L'accord principal (la « maison ») : la gamme qui contient le mieux la grille, puis, entre son accord majeur (I)
@@ -116,7 +119,7 @@ export default {
     const nomJouer = () => nomPropre(grilleJouer().nom.replace(/^Jouer · /, '').replace(/^Accords de « (.*) »$/, '$1').replace(/^« (.*) »$/, '$1'));
     // Une chanson = son nom = un seul tiroir de paroles, qu'on l'ouvre par L'oreille, par Jouer ou par Nos pièces.
     const nomPiece = (src) => piecesEsp().find((e) => `piece:${e.id}` === src)?.title || '';
-    const cleDe = (src) => (src === 'oreille' ? `chanson:${nomPropre(store.get('oreilleGrille', null)?.nom)}` : src === 'jouer' ? `chanson:${nomJouer()}` : src.startsWith('piece:') ? `chanson:${nomPropre(nomPiece(src)) || src}` : src);
+    const cleDe = (src) => (src.startsWith('ch:') ? `chanson:${nomPropre(chansonsJouer().find((e) => `ch:${e.id}` === src)?.title || '')}` : src === 'oreille' ? `chanson:${nomPropre(store.get('oreilleGrille', null)?.nom)}` : src === 'jouer' ? `chanson:${nomJouer()}` : src.startsWith('piece:') ? `chanson:${nomPropre(nomPiece(src)) || src}` : src);
     const normCle = (k) => { const m = String(k).match(/^(oreille|jouer):(.*)$/); if (m) return `chanson:${nomPropre(m[2])}`; if (String(k).startsWith('piece:')) { const n = nomPropre(nomPiece(k)); return n ? `chanson:${n}` : k; } return k; };
     const nomDeCle = (k) => (k.startsWith('chanson:') ? k.slice(8) || 'la dernière de L’oreille' : k === 'main' ? 'mes accords tapés' : k);
     let parChanson = store.get('motsParChanson', null);
@@ -180,7 +183,7 @@ export default {
       <section class="panel mo-entete">
         <div class="mo-entete-l">
           <label class="field mo-src"><span>La chanson</span><select data-m="source">
-            <option value="oreille">🎧 ${esc(store.get('oreilleGrille', null)?.nom ? `« ${nomPropre(store.get('oreilleGrille', null).nom)} », la dernière passée dans L’oreille` : 'La dernière chanson passée dans L’oreille')}</option>${piecesEsp().length ? `<optgroup label="⭐ Nos pièces">${piecesEsp().map((e) => `<option value="piece:${esc(e.id)}">⭐ ${esc(e.title || 'Notre pièce')}</option>`).join('')}</optgroup>` : ''}<option value="jouer">🎹 Ce qui joue dans Jouer (« ${esc(nomJouer())} »)</option><option value="main">✏️ Des accords que j’écris moi-même</option></select></label>
+            <option value="oreille">🎧 ${esc(store.get('oreilleGrille', null)?.nom ? `« ${nomPropre(store.get('oreilleGrille', null).nom)} », la dernière passée dans L’oreille` : 'La dernière chanson passée dans L’oreille')}</option>${piecesEsp().length ? `<optgroup label="⭐ Nos pièces">${piecesEsp().map((e) => `<option value="piece:${esc(e.id)}">⭐ ${esc(e.title || 'Notre pièce')}</option>`).join('')}</optgroup>` : ''}<optgroup label="🐸 Les pièces de Frog (la vraie musique)"><option value="frog:Joy Walk">Joy Walk</option><option value="frog:Projet 1">Projet 1</option></optgroup>${chansonsJouer().length ? `<optgroup label="♪ Nos chansons de Jouer">${chansonsJouer().map((e) => `<option value="ch:${esc(e.id)}">${esc(e.title || 'Chanson')}</option>`).join('')}</optgroup>` : ''}<option value="jouer">🎹 Ce qui joue dans Jouer (« ${esc(nomJouer())} »)</option><option value="main">✏️ Des accords que j’écris moi-même</option></select></label>
           <p class="mo-src-aide muted small"></p>
           <label class="field mo-main" ${st.source === 'main' ? '' : 'hidden'}><span>Un accord par mesure</span><input type="text" data-m="main" value="${esc(st.main)}" placeholder="Lam Fa Do Sol"></label>
           <div class="mo-princ" hidden></div>
@@ -189,9 +192,11 @@ export default {
       </section>
       <details class="panel mo-reg" ${lignes.length ? '' : 'open'}>
         <summary>⚙ Thèmes, mots-clés et réglages</summary>
-        <div class="mo-themes" role="group" aria-label="Thèmes (un ou plusieurs)">${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="mo-th ${st.themes.includes(k) ? 'on' : ''}" data-theme="${k}" aria-pressed="${st.themes.includes(k)}">${st.themes.includes(k) ? '✓ ' : ''}${esc(t.nom)}</button>`).join('')}<span class="muted small mo-th-aide">Coche-en un ou plusieurs : leurs mots se mélangent.</span></div>
-        <label class="field mo-cles"><span>Mes mots-clés <small class="muted">(séparés par des virgules ; une expression entière marche aussi)</small></span>
+        <h3 class="mo-bloc-t">1 · De quoi ça parle</h3>
+        <div class="mo-themes" role="group" aria-label="Thèmes (un ou plusieurs)">${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="mo-th ${st.themes.includes(k) ? 'on' : ''}" data-theme="${k}" aria-pressed="${st.themes.includes(k)}">${st.themes.includes(k) ? '✓ ' : ''}${esc(t.nom)}</button>`).join('')}<span class="muted small mo-th-aide" hidden>Coche-en un ou plusieurs : leurs mots se mélangent.</span></div>
+        <label class="field mo-cles"><span data-bulle="Séparés par des virgules ; une expression entière marche aussi.">Mes mots-clés, à moi</span>
           <input type="text" data-m="cles" value="${esc(st.cles)}" placeholder="lac, fanal, on se retrouve à minuit"></label>
+        <h3 class="mo-bloc-t">2 · Comment ça sonne</h3>
         <div class="mo-choix">
 
           <label class="field"><span>Sur les temps</span><select data-m="place"><option value="chanson">Comme la chanson (ses attaques)</option>${PLACEMENTS.map((p) => `<option value="${p.id}">${esc(p.nom)} (${p.slots.length} syll.)</option>`).join('')}</select></label>
@@ -202,13 +207,13 @@ export default {
           <label class="field"><span>Lignes</span><select data-m="n"><option>4</option><option>8</option><option>12</option></select></label>
         </div>
         <div class="mo-sous" ${chanson ? '' : 'hidden'}><label class="mo-vraie"><input type="checkbox" data-m="vraie" checked> Sous les paroles : la vraie chanson${chanson ? ` (« ${esc(String(chanson.nom).slice(0, 40))} »)` : ''}</label><label class="mo-vraie"><input type="checkbox" data-m="piano" ${store.get('oreilleGrille', null)?.propose ? 'checked' : ''}> + les accords au piano</label></div>
-        <label class="mo-vraie mo-guide"><input type="checkbox" data-m="miclive" ${store.get('motsMicLive', false) ? 'checked' : ''}> 🎤 Ma voix en direct pendant le chant <small class="muted">(le micro dessine ta hauteur sur la mélodie : vert quand c’est juste ; des écouteurs aident)</small></label>
-        <label class="mo-vraie mo-guide"><input type="checkbox" data-m="guide"> 🎤 Chœurs sur toutes les lignes <small class="muted">(des « ouuu » synthétiques chantent la note de chaque syllabe ; éteints d’office, ou ligne par ligne avec 🎤)</small></label>
+        <label class="mo-vraie mo-guide"><input type="checkbox" data-m="miclive" ${store.get('motsMicLive', false) ? 'checked' : ''}> <span data-bulle="Le micro dessine ta hauteur sur la mélodie : vert quand c’est juste. Des écouteurs aident.">🎤 Ma voix en direct pendant le chant</span></label>
+        <label class="mo-vraie mo-guide"><input type="checkbox" data-m="guide"> <span data-bulle="Des « ouuu » synthétiques chantent la note de chaque syllabe ; éteints d’office, ou ligne par ligne avec 🎤.">🎤 Chœurs sur toutes les lignes</span></label>
 
-      <div class="ec-row mo-reg-fin"><button class="btn primary" data-m="generer" data-fermer="1">↻ Réécrire encore (autre tirage)</button><button class="btn" data-m="chanter">▶ Chanter sur la grille</button></div>
+      <div class="ec-row mo-reg-fin"><button class="btn primary" data-m="generer" data-fermer="1">↻ Écrire les lignes avec ces réglages</button></div>
       </details>
       <section class="mo-lignes" aria-live="polite"></section>
-      <div class="mo-ajout"><button class="btn" data-m="ajout">＋ Ajouter une ligne</button><button class="btn primary" data-m="chanter">▶ Chanter sur la grille</button><span class="muted small">Touche une ligne pour changer ses mots. ↑ ↓ pour la déplacer (ou glisse-la par ⠿).</span></div>
+      <div class="mo-ajout"><button class="btn" data-m="ajout" data-bulle="Touche une ligne pour changer ses mots. ↑ ↓ pour la déplacer (ou glisse-la par ⠿).">＋ Ajouter une ligne</button></div>
       <div class="mo-lecteur" hidden role="region" aria-label="Pendant que ça chante"></div>
       <section class="panel mo-ranger" hidden></section>
       <section class="panel mo-fin">
@@ -217,6 +222,8 @@ export default {
       </section>
       <nav class="mo-dock" aria-label="Toujours à portée : chanter, écrire, réglages"><button class="btn primary" data-m="chanter" data-lbl="▶ Chanter">▶ Chanter</button><button class="btn" data-m="generer" aria-label="Écrire les lignes">↻ Écrire</button><button class="btn" data-m="texte" aria-label="Le texte seul">📄 Texte</button><button class="btn" data-m="ouvrir-reg" aria-label="Thèmes, mots-clés et réglages">⚙</button><button class="btn mo-reecoute" data-m="reecoute" hidden aria-label="Réécoute-toi avec la musique">🎧 Réécoute</button></nav>`;
     const q = (s) => el.querySelector(s);
+    // La barre flottante : seulement quand les boutons du haut sont hors de vue (sinon, elle cache les thèmes).
+    { const g = q('.mo-gestes'), d = q('.mo-dock'); if (g && d && 'IntersectionObserver' in window) { d.classList.add('cache'); new IntersectionObserver(([x]) => d.classList.toggle('cache', x.isIntersecting)).observe(g); } }
     if (!st.pos) st.pos = 'milieu';
     ['source', 'place', 'schema', 'pers', 'pos'].forEach((k) => { const x = q(`[data-m=${k}]`); if (x) x.value = st[k]; }); q('[data-m=n]').value = String(st.n);
 
@@ -242,7 +249,8 @@ export default {
       // La voix-guide : à toi de choisir ; sinon, elle se tait quand la vraie chanson joue.
       const cb = q('[data-m=guide]'); if (cb) cb.checked = !!store.get('motsChoeurs', false); // éteints d'office
     }
-    const grille = () => (st.source.startsWith('piece:') ? grillePiece() : st.source === 'oreille' ? grilleOreille() : st.source === 'main' ? grilleMain(st.main, store.get('bpm', 92)) : grilleJouer()) || grilleJouer();
+    const grilleChanson = () => { const e = chansonsJouer().find((x) => `ch:${x.id}` === st.source); const g = e && grilleMain(accordsDeChanson(e), store.get('bpm', 92)); return g ? { ...g, nom: e.title } : null; };
+    const grille = () => (st.source.startsWith('ch:') ? grilleChanson() : st.source.startsWith('piece:') ? grillePiece() : st.source === 'oreille' ? grilleOreille() : st.source === 'main' ? grilleMain(st.main, store.get('bpm', 92)) : grilleJouer()) || grilleJouer();
     // Les paroles peuvent commencer plus loin (une intro, des silences) : la ligne i prend les mesures debut + 2i et suivante.
     // Les rimes se comptent sur les lignes de paroles seulement : un silence ne casse pas le schéma.
     const kP = (i) => lignes.slice(0, i).filter((L) => !L.pause).length;
@@ -641,6 +649,7 @@ export default {
       if (k === 'dest') { const i = q('[data-m=destnom]'); if (i) { i.hidden = e.target.value !== '__nom'; if (!i.hidden) i.focus(); } return; }
       if (!k || e.target.tagName !== 'SELECT') return;
       st[k] = k === 'n' ? +e.target.value : e.target.value; if (k === 'n') st.cale = false;
+      if (k === 'source' && st.source.startsWith('frog:')) { const n = st.source.slice(5); st.source = 'oreille'; store.set('motsReglages', st); toast(`L’oreille écoute « ${n} » : ses accords et son tempo, puis on revient ici.`); location.hash = `#/oreille?piece=${encodeURIComponent(n)}&vers=mots`; return; }
       if (k === 'source') { q('.mo-main').hidden = st.source !== 'main'; changerDeChanson(); majSous(); chargerPiece().then(async () => { rendre(); await remplirSiVide(); }); }
       sauver(); arreter(); rendre();
       if (['schema', 'pers', 'n'].includes(k)) reecrire();
