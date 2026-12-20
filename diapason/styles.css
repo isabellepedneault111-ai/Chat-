@@ -5594,3 +5594,11 @@ a.gd-item:hover, button.gd-item:hover { transform: translateY(-2px); border-colo
 .mo-reg .mo-choix .field > span { font-weight: 700; font-size: .9rem; }
 .mo-reg .mo-guide { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; }
 .mo-reg .mo-cles { display: grid; gap: 6px; margin: 12px 0 0; }
+.mo-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+.mo-act { display: grid; gap: 6px; align-content: start; padding: 12px; border: 2px solid #e4dfd4; border-radius: 14px; background: #fff; }
+.mo-act .btn { justify-self: start; }
+.mo-act small { color: var(--muted, #6b655c); line-height: 1.35; font-size: .88rem; }
+.mo-actions .mo-info { grid-column: 1 / -1; }
+.mo-actions.mo-gestes > * { margin: 0 !important; padding: 12px !important; }
+.mo-act { min-width: 0; } .mo-act .btn { white-space: normal; max-width: 100%; text-align: left; }
+.mo-act [data-m=chanter] { min-width: 0; }

@@ -139,7 +139,7 @@ const propre = (s) => s.replace(/\s+/g, ' ').replace(/ ,/g, ',').trim();
 export async function banque(theme, motsCles) {
   await chargerGenres();
   // Un thème ou plusieurs : leurs banques se mélangent (sans doublons).
-  const ts = (Array.isArray(theme) ? theme : [theme]).map((k) => THEMES[k]).filter(Boolean); if (!ts.length) ts.push(THEMES.nuit);
+  const ts = (Array.isArray(theme) ? theme : [theme]).map((k) => THEMES[k]).filter(Boolean); if (!ts.length) ts.push((motsCles || []).some((k) => String(k).trim()) ? COMMUN : THEMES.nuit); // aucun thème : tes mots-clés et un vocabulaire de base
   const uniq = (l, k = (x) => x) => l.filter((x, i) => l.findIndex((y) => k(y) === k(x)) === i);
   const n = uniq([...ts.flatMap((t) => t.n), ...COMMUN.n.slice(0, 4)], (x) => x.w); const a = uniq([...ts.flatMap((t) => t.a), ...COMMUN.a]); const vt = uniq([...ts.flatMap((t) => t.vt), ...COMMUN.vt.slice(0, 2)]); const vi = uniq([...ts.flatMap((t) => t.vi), ...COMMUN.vi.slice(0, 2)]);
   // Le genre des banques vérifié dans le dictionnaire (au cas où on se serait trompé en les écrivant).

@@ -62,6 +62,7 @@ export function nouveautesHTML() {
 export const VERSIONS = [
   { v: '1.62', quand: '2026-12-20', titre: 'Mots sur la grille, sur la vraie musique', items: [
     ['Les pièces de Frog et nos chansons', ['« La chanson » propose Joy Walk et Projet 1 (L’oreille trouve leurs accords et leur tempo, puis on revient avec la vraie musique dessous), et nos chansons de Jouer (À l’aube, Stolen Dance…). Les lignes déjà écrites pour une chanson reviennent avec elle.']],
+    ['Quatre gestes clairs', ['En haut : Écrire des lignes, Les entendre chantées, Caler sur la vraie chanson, Voir le texte seul, chacun avec une ligne qui dit ce qu’il fait. Les thèmes se décochent tous : sans thème, FLIP écrit avec tes mots-clés.']],
     ['Plus calme', ['Les réglages en deux blocs : de quoi ça parle, comment ça sonne. Plus de doublons de « Chanter sur la grille » ; la barre flottante n’apparaît que quand les boutons du haut sont hors de vue.']],
   ] },
   { v: '1.61', quand: '2026-12-20', titre: 'Quel type de voix, pour vrai', items: [
