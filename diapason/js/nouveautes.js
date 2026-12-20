@@ -60,6 +60,10 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.56', quand: '2026-12-20', titre: 'On se retrouve', items: [
+    ['Qu’est-ce qu’on fait?', ['En haut de l’accueil, huit portes : enregistrer, faire un beat, tripper avec l’image, jouer en cercle, écrire, nos idées, brancher le studio, tester sa voix. Un verbe, une ligne, un clic.']],
+    ['Ici, tu peux', ['En haut des pages principales, les trois gestes de la page. Les boutons font vraiment la chose (lancer le beat, faire réagir l’image, enregistrer…) et montrent où elle se trouve.']],
+  ] },
   { v: '1.55', quand: '2026-12-20', titre: 'Le bon pont, à coup sûr', items: [
     ['Un pont à jour', ['La fenêtre noire commence par son numéro de version, et Mon studio avertit si le pont branché est une ancienne version (avec quoi faire). Un deuxième pont ouvert par erreur le dit au lieu de planter, et le lanceur prend toujours le pont le plus récent.']],
   ] },

@@ -3,6 +3,7 @@ import './micro.js';
 import './telidon-son.js'; // le son de l'app, partagé avec l'écran Telidon (même ouvert dans une autre fenêtre) // une seule porte pour le micro : réessaie, puis dit pourquoi et quoi faire
 import { $, $$, toast, store } from './ui.js';
 import { MEMBERS } from './duo.js';
+import { bandeauIci } from './ici.js';
 import { toggleMic, onMicStatus, onPitch } from './audio.js';
 import { MODULES } from './data.js';
 import { POURQUOI, PLAN } from './duo.js';
@@ -205,6 +206,7 @@ async function route() {
   setTimeout(() => host.classList.remove('entering'), 900);
   montéeHorsLigne = !espace.connected; // une page montée avant que l'espace arrive sera redessinée à son arrivée
   cleanup = v.mount(host) || null;
+  bandeauIci(v.id, host); // « Ici, tu peux » : les trois gestes de la page
   const ap = APPUIS[ici === 'projet' ? 'projet' : v.id];
   if (ap) { const f = document.createElement('p'); f.className = 'appui'; f.innerHTML = `<span>Pourquoi :</span> ${ap[0]} <cite>${ap[1]}</cite>`; view.appendChild(f); }
   const group = lieu || v.id;
