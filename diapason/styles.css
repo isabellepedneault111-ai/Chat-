@@ -5602,3 +5602,6 @@ a.gd-item:hover, button.gd-item:hover { transform: translateY(-2px); border-colo
 .mo-actions.mo-gestes > * { margin: 0 !important; padding: 12px !important; }
 .mo-act { min-width: 0; } .mo-act .btn { white-space: normal; max-width: 100%; text-align: left; }
 .mo-act [data-m=chanter] { min-width: 0; }
+.mo-l.pause .mo-pause-txt { font-weight: 700; font-size: 1.05rem; margin: 0; }
+.mo-parler { margin-left: auto; border-width: 2px; font-weight: 700; }
+.mo-taire { white-space: nowrap; }
