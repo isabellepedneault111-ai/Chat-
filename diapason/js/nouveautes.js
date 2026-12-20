@@ -60,6 +60,10 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.60', quand: '2026-12-20', titre: 'Des paroles sur Projet 1', items: [
+    ['Placer mes paroles, plus clair', ['La case vide ne fait plus semblant d’avoir un texte. À droite : comment ça marche, et « Essayer avec un exemple ». Les boutons s’allument dès qu’il y a une ligne ; « Déplacer mes lignes » remplace « L’y mettre ».']],
+    ['Mots sur la grille, de retour dans Écrire', ['La grille d’une chanson avec des idées de mots, un onglet d’Écrire (elle était cachée dans Ma voix).']],
+  ] },
   { v: '1.59', quand: '2026-12-20', titre: 'Le beat, épuré', items: [
     ['Moins de boutons, mêmes pouvoirs', ['Les 14 styles de batterie tiennent dans un menu « Style ». Les explications sont dans les ⓘ et dans les bulles des onglets. Pochette et Scène apparaissent avec « Plus ▾ », comme le tempo tapé, la transposition, la lampe et le métronome.']],
   ] },

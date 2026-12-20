@@ -113,7 +113,7 @@ export default {
   id: 'placer',
   mount(el) {
     const PIECES = { ...PIECES_FROG, ...piecesEspace() };
-    let piece = store.get('placerPiece', 'projet1'); if (!PIECES[piece]) piece = 'projet1';
+    let piece = store.get('placerPiece', 'projet1'); if (!PIECES[piece]) piece = 'projet1'; const voulue = (location.hash.match(/[?&]piece=(\w+)/) || [])[1]; if (voulue && PIECES[voulue]) piece = voulue;
     // Chaque musique a son propre texte (avant, un seul texte servait à toutes).
     const norm = (x) => String(x || '').toLowerCase().replace(/\s*\((frog|zaza|sans bruit)\)/g, '').replace(/[«»"]/g, '').trim();
     const textes = store.get('placerTextes', null) || { [piece]: store.get('placerTexte', '') };
@@ -143,11 +143,11 @@ export default {
         <section class="panel pl-ecrire">
           <h2>Mes lignes <small class="pl-a-qui muted"></small></h2>
           <p class="muted small">Une ligne de chanson par ligne. Chaque ligne dure deux mesures. Touche une ligne pour voir ses placements.</p>
-          <textarea class="pl-texte" rows="8" placeholder="Vingt secondes de silence&#10;et ton piano revient me chercher">${esc(textes[piece] || '')}</textarea>
+          <textarea class="pl-texte" rows="8" placeholder="Écris ici ta première ligne de chanson…&#10;(une ligne de chanson par ligne)">${esc(textes[piece] || '')}</textarea>
           <p class="mo-astuce">Double-clique un mot : ses rimes (de la plus riche à la plus simple) et ses synonymes.</p>
           <ol class="pl-lignes"></ol>
-          <div class="ec-row pl-deplacer"><span class="small">Ce texte va avec une autre musique?</span><select data-p="vers" aria-label="La musique où mettre ce texte">${Object.entries(PIECES).map(([k, p]) => `<option value="${k}">${esc(p.nom)}</option>`).join('')}</select><button class="btn small" data-p="deplacer">↪ L’y mettre</button></div>
-          <div class="ec-row"><button class="btn" data-p="tout">▶ Toutes mes lignes, avec le meilleur placement</button>${espace.connected ? '<button class="btn" data-p="garder">Dans le journal</button>' : ''}</div>
+          <div class="ec-row pl-deplacer"><span class="small">Ces lignes vont avec une autre musique?</span><select data-p="vers" aria-label="La musique où mettre ce texte">${Object.entries(PIECES).map(([k, p]) => `<option value="${k}">${esc(p.nom)}</option>`).join('')}</select><button class="btn small" data-p="deplacer" data-bulle="Tes lignes quittent cette musique et vont sur celle choisie à gauche.">↪ Déplacer mes lignes</button></div>
+          <div class="ec-row"><button class="btn" data-p="tout" data-bulle="La musique joue, et chaque ligne est chantée (guide vocal) sur son meilleur placement.">▶ Écouter toutes mes lignes</button>${espace.connected ? '<button class="btn" data-p="garder">Dans le journal</button>' : ''}</div>
         </section>
         <section class="pl-versions" aria-live="polite"></section>
       </div>
@@ -164,7 +164,10 @@ export default {
       q('.pl-info').textContent = `${P().ton} · ${P().bpm} BPM · une ligne = deux mesures (${(8 * 60 / P().bpm).toFixed(1).replace('.', ',')} s)`;
       q('.pl-lignes').innerHTML = L.map((l, i) => { const n = syllabes(l).length; return `<li class="${i === actif ? 'on' : ''}" data-l="${i}"><span>${esc(l)}</span><b>${n} syll.</b></li>`; }).join('');
       const box = q('.pl-versions');
-      if (!L.length) { box.innerHTML = '<div class="panel muted">Écris une première ligne à gauche : les placements apparaissent ici.</div>'; return; }
+      el.querySelectorAll('[data-p=tout],[data-p=garder],[data-p=deplacer]').forEach((b) => { b.disabled = !L.length; });
+      q('.pl-deplacer').hidden = !L.length;
+      if (!L.length) { box.innerHTML = `<div class="panel pl-vide"><h2>Comment ça marche</h2><ol><li><b>Écris une ligne</b> dans la case à gauche (une ligne de chanson par ligne).</li><li><b>Ici apparaissent 4 façons</b> de la poser sur « ${esc(P().nom)} » : où tombent les syllabes, les accents, la note à chanter.</li><li><b>▶ Écouter</b> : la musique joue avec ta ligne chantée par-dessus.</li></ol>
+        <div class="ec-row"><button class="btn primary" data-p="exemple">Essayer avec un exemple</button><a class="btn" href="#/mots">La grille de la chanson, avec des idées de mots →</a></div></div>`; return; }
       const syl = syllabes(L[actif]);
       const res = PLACEMENTS.map((pl, v) => { const sl = slotsDe(pl); const r = placer(syl, sl); return { pl, sl, r, notes: melodie(syl, r, sl, P(), voix, v) }; }).sort((a, b) => b.r.note - a.r.note);
       box.innerHTML = `<h2>« ${esc(L[actif])} » <small class="muted">${syl.length} syllabes chantées</small></h2>` + res.map(({ pl, sl, r, notes }, k) => {
@@ -241,6 +244,7 @@ export default {
     el.addEventListener('click', async (e) => {
       const li = e.target.closest('.pl-lignes li'); if (li) { actif = +li.dataset.l; arreter(); rendre(); return; }
       const b = e.target.closest('[data-p]'); const p = b?.dataset.p;
+      if (p === 'exemple') { const t = q('.pl-texte'); t.value = 'Vingt secondes de silence\net ton piano revient me chercher'; textes[piece] = t.value; garderTextes(); actif = 0; rendre(); t.focus(); return; }
       if (p === 'deplacer') {
         const v = q('[data-p=vers]').value; if (!v || v === piece) return; const t = q('.pl-texte').value; if (!t.trim()) return;
         if ((textes[v] || '').trim() && !confirm(`« ${PIECES[v].nom} » a déjà un texte. Le remplacer?`)) return;

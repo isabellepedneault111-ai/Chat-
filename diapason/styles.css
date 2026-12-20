@@ -5564,3 +5564,5 @@ h2 .titre-info, h3 .titre-info { font-size: 17px; }
 .view-studio:has(.transport:not(.plus-ouvert)) .tabs [data-tab=cover],
 .view-studio:has(.transport:not(.plus-ouvert)) .tabs [data-tab=duo] { display: none; }
 .sp-studio > summary h2 { display: inline; }
+.pl-vide ol { margin: 10px 0 16px 1.2em; display: grid; gap: 8px; font-size: 1.05rem; }
+.pl-texte::placeholder { font-style: italic; opacity: .55; }

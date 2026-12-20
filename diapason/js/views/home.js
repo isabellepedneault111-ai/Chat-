@@ -53,7 +53,7 @@ function commencerHTML() {
     ['Notre première vraie séance', 'Choisir quoi travailler, la musique part, on suit les étapes, on finit par une prise.', '#/session', ents.some((e) => e.type === 'session' && e.data?.done)],
     ['Découvrir nos deux âmes', 'Ce que nos deux étapes 1 donnent ensemble, et nos pistes hors sentier.', '#/ames', store.get('amesVu', false)],
     frog ? ['Monter une chanson et ses accords', 'Jouer → Nos chansons : couplet, refrain, pont, chacun avec ses accords. Puis on la joue.', '#/studio?tab=chanson', ents.some((e) => e.type === 'chanson')]
-      : ['Placer tes paroles sur Projet 1', 'Écrire → Placer mes paroles : les syllabes, les accents, la note à chanter.', '#/placer', !!store.get('placerTexte', '')],
+      : ['Des paroles sur Projet 1', 'Écris tes lignes : l’app montre où poser chaque syllabe sur la musique, et la note à chanter.', '#/placer?piece=projet1', !!store.get('placerTexte', '')],
   ];
   // Dire pourquoi nos inspirations nous inspirent : une tâche pour chacun (on voit où en est l'autre).
   const dit = (m) => { const l = (profileOf(m)?.artistes || []).filter((a) => a?.nom); return l.length > 0 && l.every((a) => a.aime?.length || a.pourquoi); };
