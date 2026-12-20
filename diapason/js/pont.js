@@ -45,6 +45,8 @@ export function brancher({ silencieux = false } = {}) {
   try { ws = new WebSocket(`ws://127.0.0.1:${PORT}`); } catch (e) { pont.etat = 'ferme'; pont.erreur = e.message; signaler(); return; }
   ws.binaryType = 'arraybuffer';
   const moi = ws;
+  // Pas de réponse en 6 secondes : on arrête de chercher et on dit quoi vérifier (au lieu de « je cherche » sans fin).
+  setTimeout(() => { if (moi === ws && pont.etat === 'cherche') { ws = null; try { moi.close(); } catch { /* rien */ } pont.etat = 'ferme'; pont.erreur = silencieux ? '' : 'introuvable'; signaler(); } }, 6000);
   ws.onmessage = async (e) => {
     if (typeof e.data === 'string') {
       const m = JSON.parse(e.data); if (m.t !== 'bonjour') return;
@@ -65,7 +67,7 @@ export function brancher({ silencieux = false } = {}) {
     for (let v = 0; v < n; v++) { let pic = 0; for (let i = v; i < d.length; i += n * 8) pic = Math.max(pic, Math.abs(d[i])); pont.niveaux[v] = Math.max(pic / 32768, pont.niveaux[v] * 0.9); }
     noeud.port.postMessage(e.data, [e.data]);
   };
-  ws.onerror = () => { if (moi !== ws) return; pont.erreur = silencieux ? '' : 'Le pont ne répond pas : est-il lancé sur cet ordinateur?'; };
+  ws.onerror = () => { if (moi !== ws) return; pont.erreur = silencieux ? '' : 'introuvable'; };
   ws.onclose = () => { if (moi !== ws) return; ws = null; fermerNoeuds(); const etait = pont.etat === 'ouvert'; pont.etat = 'ferme'; pont.voies = 0; signaler();
     if (etait && store.get('pontAuto', false) && essai < 20) { essai++; setTimeout(() => brancher({ silencieux: true }), 3000); } };
 }

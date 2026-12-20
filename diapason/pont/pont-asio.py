@@ -124,7 +124,22 @@ async def principal(args):
             pont.clients.discard(ws)
             print('Diapason s’est débranché.')
 
-    async with websockets.serve(accueil, '127.0.0.1', args.port, max_size=2 ** 20):
+    def page(connexion, requete):  # ouvert dans un navigateur (http://127.0.0.1:8765) : une page qui dit que le pont tourne
+        if 'upgrade' in requete.headers.get('Connection', '').lower():
+            return None
+        from http import HTTPStatus
+        html = (f'<!doctype html><meta charset="utf-8"><title>Le pont est ouvert</title><body style="font:18px system-ui;padding:40px">'
+                f'<h1>Le pont est ouvert ✓</h1><p>{pont.nom} · {pont.voies} voies.</p><p>Retourne dans Diapason, Mon studio, et clique « Brancher le pont ».</p>'
+                f'<p>Si Diapason cherche sans trouver : clique sur l’icône à gauche de l’adresse de Diapason et autorise « Appareils du réseau local » (ou essaie Edge).</p>')
+        r = connexion.respond(HTTPStatus.OK, html)
+        r.headers['Content-Type'] = 'text/html; charset=utf-8'
+        return r
+
+    try:
+        serveur = websockets.serve(accueil, '127.0.0.1', args.port, max_size=2 ** 20, process_request=page)
+    except TypeError:
+        serveur = websockets.serve(accueil, '127.0.0.1', args.port, max_size=2 ** 20)
+    async with serveur:
         print(f'Le pont est ouvert sur ws://127.0.0.1:{args.port}. Ouvre Diapason > Mon studio > Le pont ASIO.')
         print('Pour arrêter : ferme cette fenêtre (ou Ctrl+C).')
         if flux:

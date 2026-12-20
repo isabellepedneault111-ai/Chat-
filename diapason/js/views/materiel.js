@@ -214,7 +214,11 @@ export default {
           </ol>
           <p class="muted small">Sur Mac : <a href="pont/pont-asio.py" download>pont-asio.py</a>, puis dans le Terminal : <code>pip3 install sounddevice websockets</code> et <code>python3 pont-asio.py</code>.</p>
         </details>
-        ${pont.erreur ? `<p class="m-pont-err">${pont.erreur}</p>` : ''}`;
+        ${pont.erreur ? `<div class="m-pont-err"><p><b>Je ne trouve pas le pont.</b> Vérifie, dans l’ordre :</p><ol>
+          <li>La fenêtre noire du pont est ouverte et sa dernière ligne dit « Le pont est ouvert sur ws://127.0.0.1:8765 ». Sinon, relance le lanceur (et envoie une photo de la fenêtre s’il y a une erreur).</li>
+          <li><a href="http://127.0.0.1:8765" target="_blank" rel="noopener">Ouvre ce lien</a> : s’il affiche « Le pont est ouvert ✓ », le pont tourne bien.</li>
+          <li>Alors c’est le navigateur qui bloque : clique sur l’icône à gauche de l’adresse de Diapason (le petit cadenas ou les réglages), autorise <b>Appareils du réseau local</b> (ou « Accès au réseau local »), recharge la page, puis « Brancher le pont ». Sinon, essaie dans <b>Microsoft Edge</b>.</li>
+        </ol></div>` : ''}`;
     }
     hotePont.addEventListener('click', (e) => { const a = e.target.closest('[data-pont]')?.dataset.pont; if (a === 'on') brancher(); if (a === 'off') debrancher(); });
     const offPont = onPont(rendrePont); rendrePont();
