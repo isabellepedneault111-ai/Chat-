@@ -60,6 +60,9 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.46', quand: '2026-12-20', titre: 'Jouer : tout en haut', items: [
+    ['Des raccourcis en haut de Jouer', ['Sous le titre : « Aller à » Beat (la grille), Mes prises, Mon instrument, Nos chansons, Scène. Un clic ouvre l’onglet et y descend (avant, les onglets étaient cachés tout en bas, sous les réglages).']],
+  ] },
   { v: '1.45', quand: '2026-12-18', titre: 'Plus simple, plus solide', items: [
     ['Telidon, en deux gestes', ['Sous l’écran : « Fais-le réagir » (Groove d’essai, Micro, et le niveau qu’il entend) et « Projette-le » (Plein écran, Sur le projecteur, Nouvelle image). Les réglages fins sont repliés. Échap sort vraiment du plein écran (avant, on restait sur une page noire).']],
     ['Le test des tonalités', ['Les étapes numérotées sur chaque tonalité (1 Écouter, 2 Chanter, 3 Comment c’était?), un panneau de chant toujours visible en bas de l’écran avec « Arrêter », un message clair si le micro est refusé, et « Recommencer le test ».']],

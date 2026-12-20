@@ -174,6 +174,7 @@ export default {
           <h1>Construire, jouer, improviser</h1>
           <p class="muted">Un beat, des accords qui changent sans couper, des défis d’impro, et une pochette faite de notre art.</p>
           <p class="ec-row"><a class="btn small" href="#/oreille">L’oreille : analyser une pièce →</a> <a class="btn small" href="#/materiel">Mon studio et le filet →</a></p>
+          <nav class="st-sauts" aria-label="Aller directement à"><span class="muted small">Aller à :</span> <button class="btn small" data-saut="beat">Beat (la grille)</button> <button class="btn small" data-saut="voix">Mes prises</button> <button class="btn small" data-saut="instrument">Mon instrument</button> <button class="btn small" data-saut="chanson">Nos chansons</button> <button class="btn small" data-saut="duo">Scène</button></nav>
         </div>
       </div>
       <div class="panel transport">
@@ -293,6 +294,8 @@ export default {
     el.addEventListener('click', (e) => {
       const t = e.target.closest('[data-tab]');
       if (t) { tab = t.dataset.tab; store.set('studioTab', tab); renderTab(); return; }
+      const saut = e.target.closest('[data-saut]')?.dataset.saut;
+      if (saut) { tab = saut; store.set('studioTab', tab); renderTab(); q('.tabs').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (act === 'fond-off') { arreterFond(); S.fond = null; syncTop(); return; }
       if (act === 'play') { S.playing ? stopPlay() : play(); syncTop(); onScene?.(); }

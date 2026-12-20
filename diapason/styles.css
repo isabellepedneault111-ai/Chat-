@@ -5386,3 +5386,7 @@ main.view { padding-bottom: max(96px, env(safe-area-inset-bottom)); }
 @media (max-width: 640px) { .tl-niveau { width: 70px; } .tl-ecoute { flex-wrap: nowrap; } .tl-lu { font-size: .9rem; } }
 .tl-reglages label:not(.tl-sens):not(.tl-fichier) { flex-wrap: nowrap; align-items: flex-start; }
 .tl-reglages label input[type=checkbox] { flex: 0 0 auto; margin-top: 4px; }
+
+/* Jouer : raccourcis vers les onglets, en haut de la page (1.46) */
+.st-sauts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.st-sauts .muted { margin-right: 2px; }
