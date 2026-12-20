@@ -3,7 +3,7 @@
 // pour l'activer. Ce qui est actif, le filet l'écoute ; les témoins s'allument quand le son ou les notes passent.
 // Une photo de la vraie pièce peut servir de calque. Et l'autre peut voir le studio, s'il est partagé.
 import { toast } from '../ui.js';
-import { appareils, proposes, garder, ignorer, ignores, retablir, regler, ajouter, retirer, detecter, onMateriel, onActivite, SORTES, filet, tendre, relacher, niveau, DUREES, duree, choisirDuree, dureeTexte } from '../materiel.js';
+import { inventaire, appareils, proposes, garder, ignorer, ignores, retablir, regler, ajouter, retirer, detecter, onMateriel, onActivite, SORTES, filet, tendre, relacher, niveau, DUREES, duree, choisirDuree, dureeTexte } from '../materiel.js';
 import { pieceSVG, dessin, COULEURS, TEINTES, teinteG, MEUBLES, SOLS, MURS, piece, reglerPiece, ajouterMeuble, reglerMeuble, retirerMeuble, studioActuel, pos, ficheDe, reglerFiche, couleurDePhoto, restaurerDepuisProfil, photosDuStudio } from '../piece.js';
 import { espace, profileOf, saveProfile, uploadImage, audioURL } from '../espace.js';
 import { MEMBERS } from '../duo.js';
@@ -44,11 +44,13 @@ export default {
       </div></div>
       <section class="panel m-barre">
         <button class="btn primary" data-m="detecter">Détecter mon matériel</button>
+        <button class="btn" data-m="tout">Tout ce que l’ordi voit</button>
         <button class="btn" data-m="ajout">+ Un appareil</button>
         <label class="m-sel"><span>+ Un meuble</span><select data-m="meuble" aria-label="Ajouter un meuble ou un élément de décor"><option value="">choisir…</option>${Object.entries(MEUBLES).map(([k, [l]]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
         <button class="btn" data-m="piece">Ma pièce</button>
         <span class="m-filet"></span>
         <div class="m-proposes"></div>
+        <div class="m-tout" hidden></div>
         <form class="m-ajout" hidden>
           <input name="nom" placeholder="Ex. : Technics SL-1200, KRK Rokit 5, Fender Jazz Bass…" required aria-label="Nom de l’appareil">
           <select name="sorte" aria-label="Sorte">${Object.entries(SORTES).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
@@ -257,6 +259,8 @@ export default {
       if (e.target.dataset.mk === 'taille' && choix?.t === 'a') cartes.querySelector(`[data-k="${CSS.escape(choix.k)}"]`)?.style.setProperty('--t', +e.target.value / 100);
     });
     el.addEventListener('click', async (e) => {
+      const rem = e.target.closest('[data-remettre]'); if (rem) { retablir(rem.dataset.remettre); rem.replaceWith('remis ✓'); return; }
+      const pre = e.target.closest('[data-prendre]'); if (pre) { garder(pre.dataset.prendre); regler(pre.dataset.prendre, { actif: true }); pre.replaceWith('pris ✓'); return; }
       const mur = e.target.closest('[data-mur]'); if (mur) { reglerPiece({ mur: mur.dataset.mur }); rendrePiece(); partager(); return; }
       const coul = e.target.closest('[data-coul]'); if (coul && choix?.t === 'a') { regler(choix.k, { couleur: coul.dataset.coul }); return; }
       const cm = e.target.closest('[data-choisir-m]'); if (cm) { choix = { t: 'm', k: cm.dataset.choisirM }; rendrePiece(); rendre(); fiche.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
@@ -275,6 +279,19 @@ export default {
       if (e.target.closest('[data-p=sansphoto]')) { reglerPiece({ photo: null }); if (espace.connected) saveProfile(() => ({ studioPhoto: null })).then(rendrePiece).catch(() => {}); rendrePiece(); return; }
       const a = e.target.closest('[data-m]')?.dataset.m; if (!a || e.target.tagName === 'SELECT') return;
       if (a === 'detecter') { const l = await detecter({ demander: true }); toast(`${l.filter((x) => x.branche && x.k !== 'app').length} appareil(s) trouvé(s).`); }
+      if (a === 'tout') {
+        const t = q('.m-tout'); t.hidden = false; t.innerHTML = '<p class="muted">J’ouvre chaque entrée un instant pour compter ses voies…</p>';
+        const inv = await inventaire(); const e2 = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const vraies = inv.audio.filter((x) => !x.doublon);
+        t.innerHTML = `<h3>Tout ce que l’ordi voit</h3>
+          <p class="small"><b>Entrées audio (${vraies.length})</b></p>
+          <ul class="m-tout-l">${inv.audio.map((x) => `<li${x.doublon ? ' class="muted"' : ''}><b>${e2(x.label)}</b> · ${x.canaux ? `${x.canaux} voie${x.canaux > 1 ? 's' : ''}` : 'voies inconnues'} · <i>${x.statut}</i>${x.statut === 'écarté' ? ` <button class="btn small" data-remettre="${e2(x.k)}">Remettre</button>` : ''}${x.statut === 'proposé' ? ` <button class="btn small" data-prendre="${e2(x.k)}">Le prendre</button>` : ''}</li>`).join('') || '<li>Aucune entrée audio.</li>'}</ul>
+          ${inv.paires.length ? `<p class="small">Entrées à plus de 2 voies : chaque paire est maintenant sa propre entrée dans le studio (${inv.paires.map(e2).join(', ')}).</p>` : ''}
+          <p class="small"><b>MIDI, entrées</b> : ${inv.midiIn ? (inv.midiIn.map(e2).join(', ') || 'aucune') : 'pas lu (ouvre l’app dans Chrome ou Edge et accepte le MIDI)'}</p>
+          <p class="small"><b>MIDI, sorties</b> : ${inv.midiOut ? (inv.midiOut.map(e2).join(', ') || 'aucune') : '—'}</p>
+          <p class="muted small">Un navigateur ne voit que les entrées que Windows ou macOS lui donnent, jamais l’ASIO. S’il manque une entrée de ta console ou de ta carte de son, c’est dans le panneau Son de l’ordi (onglet Enregistrement) ou dans le panneau de son pilote qu’on la fait apparaître ; elle arrive ensuite ici toute seule.</p>`;
+        return;
+      }
       if (a === 'ajout') { const fo = q('.m-ajout'); fo.hidden = !fo.hidden; if (!fo.hidden) fo.nom.focus(); }
       if (a === 'piece') { const p = q('.m-piece'); p.hidden = !p.hidden; e.target.classList.toggle('on', !p.hidden); }
       if (a === 'tendre') { try { await tendre(); } catch (err) { toast(err.message); } }

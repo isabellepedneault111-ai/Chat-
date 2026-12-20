@@ -92,7 +92,7 @@ function ouvrir() {
       ${espace.connected ? '<button class="btn" data-fl="mur">Garder au mur</button>' : ''}
       <button class="btn" data-fl="oreille">L’oreille : trouver les accords</button>
       <button class="btn" data-fl="cathedrale" title="Les accords qui reviennent dans ce bout deviennent une cathédrale">La cathédrale de ce bout</button>
-      <button class="btn" data-fl="wav">⬇ Son (WAV)</button>
+      <button class="btn" data-fl="wav">⬇ Son (WAV)</button>${s.pistes.length > 1 ? '<button class="btn" data-fl="pistes" title="Un fichier WAV par source cochée, tous calés au même instant et au même niveau : prêts à remixer dans un logiciel de musique">⬇ Pistes séparées</button>' : ''}
       ${s.midi.length ? '<button class="btn" data-fl="mid">⬇ Notes (MIDI)</button>' : ''}
     </div>
     <p class="muted small">Le filet continue d’écouter pendant que tu choisis. Rien ne quitte ton appareil tant que tu ne gardes pas le bout. <a href="#/materiel" data-fl="materiel">Mon matériel</a></p>
@@ -153,6 +153,19 @@ function ouvrir() {
     const f = Math.min(n / 2, Math.floor(s.sr / 100)); for (let i = 0; i < f; i++) { d[i] *= i / f; d[n - 1 - i] *= i / f; }
     return buf;
   };
+  // Chaque source cochée dans son propre fichier, sur le même bout, avec le même gain pour toutes (le mélange reste juste).
+  const pistesSeparees = () => {
+    const i0 = Math.floor(sel.a * s.sr); const n = Math.max(1, Math.floor(sel.b * s.sr) - i0);
+    const choisies = s.pistes.filter((p) => actives.has(p.k)); let pic = 0;
+    choisies.forEach((p) => { for (let i = 0; i < n; i++) pic = Math.max(pic, Math.abs(p.d[i0 + i] || 0)); });
+    const k = pic > 0.0005 ? Math.min(6, 0.89 / pic) : 1; const f = Math.min(n / 2, Math.floor(s.sr / 100));
+    return choisies.map((p) => {
+      const buf = audio().createBuffer(1, n, s.sr); const d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (p.d[i0 + i] || 0) * k;
+      for (let i = 0; i < f; i++) { d[i] *= i / f; d[n - 1 - i] *= i / f; }
+      return { nom: p.nom, buf };
+    });
+  };
   const notesDuBout = () => s.midi.filter((m) => m.t >= sel.a && m.t <= sel.b).map((m) => ({ ...m, t: m.t - sel.a }));
   const nom = () => q('.filet-nom').value.trim() || 'Un bout de jam';
   const telecharger = (blob, ext) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${nom().replace(/[^\p{L}\p{N} _-]+/gu, ' ').replace(/\s+/g, ' ').trim() || 'filet'}.${ext}`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
@@ -176,6 +189,11 @@ function ouvrir() {
       src.onended = () => { if (lecture) arreter(); };
     }
     if (a === 'wav') telecharger(wav(melange()), 'wav');
+    if (a === 'pistes') {
+      const L = pistesSeparees(); if (!L.length) { toast('Coche au moins une source.'); return; }
+      L.forEach((x, i) => { const a2 = document.createElement('a'); a2.href = URL.createObjectURL(wav(x.buf)); a2.download = `${nom()} - ${String(i + 1).padStart(2, '0')} ${x.nom}`.replace(/[^\p{L}\p{N} _-]+/gu, ' ').replace(/\s+/g, ' ').trim() + '.wav'; document.body.append(a2); a2.click(); a2.remove(); setTimeout(() => URL.revokeObjectURL(a2.href), 60000); });
+      toast(`${L.length} pistes : un fichier par source, toutes calées au même instant. Glisse-les ensemble dans ton logiciel de musique.`);
+    }
     if (a === 'mid') telecharger(fichierMidi(notesDuBout()), 'mid');
     if (a === 'cathedrale') { window.__flipCathedrale = { midi: midiOn ? notesDuBout() : [], buf: melange(), nom: `« ${nom()} »` }; fermerTout(); location.hash = '#/cathedrale'; }
     if (a === 'oreille') { window.__flipOreille = { nom: nom(), blob: wav(melange()) }; fermerTout(); location.hash = '#/oreille'; }

@@ -5390,3 +5390,9 @@ main.view { padding-bottom: max(96px, env(safe-area-inset-bottom)); }
 /* Jouer : raccourcis vers les onglets, en haut de la page (1.46) */
 .st-sauts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
 .st-sauts .muted { margin-right: 2px; }
+
+/* Mon studio : tout ce que l'ordi voit (1.48) */
+.m-tout { flex-basis: 100%; border-top: 1px solid var(--line, #ddd); padding-top: 10px; margin-top: 6px; }
+.m-tout h3 { margin: 0 0 6px; }
+.m-tout-l { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 4px; }
+.m-tout-l li { overflow-wrap: anywhere; }

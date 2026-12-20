@@ -60,6 +60,11 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.48', quand: '2026-12-20', titre: 'Toutes les entrées, toutes les pistes', items: [
+    ['Tout ce que l’ordi voit', ['Dans Mon studio, un nouveau bouton liste chaque entrée audio (avec son nombre de voies), chaque entrée et sortie MIDI, et ce que le studio en fait. Une entrée écartée se remet, une entrée proposée se prend, d’un clic. Deux entrées au même nom ne se fondent plus en une seule.']],
+    ['Les consoles multipistes', ['Une entrée à plus de 2 voies (une console comme la Xone:4D, une carte multipiste) devient une entrée par paire : voies 1-2, 3-4… jusqu’à 9-10. Coche celles qui jouent : le filet garde chacune sur sa propre piste. À condition que Windows ou macOS donne ces voies au navigateur (jamais l’ASIO).']],
+    ['Pistes séparées', ['Dans le filet, « Pistes séparées » télécharge un WAV par source cochée, tous calés au même instant et au même niveau, prêts à remixer dans un logiciel de musique. Chrome demande une fois d’autoriser plusieurs fichiers.']],
+  ] },
   { v: '1.47', quand: '2026-12-20', titre: 'Telidon bouge', items: [
     ['Toute l’image bouge', ['Nouvelle rangée « Fais-le bouger » : défilement, vagues, pouls sur les basses, tunnel, kaléidoscope, tourbillon, miroir à 4, glitch. Par défaut, ça change tout seul tous les 8 temps forts (ou toutes les 12 secondes). « Pattern suivant » (ou M en plein écran) pour sauter au prochain. Plus le son est fort, plus ça va vite.']],
     ['Des formes vivantes', ['Chaque note pose une forme qui monte, tombe, file, grandit, tourne ou palpite, rebondit sur les bords puis se dissout pixel par pixel. Elles se répartissent sur tout l’écran (plus seulement à gauche). Les temps forts font aussi éclater des formes, même sans clavier. Pour qu’elles restent, décoche « s’effacent toutes seules » dans les Réglages.']],

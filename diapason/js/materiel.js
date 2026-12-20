@@ -80,7 +80,7 @@ export function appareils() {
   return [...cles].map((k) => {
     const x = r[k] || {}; const nom = x.nom || propre(detecte.audio.get(k)?.label || detecte.midi.get(k)?.name || k);
     const integre = !x.perso && INTEGRE.test(detecte.audio.get(k)?.label || nom);
-    return { k, nom, integre, sorte: x.sorte || (integre ? 'micro' : deviner(nom)), actif: x.actif ?? (k !== 'app' ? !!detecte.midi.get(k) : true), audio: detecte.audio.get(k)?.deviceId || null, midi: detecte.midi.has(k), perso: !!x.perso, son: !!x.son, lie: x.lie || '', x: x.x, y: x.y, couleur: x.couleur || '', taille: x.taille || 1, rot: x.rot || 0, branche: k === 'app' || detecte.audio.has(k) || detecte.midi.has(k) };
+    return { k, nom, integre, sorte: x.sorte || (integre ? 'micro' : deviner(nom)), actif: x.actif ?? (k !== 'app' ? !!detecte.midi.get(k) : true), audio: detecte.audio.get(k)?.deviceId || null, canaux: detecte.audio.get(k)?.canaux || 2, paire: detecte.audio.get(k)?.paire || 0, midi: detecte.midi.has(k), perso: !!x.perso, son: !!x.son, lie: x.lie || '', x: x.x, y: x.y, couleur: x.couleur || '', taille: x.taille || 1, rot: x.rot || 0, branche: k === 'app' || detecte.audio.has(k) || detecte.midi.has(k) };
   }).sort((a, b) => (a.k === 'app' ? -1 : b.k === 'app' ? 1 : (b.branche - a.branche) || a.nom.localeCompare(b.nom)));
 }
 // Change un réglage d’un appareil (nom, sorte, actif, place, couleur…) et le garde dans l’appareil.
@@ -107,13 +107,23 @@ export async function detecter({ demander = false, micro = true } = {}) {
   }
   detecte.audio.clear();
   try {
+    const vus = new Set(); const voies = store.get('canaux', {});
     (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.label && !/^(default|communications)$/i.test(d.deviceId))
-      .forEach((d) => { if (!detecte.audio.has(cle(d.label))) detecte.audio.set(cle(d.label), d); });
+      .forEach((d) => {
+        if (vus.has(d.deviceId)) return; vus.add(d.deviceId);
+        // Deux entrées au même nom (deux ports d'une même carte) restent deux entrées : la 2e prend un numéro.
+        let k = cle(d.label), n = 2; while (detecte.audio.has(k)) k = `${cle(d.label)} (${n++})`;
+        const label = k === cle(d.label) ? d.label : `${d.label} (${n - 1})`;
+        const nb = voies[d.label] || 2;
+        detecte.audio.set(k, { deviceId: d.deviceId, label: nb > 2 ? `${label} · voies 1-2` : label, canaux: nb, paire: 0 });
+        // Une entrée à plus de 2 voies (une console, une carte multipiste) : chaque paire devient sa propre entrée.
+        for (let pr = 1; pr * 2 < nb; pr++) detecte.audio.set(`${k} · voies ${pr * 2 + 1}-${Math.min(nb, pr * 2 + 2)}`, { deviceId: d.deviceId, label: `${label} · voies ${pr * 2 + 1}-${Math.min(nb, pr * 2 + 2)}`, canaux: nb, paire: pr });
+      });
   } catch { /* pas d'accès aux appareils */ }
   if (navigator.requestMIDIAccess && (demander || midiAcces)) {
     try {
       midiAcces ||= await navigator.requestMIDIAccess();
-      const lire = () => { detecte.midi.clear(); [...midiAcces.inputs.values()].forEach((i) => { detecte.midi.set(cle(i.name), i); i.removeEventListener('midimessage', surMidi); i.addEventListener('midimessage', surMidi); }); signaler(); };
+      const lire = () => { detecte.midi.clear(); [...midiAcces.inputs.values()].forEach((i) => { let k = cle(i.name), n = 2; while (detecte.midi.has(k) && detecte.midi.get(k) !== i) k = `${cle(i.name)} (${n++})`; i._cle = k; detecte.midi.set(k, i); i.removeEventListener('midimessage', surMidi); i.addEventListener('midimessage', surMidi); }); signaler(); };
       midiAcces.onstatechange = lire; lire();
     } catch { /* MIDI refusé */ }
   }
@@ -121,6 +131,34 @@ export async function detecter({ demander = false, micro = true } = {}) {
   return appareils();
 }
 navigator.mediaDevices?.addEventListener?.('devicechange', () => detecter());
+
+// Tout ce que le navigateur voit, sans filtre : chaque entrée audio (avec son nombre de voies, sondé en l'ouvrant un
+// instant), chaque entrée et sortie MIDI, et ce que le studio en fait (dedans, proposé, écarté).
+export async function inventaire() {
+  try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach((t) => t.stop()); } catch { /* refusé */ }
+  const voies = store.get('canaux', {}); const audioL = [];
+  let liste = []; try { liste = await navigator.mediaDevices.enumerateDevices(); } catch { /* rien */ }
+  const vus = new Set();
+  for (const d of liste.filter((x) => x.kind === 'audioinput')) {
+    const doublon = /^(default|communications)$/i.test(d.deviceId); if (vus.has(d.deviceId)) continue; vus.add(d.deviceId);
+    let canaux = null;
+    if (!doublon && d.label) {
+      try {
+        const f = await Promise.race([navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: d.deviceId }, channelCount: { ideal: 32 }, echoCancellation: false, noiseSuppression: false, autoGainControl: false } }), new Promise((_, no) => setTimeout(() => no(new Error('lent')), 4000))]);
+        const t = f.getAudioTracks()[0]; canaux = Math.max(t?.getSettings().channelCount || 0, t?.getCapabilities?.().channelCount?.max || 0) || null; f.getTracks().forEach((x) => x.stop());
+        if (canaux) voies[d.label] = canaux;
+      } catch { canaux = null; }
+    }
+    audioL.push({ label: d.label || '(sans nom : accès au micro refusé)', doublon, canaux });
+  }
+  store.set('canaux', voies);
+  await detecter({ demander: true, micro: false });
+  const r = reg();
+  audioL.forEach((a) => { const k = cle(a.label); a.k = k; a.statut = a.doublon ? 'raccourci de Windows' : r[k]?.masque ? 'écarté' : dansStudio(k, r) ? 'dans le studio' : 'proposé'; });
+  const midiIn = midiAcces ? [...midiAcces.inputs.values()].map((i) => i.name) : null;
+  const midiOut = midiAcces ? [...midiAcces.outputs.values()].map((o) => o.name) : null;
+  return { audio: audioL, midiIn, midiOut, paires: [...detecte.audio.keys()].filter((k) => / · voies /.test(k)) };
+}
 
 // Un appareil écarté un jour (« je n'en veux plus ») qui est de nouveau là : on ne le reprend pas en cachette, mais on
 // le repropose d'un geste, une fois par visite. Avant, il restait écarté pour toujours, caché dans Mon studio.
@@ -139,7 +177,7 @@ function reproposer() {
 
 // Reçoit chaque message d’un clavier MIDI actif : allume l’appareil, transmet les notes et les contrôleurs aux pages, fait sonner le piano si demandé, et le garde dans le filet.
 function surMidi(e) {
-  const k = cle(e.target.name); const a = appareils().find((x) => x.k === k); if (!a?.actif) return;
+  const k = e.target._cle || cle(e.target.name); const a = appareils().find((x) => x.k === k); if (!a?.actif) return;
   const [st, note, vel] = e.data; const cmd = st & 0xf0;
   activite.forEach((f) => f(k, cmd === 0x90 && vel > 0 ? vel / 127 : 0));
   if (cmd === 0x90 || cmd === 0x80) notesEcoute.forEach((f) => f(k, note, vel, cmd === 0x90 && vel > 0));
@@ -196,8 +234,14 @@ async function majPistes() {
     if (filet.pistes.has(a.k)) continue;
     if (a.k === 'app') { await piste('app', a.nom, finalOut()); continue; }
     try {
-      const flux = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: a.audio }, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2 } });
-      await piste(a.k, a.nom, audio().createMediaStreamSource(flux), flux);
+      const flux = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: a.audio }, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: a.paire ? { ideal: a.canaux } : 2 } });
+      let src = audio().createMediaStreamSource(flux);
+      if (a.paire) { // une paire de voies d'une entrée multipiste : on ne garde que ces deux voies-là
+        const c = audio(), n = flux.getAudioTracks()[0]?.getSettings().channelCount || a.canaux;
+        const sp = c.createChannelSplitter(n), mg = c.createChannelMerger(2); src.connect(sp);
+        sp.connect(mg, Math.min(n - 1, a.paire * 2), 0); sp.connect(mg, Math.min(n - 1, a.paire * 2 + 1), 1); src = mg;
+      }
+      await piste(a.k, a.nom, src, flux);
     } catch { /* entrée occupée ou refusée : on continue sans elle */ }
   }
   signaler();
