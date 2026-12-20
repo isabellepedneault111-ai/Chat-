@@ -200,10 +200,20 @@ export default {
       hotePont.innerHTML = `<h2>Le pont ASIO : toutes les voies de la console</h2>
         <p class="muted">Un navigateur ne voit jamais l’ASIO, et Chrome ne prend que 2 voies par entrée. Le pont, un petit programme sur l’ordi du studio, lit toutes les voies (les 10 de la Xone:4D) et les donne à Diapason.</p>
         <ol class="m-pont-pas">
-          <li><b>Une seule fois</b> : installe <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python</a> (coche « Add python.exe to PATH »).</li>
-          <li>Télécharge <a href="pont/lancer-le-pont.bat" download>le lanceur du pont (Windows)</a> et double-clique dessus. Il installe ce qu’il faut, montre les entrées qu’il voit et s’ouvre. Laisse sa fenêtre ouverte. Sur Mac : <a href="pont/pont-asio.py" download>pont-asio.py</a>.</li>
-          <li>Ici : <button class="btn small primary" data-pont="on">${pont.etat === 'cherche' ? 'Je cherche le pont…' : 'Brancher le pont'}</button> (Chrome peut demander d’autoriser l’accès aux appareils de cet ordinateur : accepte).</li>
+          <li><b>Télécharge le lanceur</b> : <a class="btn small" href="pont/lancer-le-pont.bat" download>⬇ lancer-le-pont.bat</a> <span class="muted small">(Windows). Si le navigateur dit « ce fichier peut être dangereux », choisis <b>Conserver</b>.</span></li>
+          <li><b>Double-clique dessus</b> (dans tes Téléchargements). Si Windows affiche « Windows a protégé votre ordinateur » : clique <b>Informations complémentaires</b>, puis <b>Exécuter quand même</b>.</li>
+          <li><b>Laisse-le faire.</b> La première fois, il installe Python tout seul (dis <b>Oui</b> si Windows demande la permission) : quelques minutes. Une fenêtre noire montre ensuite les entrées qu’il voit. <b>Laisse-la ouverte</b> pendant que vous jouez.</li>
+          <li>Reviens ici : <button class="btn small primary" data-pont="on">${pont.etat === 'cherche' ? 'Je cherche le pont…' : 'Brancher le pont'}</button> <span class="muted small">Chrome peut demander d’autoriser l’accès aux appareils de cet ordinateur : accepte.</span></li>
         </ol>
+        <details class="m-pont-aide"><summary>Ça bloque? Installer Python à la main (4 clics)</summary>
+          <ol>
+            <li>Va sur <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener">python.org/downloads</a> et clique le gros bouton jaune <b>Download Python</b>.</li>
+            <li>Ouvre le fichier téléchargé.</li>
+            <li><b>Très important</b> : en bas de la première fenêtre, coche <b>Add python.exe to PATH</b>.</li>
+            <li>Clique <b>Install Now</b>, attends la fin, puis double-clique de nouveau sur le lanceur.</li>
+          </ol>
+          <p class="muted small">Sur Mac : <a href="pont/pont-asio.py" download>pont-asio.py</a>, puis dans le Terminal : <code>pip3 install sounddevice websockets</code> et <code>python3 pont-asio.py</code>.</p>
+        </details>
         ${pont.erreur ? `<p class="m-pont-err">${pont.erreur}</p>` : ''}`;
     }
     hotePont.addEventListener('click', (e) => { const a = e.target.closest('[data-pont]')?.dataset.pont; if (a === 'on') brancher(); if (a === 'off') debrancher(); });

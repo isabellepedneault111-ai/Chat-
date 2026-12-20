@@ -60,6 +60,9 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.51', quand: '2026-12-20', titre: 'Le pont, sans se casser la tête', items: [
+    ['Python s’installe tout seul', ['Le lanceur du pont installe Python lui-même s’il manque (avec l’outil de Windows) : télécharger, double-cliquer, dire Oui. Les étapes de Mon studio disent quoi cliquer à chaque avertissement de Windows, et une aide repliée explique l’installation à la main si ça bloque.']],
+  ] },
   { v: '1.50', quand: '2026-12-20', titre: 'Enregistrer : un seul bouton rouge', items: [
     ['● Enregistrer, toujours en haut', ['Sur toutes les pages, en haut : « ● Enregistrer ». Un clic enregistre tout ce qui joue (le son de l’app, le micro, le studio, chaque voie du pont), chaque source sur sa piste, jusqu’à 15 minutes. Un clic sur « Arrêter » et l’enregistrement s’ouvre.']],
     ['Ce que tu peux faire avec ton son', ['Après l’enregistrement (ou en touchant le filet), des cartes claires : le garder au mur, le voir en Telidon (il joue en boucle et l’écran le dessine), trouver ses accords, en faire une cathédrale, le télécharger, ou ses pistes séparées.']],
