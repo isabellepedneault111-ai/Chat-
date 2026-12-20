@@ -215,6 +215,7 @@ export default {
     function allerA() {
       const v = new URLSearchParams(location.hash.split('?')[1] || '').get('voir'); if (!v) return;
       const cible = el.querySelector({ objectif: '.ob-sem, .ob-eval', lune: '.cycle .cy-int, .cycle', relance: '.relance-host' }[v] || ''); if (!cible) return;
+      cible.closest('details')?.setAttribute('open', ''); // rangée dans « Notre plan et nos rituels » : on l'ouvre
       cible.scrollIntoView({ block: 'center', behavior: 'smooth' }); cible.classList.add('repere'); setTimeout(() => cible.classList.remove('repere'), 2600);
       const champ = cible.querySelector('input:not([type=checkbox]), textarea'); if (champ) setTimeout(() => champ.focus({ preventScroll: true }), 500);
       history.replaceState(null, '', '#/');
@@ -273,6 +274,7 @@ export default {
         ${lanceurHTML()}
         ${head}
         <div class="acc-haut">${listeHTML()}<div class="nv-slot"></div></div>
+        <details class="acc-plus"${store.get('accPlus', false) ? ' open' : ''}><summary><b>Notre plan et nos rituels</b><span>le mois en cours, la prochaine séance, la carte de la semaine, la lune</span></summary>
         ${carteSemaine}
         <section class="plan-hero">
           <div class="month-now">
@@ -309,6 +311,7 @@ export default {
         })()}
         ${etape1}
         ${projetCarte(mem)}
+        </details>
         <p class="arbre-pied"><button class="linklike" data-h="revoir-maj">Revoir les dernières mises à jour de l’app</button> · <a href="#/arbre">${espace.me === mem[1] ? `L’arbre de l’app : d’où viennent les sons et les éléments que tu demandais à ${esc(mem[0])} →` : 'L’arbre de l’app : son architecture, ses versions →'}</a></p>
         `;
     }

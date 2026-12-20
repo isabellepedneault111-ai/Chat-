@@ -124,7 +124,7 @@ function scheduler() {
 const SENS_ONGLETS = {
   beat: 'Beat : la batterie et les accords qui tournent. ▶ en haut lance, ■ arrête.',
   chanson: 'Nos chansons : une chanson entière, ses parties et leurs accords, et les idées du mur qui lui appartiennent.',
-  voix: 'Mes prises : ce que ● REC a enregistré ici, par-dessus la boucle. À réécouter, à garder au mur.',
+  voix: 'Mes prises : ce que ● Prise sur la boucle a enregistré ici, par-dessus la boucle. À réécouter, à garder au mur.',
   cover: 'Pochette : l’image de la chanson.',
   duo: 'Scène : ta boucle devient une image animée, à enregistrer en petit clip.',
   instrument: 'Mon instrument : ton clavier branché ; ce que tu joues devient des accords.',
@@ -184,7 +184,8 @@ export default {
         <div class="field transpo" title="Tous les accords montent ou descendent d’un demi-ton. Guitare avec un capo à la 4e frette : +4."><span>Transposer</span><div><button class="btn small" data-act="transpo" data-d="-1" aria-label="Un demi-ton plus bas">−</button><b class="mono transpo-v"></b><button class="btn small" data-act="transpo" data-d="1" aria-label="Un demi-ton plus haut">+</button></div></div>
         <label class="field"><span>Accords</span><select data-in="prog" aria-label="Progression d’accords"></select></label>
         ${lampeHTML()}
-        <button class="rec-btn" data-act="rec" aria-label="Enregistrer une prise">● REC</button>${metroHTML({ tempoFixe: S.bpm })}
+        <button class="rec-btn" data-act="rec" aria-label="Enregistrer une prise de voix sur la boucle" title="Ta voix (ou ton instrument) par-dessus la boucle, rangée dans Mes prises. Pour tout enregistrer d’un coup : ● Enregistrer, en haut.">● Prise sur la boucle</button>${metroHTML({ tempoFixe: S.bpm })}
+        <button class="btn small st-plus-b" data-act="plusreglages" aria-expanded="false">Plus de réglages</button>
       </div>
       <div class="fond-bar" hidden></div>
       <div class="chord-row"></div>
@@ -201,6 +202,7 @@ export default {
       <div class="tab-body"></div>`;
 
     const q = (s) => el.querySelector(s);
+    if (store.get('studioPlus', false)) { q('.transport')?.classList.add('plus-ouvert'); const b = q('[data-act=plusreglages]'); if (b) { b.textContent = 'Moins de réglages'; b.setAttribute('aria-expanded', 'true'); } }
     let kb = null;
     let disposeTab = () => {};
 
@@ -299,6 +301,7 @@ export default {
       if (act === 'fond-off') { arreterFond(); S.fond = null; syncTop(); return; }
       if (act === 'play') { S.playing ? stopPlay() : play(); syncTop(); onScene?.(); }
       if (act === 'rec') toggleRec();
+      if (act === 'plusreglages') { const t = q('.transport'); const o = !t.classList.contains('plus-ouvert'); t.classList.toggle('plus-ouvert', o); store.set('studioPlus', o); const b = e.target.closest('[data-act]'); b.setAttribute('aria-expanded', String(o)); b.textContent = o ? 'Moins de réglages' : 'Plus de réglages'; return; }
       if (act === 'defis') { S.defis = !S.defis; store.set('defisImpro', S.defis); syncTop(); }
       if (act === 'tap') taper();
       // Transposer : toute la grille d'un demi-ton (la tonalité suit) ; le compteur garde le décalage, comme un capo.
@@ -479,14 +482,14 @@ export default {
     function voixTab(body) {
       body.innerHTML = `
         <div class="panel">
-          <div class="panel-head"><h2>Mes prises</h2><span class="muted">Clique ● REC : le beat démarre, ta voix est mixée par-dessus.</span></div>
+          <div class="panel-head"><h2>Mes prises</h2><span class="muted">Clique ● Prise sur la boucle : le beat démarre, ta voix est mixée par-dessus.</span></div>
           ${S.takes.length ? `<ul class="takes">${S.takes.map((t, i) => `
             <li><div><b>Prise ${S.takes.length - i}</b><span class="muted mono">${t.at.toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' })} · ${t.bpm} BPM · ${t.chords}</span></div>
               <audio controls src="${t.url}"></audio>
               ${espace.connected ? (t.gardee ? `<span class="muted small">${t.gardee === 'relais' ? `Lancée à ${esc(autre())} ✓` : 'Au mur ✓'}</span>` : `<button class="btn small primary" data-garder="${i}">Garder au mur</button><button class="btn small" data-lancer="${i}">⇄ Lancer à ${esc(autre())}</button>`) : ''}
               <button class="btn small" data-oreille="${i}" data-bulle="L’oreille mesure ta voix seule (sans le beat) : tes notes en or, celles à travailler en rouge.">→ L’oreille : mes notes</button>
               <a class="btn small" href="${t.url}" download="diapason-prise-${S.takes.length - i}.${t.ext}">↓ Télécharger</a></li>`).join('')}</ul>`
-            : '<p class="muted empty">Aucune prise pour l’instant. Clique ● REC en haut : le beat démarre, ta voix ou ton instrument passe par-dessus.</p>'}
+            : '<p class="muted empty">Aucune prise pour l’instant. Clique ● Prise sur la boucle : le beat démarre, ta voix ou ton instrument passe par-dessus.</p>'}
           <p class="muted small">« Lancer à ${esc(autre())} » : la prise va au mur ET dans Nos échanges, où ${esc(autre())} peut répondre par-dessus. Une prise gardée part au mur comme idée brute : l’autre l’entend, elle peut monter jusqu’au set, et elle compte dans votre plan. Les autres disparaissent en fermant la page.</p>
           <div class="tip-box"><b>Le réflexe de studio</b><p>Après chaque prise : réécoute, nomme <em>une seule</em> chose à améliorer, et refais-la. C’est exactement comme ça que travaillent les pros.</p></div>
         </div>`;

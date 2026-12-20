@@ -29,6 +29,7 @@ import materiel from './views/materiel.js';
 import elan from './views/elan.js';
 import cathedrale from './views/cathedrale.js';
 import telidon from './views/telidon.js';
+import guide from './views/guide.js';
 import passage from './views/passage.js';
 import calendrier from './views/calendrier.js';
 import { aVoir } from './suivi.js';
@@ -59,6 +60,7 @@ import { boot, joinEspace, espace, onEspace } from './espace.js';
 
 // Pourquoi chaque page existe, en une ligne, avec ses appuis.
 const APPUIS = {
+  guide: ['On retrouve mieux ce qu’on cherche par ce qu’on veut faire que par le nom des pages.', 'Norman 2013'],
   home: ['Séances courtes et régulières plutôt que rares et longues ; une vision commune avant de composer.', 'Rohrer 2004 · Merchán-Sánchez-Jara 2023'],
   carnet: ['Une idée passe par générer, écouter, construire, fixer, jouer : la rendre visible la fait avancer.', 'Biasutti 2018 · Aslan 2016'],
   session: ['Exploration, sélection, stabilisation, et toujours une prise ; le debrief nomme l’écart et la prochaine cible.', 'Biasutti 2017 · Montemayor 2014 · Marino 2023'],
@@ -92,7 +94,7 @@ const APPUIS = {
   placer: ['La prosodie : quand les syllabes accentuées tombent sur les temps forts, le texte se chante tout seul ; à côté, il boite.', 'Pattison 2009'],
 };
 
-const routes = { '': home, miroir, tessiture, typevoix, gym, mots, chantier, evasion, cercle, labo, studio, paroles, carnet, mur: carnet, session, depart, evolution, accord, relais, bilan, jeux, coffre, lexique, ecrire: ecrireV, atelier, corbeille, etincelles, oreille, placer, ames, arbre, materiel, nouvelles: home, elan, cathedrale, telidon, passage, calendrier, projet: home };
+const routes = { '': home, miroir, tessiture, typevoix, gym, mots, chantier, evasion, cercle, labo, studio, paroles, carnet, mur: carnet, session, depart, evolution, accord, relais, bilan, jeux, coffre, lexique, ecrire: ecrireV, atelier, corbeille, etincelles, oreille, placer, ames, arbre, materiel, nouvelles: home, elan, cathedrale, telidon, guide, passage, calendrier, projet: home };
 // Onglet en arrière-plan : le titre compte ce que l'autre vient d'ajouter, « (2) FLIP ». Revenir remet à zéro.
 {
   const base = document.title; let n = 0;
@@ -110,12 +112,19 @@ initArrivee(); // les sons qui arrivent sur l'ordi (glissés, ouverts avec FLIP,
 // sous-onglets de Jouer, avec une petite rangée de pastilles pour leurs pages.
 const VOIX = ['accord', 'miroir', 'tessiture', 'gym', 'mots'];
 const PROJET = ['projet', 'depart', 'ames']; // notre projet, et ses deux sections : d'où chacun part, ce que ça donne à deux
+// Le grand ménage (1.57) : chaque lieu montre ses pages principales ; les autres sont rangées dans « Plus »,
+// chacune avec une ligne qui dit ce qu'on y fait. La page ouverte reste toujours visible dans la barre.
 const LIEUX = {
-  home: { nom: 'Accueil', pages: ['', 'evasion', 'calendrier', 'projet', 'bilan', 'passage'], aussi: ['nouvelles', 'ames', 'depart', 'evolution', 'arbre', 'elan'] },
-  carnet: { nom: 'Nos idées', pages: ['carnet', 'relais', 'coffre'], aussi: ['mur', 'corbeille', 'etincelles'] },
-  ecrire: { nom: 'Écrire', pages: ['ecrire', 'paroles', 'placer', 'jeux', 'lexique'], aussi: ['atelier'] },
-  studio: { nom: 'Jouer', pages: ['studio', 'cercle', 'accord', 'oreille', 'chantier', 'labo', 'cathedrale', 'telidon', 'materiel'], aussi: [...VOIX, 'typevoix'] },
+  home: { nom: 'Accueil', pages: ['', 'projet', 'calendrier'], plus: ['bilan', 'passage', 'evasion'], aussi: ['nouvelles', 'ames', 'depart', 'evolution', 'arbre', 'elan', 'guide'] },
+  carnet: { nom: 'Nos idées', pages: ['carnet', 'relais'], plus: ['coffre'], aussi: ['mur', 'corbeille', 'etincelles'] },
+  ecrire: { nom: 'Écrire', pages: ['ecrire', 'paroles', 'placer'], plus: ['jeux', 'lexique'], aussi: ['atelier'] },
+  studio: { nom: 'Jouer', pages: ['studio', 'telidon', 'cercle', 'cathedrale', 'materiel'], plus: ['accord', 'oreille', 'chantier', 'labo'], aussi: [...VOIX, 'typevoix'] },
 };
+const DESC = { '': 'Ce qu’on fait aujourd’hui', projet: 'Notre cap, notre plan de six mois', calendrier: 'Proposer et voir nos rencontres', bilan: 'Où on est rendus, ce qui progresse', passage: 'Le rituel de la nouvelle lune', evasion: 'Découvrir l’app en jouant (escape room)',
+  carnet: 'Tout ce qu’on a gardé', relais: 'Se lancer des sons quand on n’est pas ensemble', coffre: 'Nos petites perles, la visite d’accueil',
+  ecrire: 'Le journal, une carte pour partir', paroles: 'Sections, syllabes, rimes', placer: 'Où tombent mes syllabes sur une pièce de Frog', jeux: 'Des jeux pour délier l’écriture', lexique: 'Chaque mot de l’app, expliqué',
+  studio: 'Le beat, les accords, enregistrer', telidon: 'L’image qui danse avec la musique', cercle: 'Jeux de rythme et de voix à plusieurs', cathedrale: 'Des accords deviennent un orchestre', materiel: 'Brancher la console, les claviers, le pont',
+  accord: 'La voix avec le piano : justesse, tessiture', oreille: 'Dépose une pièce : tempo, tonalité, accords', chantier: 'Travailler une chanson, commenter à la seconde', labo: 'Quand un rythme devient une note' };
 const NOMS = { '': ['☼', 'Aujourd’hui'], evasion: ['🗝', 'L’évasion'], calendrier: ['◷', 'Calendrier'], projet: ['✦', 'Notre projet'], bilan: ['↗', 'Notre bilan'], passage: ['☾', 'Nos lunes'],
   carnet: ['▦', 'Le mur'], relais: ['⇄', 'Nos échanges'], coffre: ['✧', 'Le coffre'],
   ecrire: ['✎', 'Écrire'], paroles: ['¶', 'Paroles'], placer: ['↧', 'Placer mes paroles'], jeux: ['✺', 'Le grimoire'], lexique: ['Aa', 'Notre lexique'],
@@ -187,7 +196,11 @@ async function route() {
     sub.setAttribute('aria-label', LIEUX[lieu].nom);
     // Le sous-onglet actif : la page elle-même, ou sa famille (toute page de voix allume « Ma voix »).
     const actif = (m) => m === ici || (m && m === v.id) || (m === 'accord' && VOIX.includes(v.id)) || (m === 'projet' && PROJET.includes(ici));
-    sub.innerHTML = `<div class="sub-l">${LIEUX[lieu].pages.map((m) => { const mm = MODULES.find((x) => x.id === m); const [num, nom] = NOMS[m] || [mm?.num || '', mm?.name || m]; return `<a href="#/${m}" class="${actif(m) ? 'active' : ''}" style="--c:${mm?.color || 'var(--c-studio)'}"><span class="mono">${num}</span>${nom}</a>`; }).join('')}</div>`;
+    const L = LIEUX[lieu]; const plus = L.plus || [];
+    const onglet = (m) => { const mm = MODULES.find((x) => x.id === m); const [num, nom] = NOMS[m] || [mm?.num || '', mm?.name || m]; return `<a href="#/${m}" class="${actif(m) ? 'active' : ''}" style="--c:${mm?.color || 'var(--c-studio)'}" title="${DESC[m] || ''}"><span class="mono">${num}</span>${nom}</a>`; };
+    const ouvertDansPlus = plus.find((m) => actif(m)); // la page ouverte est rangée dans « Plus » : on la montre quand même
+    sub.innerHTML = `<div class="sub-l">${L.pages.map(onglet).join('')}${ouvertDansPlus ? onglet(ouvertDansPlus) : ''}${plus.length ? `<details class="sub-plus"><summary>Plus <span aria-hidden="true">▾</span></summary><div class="sub-plus-p">${plus.map((m) => { const mm = MODULES.find((x) => x.id === m); const [num, nom] = NOMS[m] || [mm?.num || '', mm?.name || m]; return `<a href="#/${m}" class="${actif(m) ? 'active' : ''}"><b><span class="mono">${num}</span> ${nom}</b><span>${DESC[m] || ''}</span></a>`; }).join('')}</div></details>` : ''}</div>`;
+    sub.querySelector('.sub-plus')?.addEventListener('toggle', (e) => { const d = e.target; if (!d.open) return; const r = d.querySelector('summary').getBoundingClientRect(); const pp = d.querySelector('.sub-plus-p'); pp.style.top = `${r.bottom + 6}px`; pp.style.left = `${Math.max(8, Math.min(r.left, innerWidth - 300))}px`; setTimeout(() => addEventListener('click', function f(ev) { if (!d.contains(ev.target)) { d.open = false; removeEventListener('click', f, true); } }, true)); });
     view.prepend(sub);
     // Une famille de pages (la voix, les disques) : ses pastilles, juste sous la barre.
     const fam = VOIX.includes(v.id) ? VOIX : PROJET.includes(ici) ? PROJET : null;

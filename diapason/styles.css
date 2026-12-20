@@ -5451,3 +5451,30 @@ main.view { padding-bottom: max(96px, env(safe-area-inset-bottom)); }
 .ici-vise { outline: 3px solid #e8a317 !important; outline-offset: 3px; transition: outline .3s; }
 @media (max-width: 560px) { .ici-sep { display: none; } .lanceur-g { grid-template-columns: 1fr 1fr; } .porte { padding: 11px 12px; } .porte span { font-size: .82rem; } }
 @media (max-width: 380px) { .lanceur-g { grid-template-columns: 1fr; } }
+
+/* Le grand ménage (1.57) */
+/* « Plus » dans les sous-menus : les pages rangées, chacune avec ce qu'on y fait */
+.sub-plus { flex: none; position: relative; }
+.sub-plus summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 4px; padding: 8px 14px 7px; font-family: var(--display); font-weight: 800; font-size: 1.15rem; color: var(--muted); border-bottom: 4px solid transparent; }
+.sub-plus summary::-webkit-details-marker { display: none; }
+.sub-plus[open] summary, .sub-plus summary:hover { color: var(--ink); }
+.sub-plus-p { position: fixed; z-index: 80; width: min(300px, calc(100vw - 16px)); display: grid; gap: 2px; padding: 8px; background: var(--card, #fffdf7); border: 2px solid var(--ink, #1b1916); border-radius: 12px; box-shadow: 4px 4px 0 var(--ink, #1b1916); }
+.sub-plus-p a { display: grid !important; gap: 2px; padding: 9px 10px !important; border: 0 !important; margin: 0 !important; border-radius: 8px; font-family: inherit !important; font-size: 1rem !important; color: var(--ink) !important; }
+.sub-plus-p a b { font-family: var(--display); font-weight: 800; }
+.sub-plus-p a > span { font-size: .86rem !important; font-weight: 400 !important; color: var(--muted); }
+.sub-plus-p a:hover, .sub-plus-p a.active { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+/* Les icônes du haut ont un nom */
+.ib-nom { display: none; }
+@media (min-width: 900px) {
+  .sub-outils .icon-btn { width: auto; padding: 0 10px; gap: 6px; display: inline-flex; align-items: center; }
+  .sub-outils .ib-nom { display: inline; font-weight: 700; font-size: .9rem; }
+}
+/* Session (une séance guidée) ne ressemble plus à Enregistrer : seul Enregistrer est rouge */
+.nav .nav-session { border-color: var(--ink); color: var(--ink); }
+.nav .nav-session .rec-dot { background: #e8a317; }
+.nav .nav-session:hover { background: color-mix(in srgb, var(--ink) 8%, var(--card)); color: var(--ink); }
+.nav .nav-session.active { background: var(--ink); color: #fff; }
+@media (max-width: 760px) { .nav .nav-session { background: var(--ink); color: #fff; border-color: var(--rule); } }
+/* Jouer : l'essentiel visible (lecture, tempo, tonalité, accords, prise), le reste derrière « Plus de réglages » */
+.transport:not(.plus-ouvert) .tap, .transport:not(.plus-ouvert) .transpo, .transport:not(.plus-ouvert) .lampe-ctl, .transport:not(.plus-ouvert) .metro { display: none !important; }
+.st-plus-b { align-self: center; }
