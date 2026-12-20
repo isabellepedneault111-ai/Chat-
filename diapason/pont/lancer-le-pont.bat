@@ -1,11 +1,15 @@
 @echo off
 rem Le pont ASIO de Diapason : double-clic pour le lancer.
 rem La premiere fois, il installe tout seul ce qu'il faut (Python et deux modules). Ca prend quelques minutes.
-cd /d "%~dp0"
+rem Le pont vit dans son propre dossier (jamais bloque en ecriture, contrairement aux Telechargements ou a OneDrive).
+set "DOSSIER=%LOCALAPPDATA%\DiapasonPont"
+if not exist "%DOSSIER%" mkdir "%DOSSIER%"
+cd /d "%DOSSIER%"
 title Le pont ASIO de Diapason
 
 rem 1. Prendre la derniere version du pont (Windows 10 et 11 ont curl).
 curl -s -f -o pont-asio.py https://diapason-labo.netlify.app/pont/pont-asio.py
+if not exist pont-asio.py if exist "%~dp0pont-asio.py" copy /y "%~dp0pont-asio.py" pont-asio.py >nul
 if not exist pont-asio.py goto pas_de_pont
 
 rem 2. Trouver Python (le vrai, pas le raccourci du Microsoft Store qui ne fait rien).
@@ -37,6 +41,7 @@ echo  ===== Les entrees que le pont voit =====
 "%PY%" pont-asio.py --liste
 echo.
 echo  ===== Le pont s'ouvre. Laisse cette fenetre ouverte pendant que vous jouez. =====
+echo  (Tu n'as rien a ecrire ici : cette fenetre sert seulement a montrer ce que fait le pont.)
 echo  Dans Diapason : Mon studio, puis "Brancher le pont".
 echo.
 "%PY%" pont-asio.py %*
