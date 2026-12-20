@@ -5557,3 +5557,10 @@ h2 .titre-info, h3 .titre-info { font-size: 17px; }
 .ec-flux-plie > summary::before { content: '▸ '; }
 .ec-flux-plie[open] > summary::before { content: '▾ '; }
 .ec-flux-plie > .ec-flux { margin-top: 12px; }
+/* 1.59 · Le beat allégé */
+.drum-style { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.drum-style select { padding: 6px 10px; border-radius: 10px; font: inherit; font-weight: 500; }
+.chord-info { align-self: center; margin-left: 4px; }
+.view-studio:has(.transport:not(.plus-ouvert)) .tabs [data-tab=cover],
+.view-studio:has(.transport:not(.plus-ouvert)) .tabs [data-tab=duo] { display: none; }
+.sp-studio > summary h2 { display: inline; }

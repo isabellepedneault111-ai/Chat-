@@ -60,6 +60,9 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.59', quand: '2026-12-20', titre: 'Le beat, épuré', items: [
+    ['Moins de boutons, mêmes pouvoirs', ['Les 14 styles de batterie tiennent dans un menu « Style ». Les explications sont dans les ⓘ et dans les bulles des onglets. Pochette et Scène apparaissent avec « Plus ▾ », comme le tempo tapé, la transposition, la lampe et le métronome.']],
+  ] },
   { v: '1.58', quand: '2026-12-20', titre: 'Moins de texte, plus de gestes', items: [
     ['Les explications passent dans le ⓘ', ['Les longs paragraphes sous les titres sont rangés dans un petit ⓘ : on le survole (ou on le touche) pour lire. Les titres disent simplement où on est : Calendrier, Jouer, Mon studio, Paroles…']],
     ['Un bouton, une action', ['Plus de doublons : le voyant en haut s’appelle « Branché » (et non plus Studio), l’onglet du beat « Le beat » (et non plus Jouer dans Jouer), un seul « Détecter mon matériel » (il montre aussi tout ce que l’ordi voit), une seule rangée d’onglets dans Jouer, un seul « Nouvelle chanson », un seul chemin vers la cathédrale depuis le labo.']],

@@ -122,7 +122,7 @@ function scheduler() {
 }
 // Ce que fait chaque onglet de Jouer, en une ligne (sous la barre d'onglets).
 const SENS_ONGLETS = {
-  beat: 'Beat : la batterie et les accords qui tournent. ▶ en haut lance, ■ arrête.',
+  beat: 'Grille : la batterie et les accords qui tournent. ▶ en haut lance, ■ arrête.',
   chanson: 'Nos chansons : une chanson entière, ses parties et leurs accords, et les idées du mur qui lui appartiennent.',
   voix: 'Mes prises : ce que ● Prise sur la boucle a enregistré ici, par-dessus la boucle. À réécouter, à garder au mur.',
   cover: 'Pochette : l’image de la chanson.',
@@ -167,6 +167,7 @@ export default {
   mount(el) {
     surJouer = true;
     let tab = (location.hash.match(/[?&]tab=(\w+)/) || [])[1] || store.get('studioTab', 'beat');
+    if (!location.hash.includes('tab=') && ['cover', 'duo'].includes(tab) && !store.get('studioPlus', false)) tab = 'beat';
     el.innerHTML = `
       <div class="mod-head">
         <div>
@@ -184,24 +185,24 @@ export default {
         <label class="field"><span>Accords</span><select data-in="prog" aria-label="Progression d’accords"></select></label>
         ${lampeHTML()}
         <button class="rec-btn" data-act="rec" aria-label="Enregistrer une prise de voix sur la boucle" title="Ta voix (ou ton instrument) par-dessus la boucle, rangée dans Mes prises. Pour tout enregistrer d’un coup : ● Enregistrer, en haut.">● Prise sur la boucle</button>${metroHTML({ tempoFixe: S.bpm })}
-        <button class="btn small st-plus-b" data-act="plusreglages" aria-expanded="false">Plus de réglages</button>
+        <button class="btn small st-plus-b" data-act="plusreglages" aria-expanded="false" data-bulle="Tape le tempo, transposer, la lampe, le métronome, la pochette et la scène.">Plus ▾</button>
       </div>
       <div class="fond-bar" hidden></div>
       <div class="chord-row"></div>
       <div class="panel grille-editeur" hidden></div>
       <div class="tabs" role="tablist">
-        <button role="tab" data-tab="beat">Beat</button>
+        <button role="tab" data-tab="beat">Grille</button>
         <button role="tab" data-tab="chanson">Nos chansons</button>
         <button role="tab" data-tab="voix">Mes prises</button>
         <button role="tab" data-tab="cover">Pochette</button>
         <button role="tab" data-tab="duo">Scène</button>
         <button role="tab" data-tab="instrument">Mon instrument</button>
       </div>
-      <p class="tab-sens"></p>
       <div class="tab-body"></div>`;
 
     const q = (s) => el.querySelector(s);
-    if (store.get('studioPlus', false)) { q('.transport')?.classList.add('plus-ouvert'); const b = q('[data-act=plusreglages]'); if (b) { b.textContent = 'Moins de réglages'; b.setAttribute('aria-expanded', 'true'); } }
+    el.querySelectorAll('.tabs [data-tab]').forEach((b) => { b.dataset.bulle = SENS_ONGLETS[b.dataset.tab] || ''; });
+    if (store.get('studioPlus', false)) { q('.transport')?.classList.add('plus-ouvert'); const b = q('[data-act=plusreglages]'); if (b) { b.textContent = 'Moins ▴'; b.setAttribute('aria-expanded', 'true'); } }
     let kb = null;
     let disposeTab = () => {};
 
@@ -227,7 +228,7 @@ export default {
           <button class="btn small" data-act="fond-off" aria-label="Retirer la boucle du fond">✕ Retirer</button>`; } }
       const marques = progression().marques || []; const popOuvert = q('.ch-pop');
       q('.chord-row').innerHTML = accords().map((c, i) => `<div class="chord ${marques[i] ? 'ch-debut' : ''}" data-i="${i}"><small>${marques[i] ? `<b class="ch-marque">${esc(marques[i])}</b> · ` : ''}${tempsDe(c) === 4 ? '1 mesure' : tempsDe(c) === 8 ? '2 mesures' : `${tempsDe(c)} temps`}</small><b>${chordName(mod12(S.key + c[0]), c[1])}</b>${clavierDe(mod12(S.key + c[0]), c[1], { compact: true })}</div>`).join('')
-        + `<button class="btn small chord-edit" data-act="editer">✎ Mes propres accords</button><p class="chord-note muted">Touche un accord pour le changer. ${progression().note || ''}</p>
+        + `<button class="btn small chord-edit" data-act="editer">✎ Mes propres accords</button><span class="titre-info chord-info" tabindex="0" role="img" aria-label="Touche un accord pour le changer." data-bulle="Touche un accord pour le changer. ${esc(progression().note || '')}">ⓘ</span>
         <div class="defi-row"><button class="chip ${S.defis ? 'active' : ''}" data-act="defis">${S.defis ? 'Défis d’impro ✓' : 'Défis d’impro'}</button>${S.defis ? `<p class="defi">${DEFIS_IMPRO[Math.floor(S.loop / 2) % DEFIS_IMPRO.length]}<small>un nouveau défi tous les deux tours</small></p>` : ''}</div>`;
       q('.chord-row').classList.toggle('long', accords().length > 12);
       if (popOuvert) q('.chord-row').appendChild(popOuvert);
@@ -300,7 +301,7 @@ export default {
       if (act === 'fond-off') { arreterFond(); S.fond = null; syncTop(); return; }
       if (act === 'play') { S.playing ? stopPlay() : play(); syncTop(); onScene?.(); }
       if (act === 'rec') toggleRec();
-      if (act === 'plusreglages') { const t = q('.transport'); const o = !t.classList.contains('plus-ouvert'); t.classList.toggle('plus-ouvert', o); store.set('studioPlus', o); const b = e.target.closest('[data-act]'); b.setAttribute('aria-expanded', String(o)); b.textContent = o ? 'Moins de réglages' : 'Plus de réglages'; return; }
+      if (act === 'plusreglages') { const t = q('.transport'); const o = !t.classList.contains('plus-ouvert'); t.classList.toggle('plus-ouvert', o); store.set('studioPlus', o); const b = e.target.closest('[data-act]'); b.setAttribute('aria-expanded', String(o)); b.textContent = o ? 'Moins ▴' : 'Plus ▾'; return; }
       if (act === 'defis') { S.defis = !S.defis; store.set('defisImpro', S.defis); syncTop(); }
       if (act === 'tap') taper();
       // Transposer : toute la grille d'un demi-ton (la tonalité suit) ; le compteur garde le décalage, comme un capo.
@@ -394,7 +395,7 @@ export default {
       kb?.dispose();
       kb = null;
       el.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab));
-      q('.tab-sens').textContent = SENS_ONGLETS[tab] || '';
+
       const body = q('.tab-body');
       if (tab === 'beat') beatTab(body);
       if (tab === 'chanson') chansonTab(body, {
@@ -421,15 +422,15 @@ export default {
       body.innerHTML = `
         <div class="panel">
           <div class="panel-head"><h2>Séquenceur</h2>
-            <div class="chips small">${Object.keys(DRUM_PRESETS).map((n) => `<button class="chip" data-drum="${n}">${n}</button>`).join('')}</div></div>
+            <label class="drum-style"><span>Style</span><select data-drum-sel aria-label="Style de batterie"><option value="">choisir…</option>${Object.keys(DRUM_PRESETS).map((n) => `<option>${n}</option>`).join('')}</select></label></div>
           <div class="seq">${ROWS.map(([r, label]) => `
             <div class="seq-row"><span class="seq-label">${label}</span>
               <div class="seq-cells">${S.grid[r].map((v, i) => `<button class="cell ${v ? 'on' : ''} ${i % 4 === 0 ? 'beat' : ''}" data-cell="${r}:${i}" aria-label="${label}, pas ${i + 1}" aria-pressed="${!!v}"></button>`).join('')}</div>
             </div>`).join('')}</div>
         </div>
-        <details class="panel sp-studio"><summary><h2>Nos sons de batterie</h2><span class="muted small">Remplace un son par le tien : enregistré au micro ou un fichier.</span></summary><div class="sp-host">${sonsPersoHTML()}</div></details>
+        <details class="panel sp-studio"><summary><h2>Nos sons de batterie <span class="titre-info" tabindex="0" role="img" aria-label="Remplace un son par le tien" data-bulle="Remplace un son par le tien : enregistré au micro ou un fichier.">ⓘ</span></h2></summary><div class="sp-host">${sonsPersoHTML()}</div></details>
         <div class="panel">
-          <div class="panel-head"><h2>Où improviser sur le clavier</h2><span class="muted">Les couleurs suivent l’accord qui joue.</span></div>
+          <div class="panel-head"><h2>Où improviser <span class="titre-info" tabindex="0" role="img" aria-label="Les couleurs suivent l’accord qui joue" data-bulle="Les couleurs suivent l’accord qui joue : joue les touches colorées, ça sonne toujours.">ⓘ</span></h2></div>
           <div class="kb-host"></div>
           <details class="kb-plus"><summary>Choisir les couleurs à voir</summary><p class="muted small kb-aide">D’emblée, seulement l’accord qui joue. Coche ce que tu veux ajouter : chaque demande a sa couleur.</p>
           <ul class="kb-legende">${[['safe', 'L’accord qui joue', 'ça sonne à 100 %, toujours. Idéal pour finir une phrase.'], ['scale', 'La pentatonique', 'sûr aussi, impossible de « fausser ». Parfait pour improviser.'], ['gamme', 'Le reste de la gamme', 'bien en passant, moins pour s’y arrêter.'], ['jazz', 'Couleurs jazz', 'la 9e, la 6te, la 7e de l’accord : une note rêveuse, à poser exprès.'], ['blue', 'Notes blues (hors sentier)', 'un frottement voulu, qui « pleure ». Glisse vers une note voisine juste après.'], ['maison', 'La tonique', 'la note « maison » de la tonalité (le point) : on y revient pour conclure.']].map(([k, t, d]) => `<li><label><input type="checkbox" data-voir="${k}" ${voir().has(k) ? 'checked' : ''}><i class="lg-${k}"></i><b>${t}</b> : ${d}</label></li>`).join('')}</ul></details>
@@ -448,9 +449,8 @@ export default {
           if (S.grid[r][+i]) drums[{ k: 'kick', s: 'snare', h: 'hat', c: 'clap' }[r]](audio().currentTime);
           save();
         }
-        const d = e.target.closest('[data-drum]');
-        if (d) { S.grid = parse(DRUM_PRESETS[d.dataset.drum]); save(); relay(); renderTab(); }
       });
+      body.addEventListener('change', (e) => { const v = e.target.matches?.('[data-drum-sel]') && e.target.value; if (v) { S.grid = parse(DRUM_PRESETS[v]); save(); relay(); renderTab(); } });
     }
 
     let safeBar = -1;
