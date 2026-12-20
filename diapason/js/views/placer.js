@@ -129,7 +129,6 @@ export default {
     const voix = espace.connected ? profileOf(espace.me)?.voix || null : null;
     el.innerHTML = `
       <div class="mod-head"><div>
-        <a class="retour-plan" href="#/ecrire">← Écrire</a>
         <p class="eyebrow">Placer mes paroles</p>
         <h1>Tes mots, sur sa musique.</h1>
         <p class="muted">Écris une ligne : le labo compte les syllabes chantées, trouve les accents toniques et te montre plusieurs façons de la poser sur le temps. Écoute chaque version sur la pièce, avec la note à chanter sur chaque syllabe.</p>

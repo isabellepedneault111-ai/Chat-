@@ -49,7 +49,7 @@ const HAUT = [
   ['●', 'Enregistrer', 'Tout enregistrer, sur toutes les pages. Rouge plein = ça enregistre.'],
   ['◉', 'Se lancer', 'Une séance guidée (pas un enregistrement).'],
   ['🎙', 'Micro', 'Ouvre le micro pour que l’app entende ta voix (rien n’est enregistré).'],
-  ['⏚', 'Studio (la prise)', 'Mon studio : ce qui est branché. Le chiffre = appareils actifs.'],
+  ['⏚', 'Branché', 'Ce qui est branché en ce moment. Le chiffre = appareils actifs. Un clic : Mon studio.'],
   ['⌇', 'Filet', 'Garde toujours la dernière minute. Touché, il fige cette minute pour la garder.'],
   ['?', 'Où faire quoi?', 'Cette page.'],
   ['⋯', 'Plus d’outils', 'La taille du texte, l’arbre de l’app, le coffre, pourquoi ça marche.'],

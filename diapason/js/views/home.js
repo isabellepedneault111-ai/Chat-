@@ -253,7 +253,7 @@ export default {
           <p>Objectifs, voix, styles, besoins : chacun le sien, puis notre portrait commun. C’est lui qui nourrit le plan.</p>
           <span class="e1-who">${portraits.map((x) => `<span style="--c:${memberColor(x.m)}" class="${x.ok ? 'ok' : ''}">${esc(x.m)} ${x.ok ? '✓' : '· à faire'}</span>`).join('')}</span>
         </a>` : '';
-      if (!start && !editingVision) { el.innerHTML = lanceurHTML() + head + '<div class="nv-slot"></div>' + cycleHTML() + todayHTML() + nouveautesHTML() + filHTML() + pendantHTML() + etape1 + `<p class="or-vision"><button class="btn ghost" data-h="edit">Ou poser notre vision tout de suite →</button></p>`; return; }
+      if (!start && !editingVision) { el.innerHTML = '<div class="nv-slot"></div>' + lanceurHTML() + cycleHTML() + todayHTML() + nouveautesHTML() + filHTML() + pendantHTML() + etape1 + `<p class="or-vision"><button class="btn ghost" data-h="edit">Ou poser notre vision tout de suite →</button></p>`; return; }
       if (editingVision) { el.innerHTML = head + setupHTML(!!start); return; }
 
       const m = currentMonth();
@@ -271,9 +271,8 @@ export default {
       const v = espace.meta.vision || {};
       if (location.hash.startsWith('#/projet')) { el.innerHTML = projetHTML(mem, v, m, goal, got); return; }
       el.innerHTML = `
-        ${lanceurHTML()}
-        ${head}
         <div class="acc-haut">${listeHTML()}<div class="nv-slot"></div></div>
+        ${lanceurHTML()}
         <details class="acc-plus"${store.get('accPlus', false) ? ' open' : ''}><summary><b>Notre plan et nos rituels</b><span>le mois en cours, la prochaine séance, la carte de la semaine, la lune</span></summary>
         ${carteSemaine}
         <section class="plan-hero">

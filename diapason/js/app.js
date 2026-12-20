@@ -4,6 +4,7 @@ import './telidon-son.js'; // le son de l'app, partagé avec l'écran Telidon (m
 import { $, $$, toast, store } from './ui.js';
 import { MEMBERS } from './duo.js';
 import { bandeauIci } from './ici.js';
+import { legendes } from './legendes.js';
 import { toggleMic, onMicStatus, onPitch } from './audio.js';
 import { MODULES } from './data.js';
 import { POURQUOI, PLAN } from './duo.js';
@@ -130,7 +131,7 @@ const DESC = { '': 'Ce qu’on fait aujourd’hui', projet: 'Notre cap, notre pl
 const NOMS = { '': ['☼', 'Aujourd’hui'], typevoix: ['◐', 'Quel type de voix?'], evasion: ['🗝', 'L’évasion'], calendrier: ['◷', 'Calendrier'], projet: ['✦', 'Notre projet'], bilan: ['↗', 'Notre bilan'], passage: ['☾', 'Nos lunes'],
   carnet: ['▦', 'Le mur'], relais: ['⇄', 'Nos échanges'], coffre: ['✧', 'Le coffre'],
   ecrire: ['✎', 'Écrire'], paroles: ['¶', 'Paroles'], placer: ['↧', 'Placer mes paroles'], jeux: ['✺', 'Le grimoire'], lexique: ['Aa', 'Notre lexique'],
-  studio: ['♪', 'Jouer'], accord: ['♫', 'Ma voix'], oreille: ['◎', 'L’oreille'], chantier: ['⚒', 'Le chantier'], cercle: ['○', 'Le cercle'], labo: ['∿', 'Le labo'], cathedrale: ['✶', 'La cathédrale'], telidon: ['▣', 'Telidon'], materiel: ['⌂', 'Mon studio'] };
+  studio: ['♪', 'Le beat'], accord: ['♫', 'Ma voix'], oreille: ['◎', 'L’oreille'], chantier: ['⚒', 'Le chantier'], cercle: ['○', 'Le cercle'], labo: ['∿', 'Le labo'], cathedrale: ['✶', 'La cathédrale'], telidon: ['▣', 'Telidon'], materiel: ['⌂', 'Mon studio'] };
 const NOMS_FAM = { projet: 'Le cap et le plan', depart: 'Notre point de départ', ames: 'Nos deux âmes' };
 const lieuDe = (id) => Object.keys(LIEUX).find((k) => LIEUX[k].pages.includes(id) || (LIEUX[k].plus || []).includes(id) || LIEUX[k].aussi.includes(id)) || null;
 const view = $('#view');
@@ -221,7 +222,8 @@ async function route() {
   setTimeout(() => host.classList.remove('entering'), 900);
   montéeHorsLigne = !espace.connected; // une page montée avant que l'espace arrive sera redessinée à son arrivée
   cleanup = v.mount(host) || null;
-  bandeauIci(v.id, host); // « Ici, tu peux » : les trois gestes de la page
+  bandeauIci(v.id, host); // les gestes de la page, en gros boutons, quand ils sont loin dans la page
+  legendes(host); // les explications deviennent des bulles (ⓘ au survol) : moins de texte à l'écran
   const ap = APPUIS[ici === 'projet' ? 'projet' : v.id];
   if (ap) { const f = document.createElement('p'); f.className = 'appui'; f.innerHTML = `<span>Pourquoi :</span> ${ap[0]} <cite>${ap[1]}</cite>`; view.appendChild(f); }
   const group = lieu || v.id;

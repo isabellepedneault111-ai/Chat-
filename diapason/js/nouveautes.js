@@ -60,6 +60,12 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.58', quand: '2026-12-20', titre: 'Moins de texte, plus de gestes', items: [
+    ['Les explications passent dans le ⓘ', ['Les longs paragraphes sous les titres sont rangés dans un petit ⓘ : on le survole (ou on le touche) pour lire. Les titres disent simplement où on est : Calendrier, Jouer, Mon studio, Paroles…']],
+    ['Un bouton, une action', ['Plus de doublons : le voyant en haut s’appelle « Branché » (et non plus Studio), l’onglet du beat « Le beat » (et non plus Jouer dans Jouer), un seul « Détecter mon matériel » (il montre aussi tout ce que l’ordi voit), une seule rangée d’onglets dans Jouer, un seul « Nouvelle chanson », un seul chemin vers la cathédrale depuis le labo.']],
+    ['Écrire, plus calme', ['Le journal d’abord. « Écrire sur le beat » est replié : un clic l’ouvre.']],
+    ['L’accueil', ['Ce qui est à faire et ce que l’autre a ajouté, tout en haut.']],
+  ] },
   { v: '1.57', quand: '2026-12-20', titre: 'Le grand ménage', items: [
     ['Un menu par verbes', ['Commencer, Jouer, Écrire, Retrouver, Apprendre, Se relier. Chaque lieu montre ses pages principales ; les autres sont dans « Plus », chacune avec ce qu’on y fait. Se lancer (la séance guidée) et ● Enregistrer sont des gestes, toujours en haut.']],
     ['Chaque lieu a sa couleur', ['Jouer en framboise, Écrire en bleu, Retrouver en vert, Apprendre en violet, Se relier en orange : on sait où on est d’un coup d’œil.']],

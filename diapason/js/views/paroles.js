@@ -100,7 +100,7 @@ export default {
     function renderEditor() {
       const ed = el.querySelector('.editor');
       if (!song) {
-        ed.innerHTML = `<div class="panel editor-empty"><h2>Choisis une chanson ou commence-en une.</h2><p class="muted">Astuce : écris d’abord le refrain. C’est la phrase que tout le monde va chanter.</p><button class="btn primary" data-p="new">Nouvelle chanson</button></div>`;
+        ed.innerHTML = `<div class="panel editor-empty"><h2>Choisis une chanson, ou clique « Nouvelle chanson ».</h2><p class="muted">Astuce : écris d’abord le refrain. C’est la phrase que tout le monde va chanter.</p></div>`;
         return;
       }
       ed.innerHTML = `

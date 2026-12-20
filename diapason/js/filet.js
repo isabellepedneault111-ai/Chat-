@@ -59,7 +59,7 @@ export function installerFilet() {
   ref.after(bouton);
   // Juste avant le filet : la prise, la porte de Mon matériel. Tout ce que Frog branche s'y trouve, en un geste.
   const prise = document.createElement('a'); prise.className = 'icon-btn prise-btn'; prise.id = 'priseBtn'; prise.href = '#/materiel';
-  prise.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg><small class="prise-n"></small><span class="ib-nom">Studio</span>';
+  prise.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg><small class="prise-n"></small><span class="ib-nom">Branché</span>';
   bouton.before(prise);
   const majPrise = () => { const n = appareils().filter((x) => x.k !== 'app' && x.branche && x.actif).length; prise.querySelector('.prise-n').textContent = n || ''; prise.classList.toggle('on', n > 0);
     const t = n ? `Mon studio : ${n} appareil${n > 1 ? 's' : ''} branché${n > 1 ? 's' : ''} et actif${n > 1 ? 's' : ''}` : 'Mon studio : brancher et placer ton matériel'; prise.dataset.tip = t; prise.setAttribute('aria-label', t); };

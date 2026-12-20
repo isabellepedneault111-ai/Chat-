@@ -25,28 +25,17 @@ export function lanceurHTML() {
 
 // Les trois gestes de chaque page principale.
 const ICI = {
-  studio: [{ t: '▶ Lancer le beat', touche: '[data-act=play]' }, { t: 'Changer le rythme (la grille)', touche: '[data-saut=beat]' }, { t: '● Enregistrer', touche: '#enrBtn' }],
-  telidon: [{ t: 'Faire réagir l’image (groove)', touche: '[data-tl=groove]' }, { t: 'Ouvrir le micro', touche: '[data-tl=micro]' }, { t: 'Plein écran', touche: '[data-tl=plein]' }],
-  materiel: [{ t: 'Brancher la Xone (le pont)', voir: '.m-pont' }, { t: 'Détecter mon matériel', touche: '[data-m=detecter]' }, { t: '● Enregistrer', touche: '#enrBtn' }],
-  cercle: [{ t: 'Choisir une activité (commence par la première)' }, { t: 'La lancer : suivez le rythme ensemble' }, { t: '● Enregistrer', touche: '#enrBtn' }],
-  carnet: [{ t: 'Écouter et lire ce qu’on a gardé' }, { t: 'Ajouter une idée : texte, son, photo' }, { t: 'Faire avancer une idée vers une chanson' }],
-  ecrire: [{ t: 'Écrire librement dans le journal' }, { t: 'Piger une carte pour partir', touche: '[data-e=piger]' }, { t: 'Tout est gardé dans Nos idées', va: '#/carnet' }],
-  oreille: [{ t: 'Déposer un fichier son (ou un bout du filet)' }, { t: 'Lire son tempo, sa tonalité, ses accords' }, { t: 'Jouer ou chanter par-dessus' }],
-  cathedrale: [{ t: 'Jouer ou choisir des accords' }, { t: 'Changer les nombres : l’orchestre change' }, { t: '● Enregistrer ce qui sort', touche: '#enrBtn' }],
-  accord: [{ t: 'Choisir un exercice (pastilles ci-dessous)' }, { t: 'Jouer au piano ou au clavier MIDI' }, { t: 'Chanter : l’app suit ta justesse' }],
-  relais: [{ t: 'Lancer un son ou un mot à l’autre' }, { t: 'Répondre par-dessus ce qu’il t’a lancé' }, { t: 'Vos fils se tressent avec le temps' }],
-  calendrier: [{ t: 'Proposer une plage pour se voir' }, { t: 'Accepter celle de l’autre' }, { t: 'Retrouver nos prochaines rencontres' }],
-  chantier: [{ t: 'Choisir la chanson à réviser' }, { t: 'L’écouter et commenter à la seconde (écrit ou vocal)' }, { t: 'Garder ce qui reste à faire' }],
-  typevoix: [{ t: '1. Écouter la chanson' }, { t: '2. La chanter (le micro écoute)' }, { t: '3. Dire si c’était facile : ton type de voix' }],
+  // Seulement là où le geste principal est loin dans la page (ailleurs, son bouton est déjà sous le titre : pas de doublon).
 };
 
 // Ajoute « Ici, tu peux » en haut d'une page principale (rien sur les autres).
 export function bandeauIci(id, host) {
-  const L = ICI[id]; if (!L) return;
+  // Les gestes de la page, en gros boutons, juste sous le titre (1.58) : rien que ce qu'on peut faire, pas de phrase.
+  const L = (ICI[id] || []).filter((x) => x.touche || x.voir || x.va); if (!L.length) return;
   const b = document.createElement('nav'); b.className = 'ici'; b.setAttribute('aria-label', 'Ce que tu peux faire ici');
-  b.innerHTML = `<span class="ici-k">Ici, tu peux :</span>${L.map((x, i) => (x.touche || x.voir || x.va ? `<button type="button" class="ici-b" data-ici="${i}">${esc(x.t)}</button>` : `<span class="ici-t">${esc(x.t)}</span>`)).join('<span class="ici-sep" aria-hidden="true">→</span>')}`;
-  b.addEventListener('click', (e) => { const k = e.target.closest('[data-ici]')?.dataset.ici; if (k != null) agir(L[+k], host); });
-  host.prepend(b);
+  b.innerHTML = L.map((x, i) => `<button type="button" class="ici-b${i === 0 ? ' prem' : ''}" data-ici="${ICI[id].indexOf(x)}">${esc(x.t)}</button>`).join('');
+  b.addEventListener('click', (e) => { const k = e.target.closest('[data-ici]')?.dataset.ici; if (k != null) agir(ICI[id][+k], host); });
+  const tete = host.querySelector('.mod-head'); if (tete) tete.after(b); else host.prepend(b);
 }
 
 function agir(x, host) {

@@ -48,7 +48,7 @@ const CHAPITRES = (autre) => [
   ] },
   { ch: 'Écrire', t: 'Les mots, et le relais', d: 'Écrire seul, écrire sur le beat, et se renvoyer la balle.', etapes: [
     { r: '#/ecrire', s: '.ec-chemins', t: 'Les chemins de l’écriture', d: 'Une séance d’atelier guidée (25 min), le grimoire (cartes, cadavre exquis), placer des paroles sur une pièce de Frog, sculpter nos paroles (syllabes, rimes), partir dans une ambiance.' },
-    { r: '#/ecrire', s: '.ec-flux', t: 'Écrire sur le beat', d: 'Comme en studio : la musique joue, on chante des sons sans mots (le mumble), on réécoute, puis on écrit des mots qui gardent ce rythme. Double-clique un mot n’importe où : ses rimes et ses synonymes.' },
+    { r: '#/ecrire', s: '.ec-flux-plie', t: 'Écrire sur le beat', d: 'Comme en studio : la musique joue, on chante des sons sans mots (le mumble), on réécoute, puis on écrit des mots qui gardent ce rythme. Double-clique un mot n’importe où : ses rimes et ses synonymes.' },
     { r: '#/relais', s: '.rl-launch', t: 'Le relais', d: `Un son lancé à ${autre}, qui répond par-dessus. Couche après couche, à distance, la pièce se construit à deux.`, fil: 'Et quand on veut sortir des sentiers : le labo.' },
   ] },
   { ch: 'Le labo', t: 'Quand un rythme devient une note', d: 'Le labo part d’un fait physique : un rythme qu’on accélère au-delà de vingt battements par seconde, l’oreille l’entend comme une note. Les rapports entre rythmes deviennent alors des accords.', etapes: [

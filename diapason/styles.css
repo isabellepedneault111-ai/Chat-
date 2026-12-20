@@ -5537,3 +5537,23 @@ main.view { background-image: var(--motif, none); background-attachment: fixed; 
 .te-b .btn:not(.primary) { background: transparent; color: #fff; border-color: #6b6255; }
 .lanceur-tour { margin-left: 8px; vertical-align: middle; padding: 5px 11px; border-radius: 999px; border: 1.5px solid var(--ink); background: transparent; font-weight: 700; font-size: .85rem; font-family: inherit; font-family: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .te-trou, .te-bulle { transition: none; } }
+
+/* 1.58 — Une page = un titre court, puis ce qu'on fait. Plus d'étiquette, de paragraphe d'explication ni de « Pourquoi »
+   (tout ça reste dans « ? Où faire quoi »). */
+.mod-head .eyebrow, .mod-head p.muted, .mod-head .muted.small { display: none !important; }
+.mod-head { margin-bottom: 14px; }
+.mod-head h1 { font-size: clamp(1.9rem, 4.2vw, 3rem); margin-bottom: 4px; }
+.appui { display: none !important; }
+.ici { background: none; border: 0; border-left: 0; padding: 0; gap: 10px; margin: 0 0 18px; }
+.ici-b { padding: 11px 18px; font-size: 1.02rem; border-width: 2px; }
+.ici-b.prem { background: var(--lieu, #1b1916); border-color: var(--lieu, #1b1916); color: #fff; }
+/* Le ⓘ : l'explication au survol (ou au toucher) */
+.titre-info { display: inline-grid; place-items: center; width: .62em; height: .62em; margin-left: .25em; vertical-align: .32em; font: 700 max(15px, .42em)/1 "Atkinson Hyperlegible", sans-serif; color: var(--muted); border-radius: 50%; cursor: help; }
+.titre-info:hover, .titre-info:focus-visible { color: var(--lieu, var(--ink)); outline: none; }
+h2 .titre-info, h3 .titre-info { font-size: 17px; }
+.ec-flux-plie { margin: 18px 0; }
+.ec-flux-plie > summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; padding: 10px 14px; border: 2px solid currentColor; border-radius: 999px; display: inline-block; list-style: none; }
+.ec-flux-plie > summary::-webkit-details-marker { display: none; }
+.ec-flux-plie > summary::before { content: '▸ '; }
+.ec-flux-plie[open] > summary::before { content: '▾ '; }
+.ec-flux-plie > .ec-flux { margin-top: 12px; }

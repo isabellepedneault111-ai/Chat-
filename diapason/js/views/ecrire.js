@@ -38,8 +38,6 @@ const inviteDu = (d = new Date()) => INVITES[Math.floor(d.getTime() / 864e5) % I
 const CHEMINS = [
   ['atelier', 'Une séance d’atelier', '25 min guidées : délier, écrire par les sens, une contrainte, garder ce qui brille.'],
   ['jeux', 'Le grimoire', 'Notre champ de mots, une carte tirée, le cadavre exquis.'],
-  ['placer', 'Placer mes paroles', 'Sur une pièce de Frog : où mettre les accents, combien de syllabes, quelle note chanter.'],
-  ['paroles', 'Nos paroles', 'Sculpter les textes pour qu’ils se chantent : syllabes, rimes.'],
 ];
 
 export default {
@@ -126,7 +124,7 @@ export default {
           <p class="mo-astuce">Double-clique un mot : ses rimes (de la plus riche à la plus simple) et ses synonymes.</p>
           <div class="ec-row"><button class="btn primary" data-e="save">Dans le journal</button><span class="muted small">${esc((espace.meta.members || MEMBERS).find((m) => m !== espace.me) || '')} le verra en ouvrant l’app.</span></div>
         </section>
-        <section class="ec-flux">
+        <details class="ec-flux-plie"><summary>Écrire sur le beat (flux et mumble)</summary><section class="ec-flux">
           <div class="ec-flux-head">
             <h2>Écrire sur le beat</h2>
             <p>Pour trouver la mélodie avant les mots, comme en studio : <b>1.</b> la musique joue, tu chantes des sons sans mots (le <b>mumble</b>) ; <b>2.</b> tu réécoutes : certains sons ressemblent déjà à des mots ; <b>3.</b> tu écris de vrais mots qui gardent ce rythme. Pour poser une ligne déjà écrite sur la musique : <a href="#/placer">Placer mes paroles →</a></p>
@@ -146,7 +144,7 @@ export default {
           <div class="flux-yaourt"></div>
           <div class="ec-row"><button class="btn" data-e="flux-save">Dans le journal</button><span class="muted small">Le texte et le mumble partent ensemble : ${esc((espace.meta.members || MEMBERS).find((m) => m !== espace.me) || '')} pourra chanter dessus.</span></div>
           <p class="flux-src">Pourquoi : l’écriture en flux contourne le censeur intérieur (Elbow 1973) ; chanter la mélodie et le rythme avant les mots est la méthode de nombreux auteurs-compositeurs (Pattison 2009) ; écrire ce qu’on ressent aide à le traverser (Pennebaker et Beall 1986).</p>
-        </section>
+        </section></details>
         <div class="ec-list"></div>
         <section class="panel ec-idees" id="idees-flip">
           <h2>Nos idées pour le labo</h2>
@@ -156,7 +154,7 @@ export default {
         </section>`;
       stopGroove?.(); stopGroove = bindGroove(el);
       // Venue de l'oreille : la boucle est déjà choisie et prête.
-      if (window.__flipFond) { el.querySelector('[data-e=sur]').dispatchEvent(new Event('change', { bubbles: true })); el.querySelector('.ec-flux').scrollIntoView({ block: 'start' }); }
+      if (window.__flipFond) { el.querySelector('[data-e=sur]').dispatchEvent(new Event('change', { bubbles: true })); el.querySelector('.ec-flux-plie').open = true; el.querySelector('.ec-flux').scrollIntoView({ block: 'start' }); }
       list(true); idees();
     }
     // La liste de nos idées pour améliorer l’app.

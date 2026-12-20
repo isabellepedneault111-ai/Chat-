@@ -45,8 +45,7 @@ export default {
         <p class="muted">Ta pièce, tes meubles, tes appareils à leur place, à leur couleur, à leur taille. Ce que l’ordinateur voit (claviers, table de mixage, interface, micros) arrive tout seul, et se retire d’un geste ; les micros virtuels (Teams, Zoom…) sont seulement proposés. le reste (enceintes, guitares, platines, ce qui passe par la table) s’ajoute à la main. Coche ce qui joue aujourd’hui : le filet l’écoute.</p>
       </div></div>
       <section class="panel m-barre">
-        <button class="btn primary" data-m="detecter">Détecter mon matériel</button>
-        <button class="btn" data-m="tout">Tout ce que l’ordi voit</button>
+        <button class="btn primary" data-m="detecter" data-bulle="Cherche tout ce qui est branché (micros, cartes de son, MIDI) et en montre la liste complète.">Détecter mon matériel</button>
         <button class="btn" data-m="ajout">+ Un appareil</button>
         <label class="m-sel"><span>+ Un meuble</span><select data-m="meuble" aria-label="Ajouter un meuble ou un élément de décor"><option value="">choisir…</option>${Object.entries(MEUBLES).map(([k, [l]]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
         <button class="btn" data-m="piece">Ma pièce</button>
@@ -101,8 +100,8 @@ export default {
     }
     // La case « partager mon studio » et l’accès au studio de l’autre.
     function rendrePartage() {
-      const p = piece(); const chez = profileOf(autre)?.studio;
-      q('.m-partage').innerHTML = espace.connected ? `<label class="check"><input type="checkbox" data-p="partage" ${p.partage ? 'checked' : ''}> <b>Montrer mon studio à ${esc(autre)}</b> : il apparaît dans « Notre projet », à côté du sien (la pièce, les meubles, les appareils et leurs photos). Chacun garde son propre studio.</label>${profileOf(espace.me)?.studioPhoto ? `<label class="check"><input type="checkbox" data-p="partagephoto" ${profileOf(espace.me)?.studioPhotoPartagee !== false ? 'checked' : ''}> et la photo de la pièce</label>` : ''}${chez ? ` <a class="btn small" href="#/materiel?chez=${encodeURIComponent(autre)}">Voir le studio de ${esc(autre)} →</a>` : ''}` : '<p class="muted small">Connecte-toi à votre espace pour montrer ton studio à l’autre.</p>';
+      const p = piece();
+      q('.m-partage').innerHTML = espace.connected ? `<label class="check"><input type="checkbox" data-p="partage" ${p.partage ? 'checked' : ''}> <b>Montrer mon studio à ${esc(autre)}</b> : il apparaît dans « Notre projet », à côté du sien (la pièce, les meubles, les appareils et leurs photos). Chacun garde son propre studio.</label>${profileOf(espace.me)?.studioPhoto ? `<label class="check"><input type="checkbox" data-p="partagephoto" ${profileOf(espace.me)?.studioPhotoPartagee !== false ? 'checked' : ''}> et la photo de la pièce</label>` : ''}` : '<p class="muted small">Connecte-toi à votre espace pour montrer ton studio à l’autre.</p>';
     }
 
     // ---------- La pièce ----------
@@ -338,11 +337,11 @@ export default {
       if (e.target.closest('[data-p=sansphoto]')) { reglerPiece({ photo: null }); if (espace.connected) saveProfile(() => ({ studioPhoto: null })).then(rendrePiece).catch(() => {}); rendrePiece(); return; }
       const a = e.target.closest('[data-m]')?.dataset.m; if (!a || e.target.tagName === 'SELECT') return;
       if (a === 'detecter') { const l = await detecter({ demander: true }); toast(`${l.filter((x) => x.branche && x.k !== 'app').length} appareil(s) trouvé(s).`); }
-      if (a === 'tout') {
+      if (a === 'detecter' || a === 'tout') {
         const t = q('.m-tout'); t.hidden = false; t.innerHTML = '<p class="muted">J’ouvre chaque entrée un instant pour compter ses voies…</p>';
         const inv = await inventaire(); const e2 = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const vraies = inv.audio.filter((x) => !x.doublon);
-        t.innerHTML = `<h3>Tout ce que l’ordi voit</h3>
+        t.innerHTML = `<h3>Ce que l’ordi voit <button class="btn small" data-m="cacher" aria-label="Fermer la liste">✕</button></h3>
           <p class="small"><b>Entrées audio (${vraies.length})</b></p>
           <ul class="m-tout-l">${inv.audio.map((x) => `<li${x.doublon ? ' class="muted"' : ''}><b>${e2(x.label)}</b> · ${x.canaux ? `${x.canaux} voie${x.canaux > 1 ? 's' : ''}` : 'voies inconnues'} · <i>${x.statut}</i>${x.statut === 'écarté' ? ` <button class="btn small" data-remettre="${e2(x.k)}">Remettre</button>` : ''}${x.statut === 'proposé' ? ` <button class="btn small" data-prendre="${e2(x.k)}">Le prendre</button>` : ''}</li>`).join('') || '<li>Aucune entrée audio.</li>'}</ul>
           ${inv.paires.length ? `<p class="small">Entrées à plus de 2 voies : chaque paire est maintenant sa propre entrée dans le studio (${inv.paires.map(e2).join(', ')}).</p>` : ''}
@@ -351,6 +350,7 @@ export default {
           <p class="muted small">Un navigateur ne voit que les entrées que Windows ou macOS lui donnent, jamais l’ASIO. S’il manque une entrée de ta console ou de ta carte de son, c’est dans le panneau Son de l’ordi (onglet Enregistrement) ou dans le panneau de son pilote qu’on la fait apparaître ; elle arrive ensuite ici toute seule.</p>`;
         return;
       }
+      if (a === 'cacher') { q('.m-tout').hidden = true; return; }
       if (a === 'ajout') { const fo = q('.m-ajout'); fo.hidden = !fo.hidden; if (!fo.hidden) fo.nom.focus(); }
       if (a === 'piece') { const p = q('.m-piece'); p.hidden = !p.hidden; e.target.classList.toggle('on', !p.hidden); }
       if (a === 'tendre') { try { await tendre(); } catch (err) { toast(err.message); } }

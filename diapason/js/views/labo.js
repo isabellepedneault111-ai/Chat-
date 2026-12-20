@@ -74,7 +74,6 @@ export default {
           <p class="eyebrow">Le labo · rythme ↔ note</p>
           <h1>Accélère un rythme… jusqu’à ce qu’il chante</h1>
           <p class="muted">Chaque bosse d’un disque est un clic. Au-delà de ~20 clics par seconde, ton cerveau entend une <em>note</em>.</p>
-          <p><a class="btn small" href="#/cathedrale?du-labo">La cathédrale : tout un orchestre à partir de ces disques →</a></p>
         </div>
       </div>
       <div class="labo-layout">
