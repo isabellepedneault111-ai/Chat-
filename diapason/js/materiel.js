@@ -197,7 +197,7 @@ function surMidi(e) {
   if (a.son && cmd === 0x90 && vel > 0) notePiano(note, { vel: 0.3 + vel / 200 });
   if (filet.arme && cmd >= 0x80 && cmd <= 0xe0) {
     const c = audio(); filet.midi.push({ t: c.currentTime - Math.max(0, (performance.now() - e.timeStamp) / 1000), d: [...e.data], k });
-    const vieux = c.currentTime - duree() - 2; while (filet.midi.length && filet.midi[0].t < vieux) filet.midi.shift();
+    const vieux = Math.min(c.currentTime - duree() - 2, filet.enr ? filet.enr.debut - 2 : Infinity); while (filet.midi.length && filet.midi[0].t < vieux) filet.midi.shift();
   }
 }
 
@@ -224,7 +224,7 @@ const CODE = `class Filet extends AudioWorkletProcessor {
 }
 registerProcessor('filet', Filet);`;
 // Le filet : tendu ou non, une piste audio par source active, et les notes MIDI de la dernière minute.
-export const filet = { arme: false, pistes: new Map(), midi: [] };
+export const filet = { arme: false, pistes: new Map(), midi: [], enr: null }; // enr : un enregistrement en cours (rien n'est jeté depuis son début)
 let module = null; let muet = null;
 // Ouvre une piste du filet pour une source (le son de l’app ou une entrée audio) : un petit processeur garde en continu les dernières secondes.
 async function piste(k, nom, source, flux = null) {
@@ -232,7 +232,7 @@ async function piste(k, nom, source, flux = null) {
   const node = new AudioWorkletNode(c, 'filet', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
   const an = c.createAnalyser(); an.fftSize = 512;
   const p = { k, nom, morceaux: [], node, source, flux, an };
-  node.port.onmessage = (e) => { p.morceaux.push(e.data); const vieux = c.currentTime - duree() - 1; while (p.morceaux.length && p.morceaux[0].fin < vieux) p.morceaux.shift(); };
+  node.port.onmessage = (e) => { p.morceaux.push(e.data); const vieux = Math.min(c.currentTime - duree() - 1, filet.enr ? filet.enr.debut - 1 : Infinity); while (p.morceaux.length && p.morceaux[0].fin < vieux) p.morceaux.shift(); };
   source.connect(node); source.connect(an); node.connect(muet);
   filet.pistes.set(k, p);
 }
@@ -276,8 +276,9 @@ export function relacher() { [...filet.pistes.values()].forEach(fermer); filet.m
 export const niveau = (k) => { const p = filet.pistes.get(k); if (!p) return -1; const d = new Float32Array(p.an.fftSize); p.an.getFloatTimeDomainData(d); let s = 0; for (const v of d) s += v * v; return Math.sqrt(s / d.length); };
 
 // Une photo de la dernière minute : chaque piste alignée sur la même horloge, et les notes MIDI.
-export function instantane() {
-  const c = audio(); const sr = c.sampleRate; const fin = c.currentTime; const debut = Math.max(fin - duree(), filet.depuis ?? fin - duree());
+export function instantane(depuis = null) {
+  const c = audio(); const sr = c.sampleRate; const fin = c.currentTime;
+  const debut = depuis != null ? Math.max(depuis, filet.depuis ?? depuis) : Math.max(fin - duree(), filet.depuis ?? fin - duree());
   const n = Math.max(1, Math.floor((fin - debut) * sr));
   const pistes = [...filet.pistes.values()].map((p) => {
     const d = new Float32Array(n);
@@ -288,6 +289,23 @@ export function instantane() {
   const noms = Object.fromEntries(appareils().map((a) => [a.k, a.nom]));
   return { sr, duree: n / sr, pistes, midi, noms };
 }
+
+// ---------- Enregistrer (le gros bouton rouge) ----------
+// Un enregistrement, c'est le filet qui ne jette plus rien depuis le début : toutes les sources actives, chacune sur
+// sa piste, jusqu'à 15 minutes. S'il n'y a aucune entrée active, on active celles qui sont branchées (le micro).
+export const ENR_MAX = 15 * 60;
+export async function demarrerEnregistrement() {
+  if (!appareils().some((a) => a.k !== 'app' && a.actif && a.audio)) {
+    await detecter({ demander: true });
+    appareils().filter((a) => a.k !== 'app' && a.audio && a.branche).forEach((a) => regler(a.k, { actif: true }));
+  }
+  if (!filet.arme) await tendre(); else await majPistes();
+  filet.enr = { debut: audio().currentTime }; signaler();
+  return [...filet.pistes.values()].map((p) => p.nom);
+}
+// Arrête l'enregistrement : rend le moment de son début (pour le figer).
+export function arreterEnregistrement() { const d = filet.enr?.debut ?? null; filet.enr = null; signaler(); return d; }
+export const dureeEnregistrement = () => (filet.enr ? audio().currentTime - filet.enr.debut : 0);
 
 // Le fichier MIDI standard (format 0, 960 tics par noire, au tempo donné), pour l'ouvrir dans n'importe quel logiciel.
 export function fichierMidi(evts, bpm = 60) {

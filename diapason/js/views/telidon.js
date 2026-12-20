@@ -442,6 +442,16 @@ export default {
       groove = setInterval(() => { while (prochain < c.currentTime + 0.25) { const q = n % 8; const m = Math.floor(n / 8) % 4; if (q === 0 || q === 3 || q === 5) kk(prochain, 0.9); if (q === 2 || q === 6) sn(prochain, 0.6); ht(prochain, q % 2 ? 0.2 : 0.35); if (q % 2 === 0) bass(440 * 2 ** ((basse[m] - 69) / 12), prochain, d * 1.6, 0.5); prochain += d; n++; } }, 30);
       b.setAttribute('aria-pressed', 'true'); b.textContent = 'Arrêter le groove';
     }
+    // Notre son, venu du filet ou d'un enregistrement : il joue en boucle et l'écran le dessine.
+    let nous = null;
+    const venu = window.__flipTelidon; window.__flipTelidon = null;
+    if (venu?.buf) {
+      audio(); nous = c.createBufferSource(); nous.buffer = venu.buf; nous.loop = true; nous.connect(finalOut()); nous.start();
+      const bt = document.createElement('button'); bt.className = 'btn primary'; bt.dataset.tl = 'nous'; bt.textContent = `Arrêter « ${venu.nom} »`;
+      el.querySelector('.tl-rangee').append(bt); toast(`« ${venu.nom} » joue en boucle : Telidon le dessine.`);
+    }
+    const arreterNous = () => { try { nous?.stop(); } catch { /* fini */ } nous = null; el.querySelector('[data-tl=nous]')?.remove(); };
+    el.addEventListener('click', (e) => { if (e.target.closest('[data-tl=nous]')) arreterNous(); });
     // Dans la fenêtre du projecteur : toucher l'image passe en plein écran.
     if (projo) $('.tl-ecran').addEventListener('click', () => ouvrir());
 
@@ -493,7 +503,7 @@ export default {
     });
 
     return () => {
-      cancelAnimationFrame(raf); fermer(); clearTimeout(PJ.t);
+      cancelAnimationFrame(raf); fermer(); clearTimeout(PJ.t); arreterNous();
       removeEventListener('keydown', touche, true); removeEventListener('resize', redim); document.removeEventListener('fullscreenchange', sortiePlein);
       offMic(); offPitch(); offNotes(); clearInterval(minBonjour); canalTelidon?.removeEventListener('message', recoit); if (groove) clearInterval(groove); document.body.classList.remove('tl-seul');
       try { pontSrc?.disconnect(anPont); } catch { /* rien */ }

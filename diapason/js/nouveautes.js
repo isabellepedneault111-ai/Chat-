@@ -60,6 +60,10 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.50', quand: '2026-12-20', titre: 'Enregistrer : un seul bouton rouge', items: [
+    ['● Enregistrer, toujours en haut', ['Sur toutes les pages, en haut : « ● Enregistrer ». Un clic enregistre tout ce qui joue (le son de l’app, le micro, le studio, chaque voie du pont), chaque source sur sa piste, jusqu’à 15 minutes. Un clic sur « Arrêter » et l’enregistrement s’ouvre.']],
+    ['Ce que tu peux faire avec ton son', ['Après l’enregistrement (ou en touchant le filet), des cartes claires : le garder au mur, le voir en Telidon (il joue en boucle et l’écran le dessine), trouver ses accords, en faire une cathédrale, le télécharger, ou ses pistes séparées.']],
+  ] },
   { v: '1.49', quand: '2026-12-20', titre: 'Le pont ASIO : toutes les voies de la console', items: [
     ['Le pont', ['Un navigateur ne voit jamais l’ASIO, et Chrome ne prend que 2 voies par entrée. Le pont, un petit programme à lancer sur l’ordi du studio (Mon studio > Le pont ASIO : un lanceur à double-cliquer), lit toutes les voies de la console (les 10 de la Xone:4D) et les donne à Diapason. Il n’écoute que sur cet ordinateur et refuse tout autre site.']],
     ['Chaque voie, une entrée', ['Branché, chaque voie devient une entrée du studio, active d’office, avec son témoin. Le filet garde chacune sur sa propre piste (et « Pistes séparées » en fait un WAV par voie). Telidon entend toutes les voies mélangées.']],

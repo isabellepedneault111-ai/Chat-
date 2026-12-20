@@ -3,7 +3,7 @@
 // puis on le garde au mur, on l'envoie à L'oreille ou on le télécharge (WAV pour le son, MIDI pour les notes).
 import { audio } from './audio.js';
 import { toast, store } from './ui.js';
-import { filet, tendre, relacher, instantane, fichierMidi, onMateriel, duree, dureeTexte, garde, appareils } from './materiel.js';
+import { filet, tendre, relacher, instantane, fichierMidi, onMateriel, duree, dureeTexte, garde, appareils, demarrerEnregistrement, arreterEnregistrement, dureeEnregistrement, ENR_MAX } from './materiel.js';
 import { wav } from './oreille.js';
 import { espace, saveEntry, uploadAudio } from './espace.js';
 import { notePiano, prechargerSons } from './sampler.js';
@@ -39,6 +39,21 @@ function remplir() {
 // Installe le filet à côté du micro : tendu, il garde en continu la dernière minute, pour ne jamais perdre une bonne prise.
 export function installerFilet() {
   const ref = document.getElementById('micBtn'); if (!ref || bouton) return;
+  // Le gros bouton rouge : toujours en haut, sur toutes les pages. Un clic enregistre tout ce qui joue, un clic arrête.
+  const enr = document.createElement('button'); enr.type = 'button'; enr.className = 'enr-btn'; enr.id = 'enrBtn';
+  const majEnr = () => { const on = !!filet.enr; enr.classList.toggle('on', on); enr.setAttribute('aria-pressed', String(on)); enr.innerHTML = on ? `<i></i>Arrêter <span class="mono">${sec(dureeEnregistrement())}</span>` : '<i></i>Enregistrer'; enr.dataset.tip = on ? 'Arrêter l’enregistrement, puis l’écouter et le garder' : 'Enregistrer tout ce qui joue (le son de l’app, le micro, le studio), chaque source sur sa piste'; };
+  let minEnr = 0;
+  enr.addEventListener('click', async () => {
+    if (filet.enr) { clearInterval(minEnr); const d = arreterEnregistrement(); majEnr(); ouvrir(d); return; }
+    enr.disabled = true;
+    try {
+      const noms = await demarrerEnregistrement();
+      toast(`● J’enregistre : ${noms.join(', ')}. Clique sur « Arrêter » quand c’est fini.`);
+      minEnr = setInterval(() => { majEnr(); if (dureeEnregistrement() >= ENR_MAX) { clearInterval(minEnr); const d = arreterEnregistrement(); majEnr(); toast('15 minutes : l’enregistrement s’arrête tout seul.'); ouvrir(d); } }, 500);
+    } catch (e) { toast(e.message); }
+    enr.disabled = false; majEnr();
+  });
+  majEnr(); ref.before(enr);
   bouton = document.createElement('button'); bouton.type = 'button'; bouton.className = 'icon-btn filet-btn'; bouton.id = 'filetBtn';
   bouton.setAttribute('aria-label', 'Le filet : la dernière minute'); bouton.innerHTML = `${ICONE}<i class="filet-pt"></i><small class="filet-t"></small>`;
   ref.after(bouton);
@@ -64,9 +79,9 @@ export function installerFilet() {
 }
 
 // ---------- La minute figée ----------
-function ouvrir() {
-  const s = instantane();
-  if (s.duree < 1) { toast('Le filet vient d’être tendu : joue un peu, puis reviens.'); return; }
+function ouvrir(depuis = null) {
+  const s = instantane(depuis); const prise = depuis != null;
+  if (s.duree < 1) { toast(prise ? 'Trop court pour être gardé : recommence et laisse tourner quelques secondes.' : 'Le filet vient d’être tendu : joue un peu, puis reviens.'); return; }
   const actives = new Set(s.pistes.map((p) => p.k)); let midiOn = s.midi.length > 0;
   // Le début et la fin du jeu : on coupe le silence avant et après (fenêtres de 100 ms).
   const W = Math.floor(s.sr / 10); const nW = Math.ceil(s.pistes[0]?.d.length / W) || 0;
@@ -81,19 +96,24 @@ function ouvrir() {
 
   const v = document.createElement('div'); v.className = 'filet-voile'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Le filet : la dernière minute');
   v.innerHTML = `<div class="filet-carte">
-    <div class="filet-tete"><div><p class="eyebrow">Le filet</p><h2>${dureeTexte()[0].toUpperCase() + dureeTexte().slice(1)}, figée${duree() > 60 ? 's' : ''}.</h2></div><div class="filet-tete-b"><button class="btn small" data-fl="relacher" title="Le filet arrête d’écouter et oublie la minute gardée">⏻ Arrêter le filet</button><button class="icon-btn" data-fl="fermer" aria-label="Fermer">✕</button></div></div>
-    <p class="muted small">Glisse sur la minute pour choisir le bout à garder (le silence avant et après est déjà coupé). Coche les sources à mélanger.</p>
+    <div class="filet-tete"><div><p class="eyebrow">Le filet</p><h2>${prise ? `Ton enregistrement (${sec(s.duree)})` : `${dureeTexte()[0].toUpperCase() + dureeTexte().slice(1)}, figée${duree() > 60 ? 's' : ''}`}.</h2></div><div class="filet-tete-b"><button class="btn small" data-fl="relacher" title="Le filet arrête d’écouter et oublie la minute gardée">⏻ Arrêter le filet</button><button class="icon-btn" data-fl="fermer" aria-label="Fermer">✕</button></div></div>
+    <p class="muted small">Glisse sur ${prise ? 'l’enregistrement' : 'la minute'} pour choisir le bout à garder (le silence avant et après est déjà coupé). Coche les sources à mélanger.</p>
     <canvas class="filet-cv" aria-label="Les sources de la dernière minute, et le bout choisi"></canvas>
     <div class="filet-src">${s.pistes.map((p) => `<label><input type="checkbox" data-src="${esc(p.k)}" checked> ${esc(p.nom)}</label>`).join('')}${s.midi.length ? `<label><input type="checkbox" data-src="midi" checked> Notes MIDI (${s.midi.filter((m) => (m.d[0] & 0xf0) === 0x90 && m.d[2]).length}), jouées au piano à l’écoute</label>` : ''}${!s.pistes.length && !s.midi.length ? '<span class="muted">Aucune source active : coche-en dans Mon matériel.</span>' : ''}</div>
     <p class="filet-duree mono"></p>
     <div class="filet-actions">
       <button class="btn primary" data-fl="ecoute">▶ Écouter le bout</button>
-      <input class="filet-nom" value="Un bout de jam · ${new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' })}" aria-label="Nom du bout">
-      ${espace.connected ? '<button class="btn" data-fl="mur">Garder au mur</button>' : ''}
-      <button class="btn" data-fl="oreille">L’oreille : trouver les accords</button>
-      <button class="btn" data-fl="cathedrale" title="Les accords qui reviennent dans ce bout deviennent une cathédrale">La cathédrale de ce bout</button>
-      <button class="btn" data-fl="wav">⬇ Son (WAV)</button>${s.pistes.length > 1 ? '<button class="btn" data-fl="pistes" title="Un fichier WAV par source cochée, tous calés au même instant et au même niveau : prêts à remixer dans un logiciel de musique">⬇ Pistes séparées</button>' : ''}
-      ${s.midi.length ? '<button class="btn" data-fl="mid">⬇ Notes (MIDI)</button>' : ''}
+      <input class="filet-nom" value="${prise ? 'Enregistrement' : 'Un bout de jam'} · ${new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' })}" aria-label="Nom du bout">
+    </div>
+    <h3 class="filet-quoi">Ce que tu peux faire avec ce son</h3>
+    <div class="filet-cartes">
+      ${espace.connected ? '<button class="filet-c" data-fl="mur"><b>Garder au mur</b><span>Il arrive dans Nos idées : l’autre l’entend, le commente, et on en fait une chanson.</span></button>' : ''}
+      <button class="filet-c" data-fl="telidon"><b>Le voir en Telidon</b><span>Il joue en boucle et l’écran le dessine : formes, couleurs, mouvement. Projette-le.</span></button>
+      <button class="filet-c" data-fl="oreille"><b>Trouver les accords</b><span>L’oreille écoute : tempo, tonalité, accords. Ensuite, jouer ou chanter par-dessus.</span></button>
+      <button class="filet-c" data-fl="cathedrale"><b>En faire une cathédrale</b><span>Les accords qui reviennent deviennent tout un orchestre, à transformer.</span></button>
+      <button class="filet-c" data-fl="wav"><b>Télécharger le son</b><span>Un fichier WAV mélangé, pour l’envoyer ou l’écouter partout.</span></button>
+      ${s.pistes.length > 1 ? '<button class="filet-c" data-fl="pistes"><b>Pistes séparées</b><span>Un WAV par source, calés ensemble : pour mixer et produire dans un logiciel.</span></button>' : ''}
+      ${s.midi.length ? '<button class="filet-c" data-fl="mid"><b>Les notes (MIDI)</b><span>Ce que les claviers ont joué, à rejouer dans un synthé ou un logiciel.</span></button>' : ''}
     </div>
     <p class="muted small">Le filet continue d’écouter pendant que tu choisis. Rien ne quitte ton appareil tant que tu ne gardes pas le bout. <a href="#/materiel" data-fl="materiel">Mon matériel</a></p>
   </div>`;
@@ -196,15 +216,16 @@ function ouvrir() {
     }
     if (a === 'mid') telecharger(fichierMidi(notesDuBout()), 'mid');
     if (a === 'cathedrale') { window.__flipCathedrale = { midi: midiOn ? notesDuBout() : [], buf: melange(), nom: `« ${nom()} »` }; fermerTout(); location.hash = '#/cathedrale'; }
+    if (a === 'telidon') { window.__flipTelidon = { nom: nom(), buf: melange() }; fermerTout(); location.hash = '#/telidon'; }
     if (a === 'oreille') { window.__flipOreille = { nom: nom(), blob: wav(melange()) }; fermerTout(); location.hash = '#/oreille'; }
     if (a === 'mur') {
-      const b = e.target; b.disabled = true; b.textContent = 'J’envoie…';
+      const b = e.target.closest('[data-fl]'); b.disabled = true; b.querySelector('b') ? (b.querySelector('b').textContent = 'J’envoie…') : (b.textContent = 'J’envoie…');
       try {
         const blob = wav(melange()); const au = await uploadAudio(blob);
         const notes = notesDuBout().slice(0, 3000).map((m) => [+m.t.toFixed(3), ...m.d]);
         await saveEntry({ type: 'audio', title: nom(), audio: { ...au, duration: +(sel.b - sel.a).toFixed(2) }, data: { stage: 0, filet: true, sources: s.pistes.filter((p) => actives.has(p.k)).map((p) => p.nom), midi: notes.length ? notes : undefined } });
-        b.textContent = 'Au mur ✓'; toast('Le bout est au mur, comme idée brute.');
-      } catch (err) { b.disabled = false; b.textContent = 'Garder au mur'; toast(err.message); }
+        (b.querySelector('b') || b).textContent = 'Au mur ✓'; toast('Le bout est au mur, comme idée brute.');
+      } catch (err) { b.disabled = false; (b.querySelector('b') || b).textContent = 'Garder au mur'; toast(err.message); }
     }
   });
   addEventListener('keydown', function esc(e) { if (!v.isConnected) { removeEventListener('keydown', esc); return; } if (e.key === 'Escape') fermerTout(); });
