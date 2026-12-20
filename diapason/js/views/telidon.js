@@ -1,7 +1,8 @@
 // L'écran Telidon : un dessin de vidéotex canadien (1981) qui se trace en direct au rythme de Diapason.
 // Il écoute trois choses : le son de l'app (tout ce qui sort : beat, accords, piano, orchestre), le micro (la voix,
 // la guitare) et les claviers MIDI. Le tracé accélère avec le volume, les couleurs s'éclairent avec les basses,
-// la table de couleurs tourne sur les temps forts, et chaque note jouée pose sa forme. Un plein écran noir, avec
+// la table de couleurs tourne sur les temps forts, chaque note jouée pose une forme vivante (elle bouge puis se dissout),
+// et toute l'image bouge (défilement, vagues, tunnel, kaléidoscope…), un pattern qui change tout seul. Un plein écran noir, avec
 // ses 4 coins réglables, sert au mapping vidéo. L'écran peut aussi s'ouvrir dans sa propre fenêtre (sur le
 // projecteur) : il suit alors le son des autres onglets de Diapason (le Cercle, la Chanson, le Chantier…).
 import { audio, finalOut, mic, startMic, stopMic, onPitch, onMicStatus, drums, bass } from '../audio.js';
@@ -13,7 +14,7 @@ import { PAL0, raster } from '../telidon-noyau.js';
 const W = 320, H = 240;
 const CLE = 'telidon';
 const snap = (v) => Math.round(v * 256) / 256;
-const NOTES_MAX = 28;
+const NOTES_MAX = 40;
 
 // Le paysage de départ : la même scène que l'Atelier Telidon (lac, montagnes, soleil, lune, étoiles).
 function paysage() {
@@ -81,22 +82,54 @@ function composer(onde) {
 let ondeCourante = [];
 const SCENES = { auto: ['Images qui changent toutes seules', () => composer(ondeCourante)], paysage: ['Paysage 1981', paysage], grille: ['Grille de studio', grille], noir: ['Écran noir (les notes seules)', () => [{ t: 'clear', c: 0, p: [] }]] };
 
-// Une note devient une forme : sa hauteur la place de gauche à droite, sa classe de hauteur choisit la couleur
-// (12 couleurs, une par note de la gamme) et la forme, sa force (vélocité ou volume) choisit la taille.
-function formeDeNote(midi, force) {
+// Une note devient une forme vivante : sa classe de hauteur choisit la couleur (12 couleurs, une par note) et la
+// forme, sa force choisit la taille. Les notes voisines dans la gamme tombent loin l'une de l'autre (cycle des
+// quintes), pour que l'écran se remplisse partout. Chaque forme a sa façon de bouger, rebondit sur les bords et,
+// au bout de quelques secondes, se dissout pixel par pixel.
+const GENRES = ['monte', 'tombe', 'file', 'grandit', 'orbite', 'pop'];
+function nouvelleForme(midi, force, now) {
   const pc = ((Math.round(midi) % 12) + 12) % 12;
-  const x = Math.min(0.96, Math.max(0.04, (midi - 28) / 72));
-  const y = 0.08 + Math.random() * 0.6;
-  const r = 0.018 + force * 0.06;
-  const c = 4 + pc;
-  const q = (p) => p.map((v) => snap(Math.min(255 / 256, Math.max(0, v))));
-  switch (pc % 4) {
-    case 0: return { t: 'circle', c, fill: true, pat: 0, p: [q([x - r, y]), q([x + r, y])] };
-    case 1: return { t: 'rect', c, fill: true, pat: force > 0.6 ? 0 : 3, p: [q([x - r, y - r]), q([x + r, y + r])] };
-    case 2: return { t: 'poly', c, fill: true, pat: 0, p: [q([x - r, y - r]), q([x + r, y - r]), q([x, y + r])] };
-    default: return { t: 'arc', c, fill: false, tex: 0, p: [q([x - r, y]), q([x, y + r]), q([x + r, y])] };
-  }
+  const r0 = 0.02 + force * 0.06;
+  const genre = GENRES[Math.floor(R() * GENRES.length)];
+  const x = Math.min(0.94, Math.max(0.06, 0.06 + 0.88 * (((pc * 7) % 12) / 11) + (R() - 0.5) * 0.1));
+  const y = 0.08 + R() * 0.6;
+  const v = 0.1 + R() * 0.2;
+  return { c: 4 + pc, t: pc % 4, r0, x, y, x0: x, y0: y, ne: now, vie: 2200 + force * 2600 + R() * 1200, genre,
+    vx: genre === 'file' ? (R() < 0.5 ? -1 : 1) * (0.2 + R() * 0.3) : (R() - 0.5) * 0.06,
+    vy: genre === 'monte' ? v : genre === 'tombe' ? -v : (R() - 0.5) * 0.06, ph: R() * 6.3 };
 }
+// Où en est la forme à l'instant : sa place, sa taille, et ce qu'il en reste (1 = entière, 0 = dissoute).
+function formeA(f, now, dt, figee) {
+  const age = (now - f.ne) / 1000;
+  let r = f.r0 * Math.min(1, 0.35 + age * 5); // elle éclot
+  if (f.genre === 'grandit') r = f.r0 * (1 + age * 2.2);
+  if (f.genre === 'pop') r = f.r0 * (1 + Math.sin(age * 9) * 0.35);
+  if (!figee) {
+    if (f.genre === 'orbite') { f.x = f.x0 + Math.cos(age * 2.4 + f.ph) * 0.1; f.y = f.y0 + Math.sin(age * 2.4 + f.ph) * 0.08; }
+    else { f.x += f.vx * dt / 1000; f.y += f.vy * dt / 1000; }
+  }
+  r = Math.min(r, 0.2);
+  // Elle rebondit sur les bords (jamais écrasée contre eux).
+  if (f.x < r) { f.x = r; f.vx = Math.abs(f.vx); } if (f.x > 1 - r) { f.x = 1 - r; f.vx = -Math.abs(f.vx); }
+  if (f.y < r) { f.y = r; f.vy = Math.abs(f.vy); } if (f.y > 0.745 - r) { f.y = 0.745 - r; f.vy = -Math.abs(f.vy); }
+  const reste = figee ? 1 : Math.max(0, Math.min(1, (f.vie / 1000 - age) / (f.vie / 1000 * 0.4)));
+  const { x, y, c } = f, q = (p) => p.map(snap);
+  let cmd;
+  if (f.genre === 'grandit') cmd = { t: 'circle', c, fill: false, tex: 0, p: [q([x - r, y]), q([x + r, y])] };
+  else if (f.t === 0) cmd = { t: 'circle', c, fill: true, pat: 0, p: [q([x - r, y]), q([x + r, y])] };
+  else if (f.t === 1) cmd = { t: 'rect', c, fill: true, pat: f.r0 > 0.06 ? 0 : 3, p: [q([x - r, y - r]), q([x + r, y + r])] };
+  else if (f.t === 2) { const a = age * (f.genre === 'pop' ? 0 : 2) + f.ph; cmd = { t: 'poly', c, fill: true, pat: 0, p: [0, 1, 2].map((i) => q([x + r * Math.cos(a + (i * 2 * Math.PI) / 3), y + r * Math.sin(a + (i * 2 * Math.PI) / 3)])) }; }
+  else cmd = { t: 'arc', c, fill: false, tex: 0, p: [q([x - r, y]), q([x, y + r]), q([x + r, y])] };
+  return { cmd, reste, fini: !figee && age * 1000 > f.vie };
+}
+
+// Le mouvement : l'image entière bouge. Calculé à chaque image, pixel par pixel, à partir du dessin tracé.
+const MOUVEMENTS = { auto: 'Tout seul (change souvent)', fixe: 'Fixe', defile: 'Défilement', vague: 'Vagues', pouls: 'Pouls (zoom sur les basses)', tunnel: 'Tunnel', kaleido: 'Kaléidoscope', tourbillon: 'Tourbillon', miroir: 'Miroir à 4', glitch: 'Glitch' };
+const CYCLE = ['defile', 'kaleido', 'vague', 'tunnel', 'miroir', 'tourbillon', 'pouls', 'glitch'];
+const CX = W / 2, CY = H / 2, TAU = Math.PI * 2;
+const RAY = new Float32Array(W * H), ANG = new Float32Array(W * H);
+for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { const dx = x + 0.5 - CX, dy = y + 0.5 - CY; RAY[i] = Math.hypot(dx, dy); ANG[i] = Math.atan2(dy, dx); }
+const md = (a, n) => ((a % n) + n) % n;
 
 // Le texte d'un dessin de l'Atelier : chaque lettre devient des pixels, tirés d'un petit canevas.
 const tcache = new Map();
@@ -123,7 +156,7 @@ export default {
   mount(el) {
     const projo = window.name === 'telidon-projo'; // la fenêtre ouverte pour le projecteur
     if (projo) document.body.classList.add('tl-seul');
-    const etat = { scene: 'auto', app: true, micro: true, midi: true, vitesse: true, basses: true, tourne: true, relance: false, notes: true, sens: 5, ...store.get(CLE, {}) };
+    const etat = { scene: 'auto', app: true, micro: true, midi: true, vitesse: true, basses: true, tourne: true, relance: false, notes: true, sens: 5, mouv: 'auto', disparait: true, eclats: true, ...store.get(CLE, {}) };
     let dessin = null; // un dessin ouvert depuis l'Atelier Telidon (.json)
     try { dessin = store.get(CLE + '-dessin', null); } catch { dessin = null; }
     const garder = () => store.set(CLE, etat);
@@ -140,6 +173,10 @@ export default {
           <button class="btn primary" data-tl="groove" aria-pressed="false">Groove d’essai</button>
           <button class="btn tl-mic" data-tl="micro" aria-pressed="false">Micro</button>
           <span class="tl-ecoute"><span class="tl-niveau" aria-hidden="true"><i></i></span><span class="tl-lu">Silence</span></span>
+        </div>
+        <div class="tl-rangee"><b>Fais-le bouger</b>
+          <button class="btn" data-tl="mouv">Pattern suivant</button>
+          <span class="tl-mouv-nom muted"></span>
         </div>
         <p class="tl-aide">Ou fais jouer Diapason dans un autre onglet (le Cercle, la Chanson…) : l’écran suit. Les claviers MIDI branchés posent aussi leurs notes.</p>
         <div class="tl-rangee"><b>Projette-le</b>
@@ -163,26 +200,39 @@ export default {
           <label><input type="checkbox" data-k="tourne"> Les couleurs tournent sur les temps forts</label>
           <label><input type="checkbox" data-k="relance"> Chaque temps fort relance le tracé</label>
           <label><input type="checkbox" data-k="notes"> Chaque note pose sa forme (couleur = note)</label>
+          <label><input type="checkbox" data-k="disparait"> Les formes bougent puis s’effacent toutes seules</label>
+          <label><input type="checkbox" data-k="eclats"> Les temps forts font éclater des formes</label>
           <label class="tl-sens">Sensibilité <input type="range" min="1" max="10" data-k="sens" aria-label="Sensibilité"></label>
         </div>
         <div>
           <h2>Le dessin</h2>
           <label class="tl-sens">Scène <select data-k="scene" aria-label="Scène">${Object.entries(SCENES).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('')}<option value="atelier">Mon dessin de l’Atelier</option></select></label>
+          <label class="tl-sens">Mouvement <select data-k="mouv" aria-label="Mouvement">${Object.entries(MOUVEMENTS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label>
           <label class="tl-fichier">Ouvrir un dessin de l’Atelier Telidon (.json)<input type="file" accept=".json,application/json"></label>
           <button class="btn" data-tl="effacer">Effacer les formes des notes</button>
-          <p class="muted tl-note">En plein écran : touche l’écran pour les boutons. Échap pour sortir, C pour ajuster les 4 coins (projeter sur un mur, une boîte), Espace pour une nouvelle image, R pour recentrer. « Sur le projecteur » ouvre l’écran seul dans sa fenêtre : glisse-la sur le 2e écran et touche l’image.</p>
+          <p class="muted tl-note">En plein écran : touche l’écran pour les boutons. Échap pour sortir, C pour ajuster les 4 coins (projeter sur un mur, une boîte), Espace pour une nouvelle image, M pour le pattern suivant, R pour recentrer. « Sur le projecteur » ouvre l’écran seul dans sa fenêtre : glisse-la sur le 2e écran et touche l’image.</p>
         </div>
       </section></details>
       <div class="tl-proj" hidden>
         <canvas width="${W * 5}" height="${H * 5}"></canvas>
         ${[0, 1, 2, 3].map((i) => `<span class="tl-coin" data-i="${i}" aria-hidden="true"></span>`).join('')}
-        <div class="tl-pbar"><button class="btn" data-tl="coins">Ajuster les coins</button><button class="btn" data-tl="recentrer">Recentrer</button><button class="btn" data-tl="retracer">Retracer</button><button class="btn primary" data-tl="sortir">Quitter</button></div>
+        <div class="tl-pbar"><button class="btn" data-tl="coins">Ajuster les coins</button><button class="btn" data-tl="recentrer">Recentrer</button><button class="btn" data-tl="retracer">Retracer</button><button class="btn" data-tl="mouv">Pattern suivant</button><button class="btn primary" data-tl="sortir">Quitter</button></div>
       </div>`;
     const $ = (s) => el.querySelector(s);
     const ecran = $('.tl-ecran canvas'), ctx = ecran.getContext('2d');
     const img = ctx.createImageData(W, H);
     const fb = new Uint8Array(W * H);
     const vue = new Uint8Array(W * H);
+    const src = new Uint8Array(W * H); // le dessin + les formes vivantes, avant le mouvement
+    const M = { t: 0, x: 0, y: 0, courant: CYCLE[0], depuis: performance.now(), rotVu: 0, battus: 0, glitch: new Float32Array(H), ligne: new Int16Array(Math.max(W, H)), col: new Int16Array(W) };
+    const nomMouvEl = el.querySelector('.tl-mouv-nom');
+    function nomMouv() { if (nomMouvEl) nomMouvEl.textContent = etat.mouv === 'auto' ? `Tout seul · ${MOUVEMENTS[M.courant]}` : MOUVEMENTS[etat.mouv] || ''; }
+    function patternSuivant() {
+      if (etat.mouv === 'auto') M.courant = CYCLE[(CYCLE.indexOf(M.courant) + 1) % CYCLE.length];
+      else { etat.mouv = CYCLE[(CYCLE.indexOf(etat.mouv) + 1) % CYCLE.length]; garder(); const s = el.querySelector('[data-k=mouv]'); if (s) s.value = etat.mouv; }
+      M.depuis = performance.now(); M.battus = 0; nomMouv();
+    }
+    nomMouv();
 
     // Les réglages.
     el.querySelectorAll('[data-k]').forEach((i) => { const k = i.dataset.k; if (i.type === 'checkbox') i.checked = !!etat[k]; else i.value = etat[k]; });
@@ -191,6 +241,7 @@ export default {
       etat[k] = i.type === 'checkbox' ? i.checked : i.type === 'range' ? +i.value : i.value; garder();
       if (k === 'scene') { if (etat.scene === 'atelier' && !dessin) toast('Ouvre d’abord un dessin enregistré dans l’Atelier Telidon (.json).'); retracer(); }
       if (k === 'app') brancherApp();
+      if (k === 'mouv') { M.depuis = performance.now(); nomMouv(); }
     });
     el.querySelector('.tl-reglages input[type=range]').addEventListener('input', (e) => { etat.sens = +e.target.value; garder(); });
 
@@ -236,7 +287,7 @@ export default {
       l = Math.max(l, ll); b = Math.max(b, lb);
       S.lvl = Math.min(1, l * 4 * g); S.bass = Math.min(1, b * 1.3 * g);
       if (anApp) { const n = 64; const pas = Math.floor(td.length / n); ondeCourante = [...Array(n)].map((_, i) => Math.max(-1, Math.min(1, ((td[i * pas] - 128) / 128) * 4))); } S.moy = S.moy * 0.94 + S.bass * 0.06;
-      if (S.bass > 0.15 && S.bass > S.moy * 1.25 + 0.04 && now - S.temps > 300) { S.temps = now; S.rot++; if (etat.relance) retracer(); }
+      if (S.bass > 0.15 && S.bass > S.moy * 1.25 + 0.04 && now - S.temps > 300) { S.temps = now; S.rot++; if (etat.relance) retracer(); if (etat.eclats) { const n = S.bass > 0.55 ? 2 : 1; for (let i = 0; i < n; i++) poser(40 + Math.floor(R() * 44), 0.3 + S.bass * 0.6); } }
     }
 
     // ---------- Le tracé, au rythme d'un modem ----------
@@ -249,9 +300,22 @@ export default {
       k = 0; fait = 0; debut = horloge; pause = 0; fb.fill(0);
     }
     function poser(midi, force) {
-      const f = formeDeNote(midi, force);
-      notes.push({ c: f.c, px: raster(f, W, H) });
+      notes.push(nouvelleForme(midi, Math.max(0.15, Math.min(1, force || 0.5)), performance.now()));
       if (notes.length > NOTES_MAX) notes.shift();
+    }
+    // Les formes vivantes, dessinées dans src (elles bougent ensuite avec toute l'image).
+    function dessinerFormes(now, dt) {
+      const figee = !etat.disparait;
+      notes = notes.filter((f) => {
+        const { cmd, reste, fini } = formeA(f, now, dt, figee);
+        if (fini) return false;
+        const px = raster(cmd, W, H);
+        for (let i = 0, n = 0; i < px.length; i += 2, n++) {
+          if (reste < 1 && ((Math.imul(n + 1, 2654435761) >>> 0) % 1000) / 1000 > reste) continue; // elle se dissout
+          src[px[i + 1] * W + px[i]] = cmd.c;
+        }
+        return true;
+      });
     }
     function avancer(dt) {
       horloge += dt * (etat.vitesse ? 0.25 + S.lvl * 3 : 1);
@@ -271,9 +335,53 @@ export default {
       const b = etat.basses ? S.bass : 0;
       return o.map((q) => q.map((v) => Math.round(Math.min(7, v > 0 ? v * (1 + b * 0.9) + b * 1.2 : v) * 255 / 7)));
     }
-    function peindre() {
-      vue.set(fb);
-      for (const nt of notes) for (let i = 0; i < nt.px.length; i += 2) vue[nt.px[i + 1] * W + nt.px[i]] = nt.c;
+    function bouger(now, dt) {
+      if (etat.mouv === 'auto') { // change de pattern tous les 8 temps forts, ou toutes les 12 secondes
+        if (S.rot !== M.rotVu) { M.battus += S.rot - M.rotVu; M.rotVu = S.rot; }
+        if (M.battus >= 8 || now - M.depuis > 12000) patternSuivant();
+      }
+      const mode = etat.mouv === 'auto' ? M.courant : etat.mouv;
+      const v = 0.35 + S.lvl * 2.5; // l'énergie du son
+      M.t += (dt / 1000) * v; M.x += dt * 0.035 * v; M.y += dt * 0.012 * v * Math.sin(M.t * 0.3);
+      const ox = Math.floor(M.x), oy = Math.floor(M.y);
+      if (mode === 'fixe') { vue.set(src); return; }
+      if (mode === 'defile' || mode === 'miroir') {
+        for (let y = 0, i = 0; y < H; y++) {
+          const yy = mode === 'miroir' && y >= CY ? H - 1 - y : y; const sy = md(yy + oy, H) * W;
+          for (let x = 0; x < W; x++, i++) { const xx = mode === 'miroir' && x >= CX ? W - 1 - x : x; vue[i] = src[sy + md(xx + ox, W)]; }
+        }
+        return;
+      }
+      if (mode === 'vague' || mode === 'pouls' || mode === 'glitch') {
+        const amp = 3 + S.bass * 28, L = M.ligne, C = M.col;
+        if (mode === 'vague') { for (let y = 0; y < H; y++) L[y] = Math.round(Math.sin(y * 0.045 + M.t * 4) * amp + Math.sin(y * 0.013 - M.t * 1.7) * amp * 0.5); for (let x = 0; x < W; x++) C[x] = Math.round(Math.sin(x * 0.04 + M.t * 3) * amp * 0.4); }
+        else if (mode === 'pouls') { const z = 1 / (1 + S.bass * 0.5 + 0.06 * Math.sin(M.t * 2)); for (let y = 0; y < H; y++) L[y] = 0; for (let x = 0; x < W; x++) C[x] = 0; for (let y = 0, i = 0; y < H; y++) { const sy = md(Math.floor(CY + (y - CY) * z), H) * W; for (let x = 0; x < W; x++, i++) vue[i] = src[sy + md(Math.floor(CX + (x - CX) * z), W)]; } return; }
+        else { // glitch : des bandes qui sautent sur les temps forts, puis se recollent
+          const G = M.glitch;
+          if (S.rot !== M.rotGl) { M.rotGl = S.rot; let y = 0; while (y < H) { const h = 3 + Math.floor(R() * 26), d = R() < 0.55 ? (R() - 0.5) * 160 : 0; for (let k = 0; k < h && y < H; k++, y++) G[y] = d; } }
+          for (let y = 0; y < H; y++) { G[y] *= 0.92; L[y] = Math.round(G[y] + (S.lvl > 0.4 && R() < 0.04 ? (R() - 0.5) * 30 : 0)); } for (let x = 0; x < W; x++) C[x] = 0;
+        }
+        for (let y = 0, i = 0; y < H; y++) { const lo = L[y]; for (let x = 0; x < W; x++, i++) vue[i] = src[md(y + C[x], H) * W + md(x + lo, W)]; }
+        return;
+      }
+      if (mode === 'tunnel') {
+        const du = M.t * 40, dv = M.t * 140;
+        for (let i = 0; i < vue.length; i++) { const r = RAY[i]; if (r < 3) { vue[i] = 0; continue; } vue[i] = src[md(Math.floor(2600 / r + dv), H) * W + md(Math.floor((ANG[i] / TAU) * W * 2 + du), W)]; }
+        return;
+      }
+      if (mode === 'kaleido') {
+        const seg = TAU / 6, rot = M.t * 0.5, cx = CX + Math.sin(M.t * 0.3) * 70, cy = CY + Math.cos(M.t * 0.23) * 45, z = 0.85 + 0.15 * Math.sin(M.t) - S.bass * 0.2;
+        for (let i = 0; i < vue.length; i++) { let a = md(ANG[i] + rot, seg); if (a > seg / 2) a = seg - a; const r = RAY[i] * z; vue[i] = src[md(Math.floor(cy + r * Math.sin(a)), H) * W + md(Math.floor(cx + r * Math.cos(a)), W)]; }
+        return;
+      }
+      // tourbillon
+      const tw = 1.6 * Math.sin(M.t * 0.5) + S.bass * 2.5;
+      for (let i = 0; i < vue.length; i++) { const r = RAY[i], a = ANG[i] + tw * Math.max(0, 1 - r / 170) ** 2 + M.t * 0.2; vue[i] = src[md(Math.floor(CY + r * Math.sin(a)), H) * W + md(Math.floor(CX + r * Math.cos(a)), W)]; }
+    }
+    function peindre(now, dt) {
+      src.set(fb);
+      dessinerFormes(now, dt);
+      bouger(now, dt);
       const P = couleurs(), d = img.data;
       for (let i = 0, j = 0; i < vue.length; i++, j += 4) { const q = P[vue[i]] || P[0]; d[j] = q[0]; d[j + 1] = q[1]; d[j + 2] = q[2]; d[j + 3] = 255; }
       ctx.putImageData(img, 0, 0);
@@ -282,7 +390,7 @@ export default {
     let raf = 0, avant = performance.now(), dernierTexte = 0;
     function image(now) {
       const dt = Math.min(100, now - avant); avant = now;
-      ecouter(now); avancer(dt); peindre();
+      ecouter(now); avancer(dt); peindre(now, dt);
       if (PJ.on) { pctx.imageSmoothingEnabled = false; pctx.drawImage(ecran, 0, 0, pcv.width, pcv.height); }
       if (now - dernierTexte > 120) { dernierTexte = now; barre.style.width = `${Math.round(S.lvl * 100)}%`; lu.textContent = S.lvl > 0.02 ? `Volume ${Math.round(S.lvl * 100)} %` : 'Silence'; }
       raf = requestAnimationFrame(image);
@@ -295,6 +403,7 @@ export default {
       const b = e.target.closest('[data-tl]'); if (!b) return;
       const a = b.dataset.tl;
       if (a === 'retracer') retracer();
+      else if (a === 'mouv') patternSuivant();
       else if (a === 'effacer') notes = [];
       else if (a === 'micro') { if (mic.active) stopMic(); else { etat.micro = true; garder(); el.querySelector('[data-k=micro]').checked = true; startMic(); } }
       else if (a === 'plein') ouvrir();
@@ -356,10 +465,11 @@ export default {
     }
     const touche = (e) => {
       if (!PJ.on) return; const t = e.key.toLowerCase();
-      if (['escape', 'c', ' ', 'r'].includes(t)) e.stopPropagation();
+      if (['escape', 'c', ' ', 'r', 'm'].includes(t)) e.stopPropagation();
       if (t === 'escape') { e.preventDefault(); if (PJ.adj) reglerCoins(false); else fermer(); }
       else if (t === 'c') reglerCoins(!PJ.adj);
       else if (t === ' ') { e.preventDefault(); retracer(); }
+      else if (t === 'm') patternSuivant();
       else if (t === 'r') { PJ.c = coinsDefaut(); appliquer(); garderCoins(); }
     };
     addEventListener('keydown', touche, true);

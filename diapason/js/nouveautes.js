@@ -60,6 +60,10 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.47', quand: '2026-12-20', titre: 'Telidon bouge', items: [
+    ['Toute l’image bouge', ['Nouvelle rangée « Fais-le bouger » : défilement, vagues, pouls sur les basses, tunnel, kaléidoscope, tourbillon, miroir à 4, glitch. Par défaut, ça change tout seul tous les 8 temps forts (ou toutes les 12 secondes). « Pattern suivant » (ou M en plein écran) pour sauter au prochain. Plus le son est fort, plus ça va vite.']],
+    ['Des formes vivantes', ['Chaque note pose une forme qui monte, tombe, file, grandit, tourne ou palpite, rebondit sur les bords puis se dissout pixel par pixel. Elles se répartissent sur tout l’écran (plus seulement à gauche). Les temps forts font aussi éclater des formes, même sans clavier. Pour qu’elles restent, décoche « s’effacent toutes seules » dans les Réglages.']],
+  ] },
   { v: '1.46', quand: '2026-12-20', titre: 'Jouer : tout en haut', items: [
     ['Des raccourcis en haut de Jouer', ['Sous le titre : « Aller à » Beat (la grille), Mes prises, Mon instrument, Nos chansons, Scène. Un clic ouvre l’onglet et y descend (avant, les onglets étaient cachés tout en bas, sous les réglages).']],
   ] },
