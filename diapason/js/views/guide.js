@@ -21,6 +21,7 @@ const ENVIES = [
   ['Écrire', [
     ['✎', 'Le journal', 'Écrire librement, ou piger une carte pour partir.', '#/ecrire', 'journal texte carte'],
     ['¶', 'Paroles', 'Sections, syllabes, rimes, synonymes.', '#/paroles', 'paroles rimes couplet refrain'],
+    ['▦', 'Mots sur la grille', 'La grille d’une chanson, et des idées de mots qui tombent sur les temps.', '#/mots', 'grille accords idées mots chanter'],
     ['↧', 'Placer mes paroles', 'Voir où tombent tes syllabes sur une pièce de Frog.', '#/placer', 'syllabes accents mélodie'],
     ['✺', 'Le grimoire', 'Des jeux pour délier l’écriture.', '#/jeux', 'jeux écriture cartes'],
   ]],
@@ -31,6 +32,7 @@ const ENVIES = [
   ]],
   ['Apprendre', [
     ['♫', 'Ma voix', 'La voix avec le piano : justesse, tessiture, exercices.', '#/accord', 'chant justesse tessiture exercices'],
+    ['♨', 'Gym vocal', 'Des échauffements par objectif (réveil, aigus, impro…), en 3 niveaux. Écouter, puis chanter.', '#/gym', 'échauffement exercices niveau'],
     ['◐', 'Quel type de voix?', 'Chanter une chanson connue dans 5 tons : ton type de voix.', '#/typevoix', 'soprano alto contralto ténor test'],
     ['◎', 'L’oreille', 'Dépose une pièce : son tempo, sa tonalité, ses accords. Puis jouer par-dessus.', '#/oreille', 'analyse accords tempo tonalité fichier'],
     ['∿', 'Le labo', 'Accélérer un rythme jusqu’à ce qu’il devienne une note.', '#/labo', 'rythme note expérience'],

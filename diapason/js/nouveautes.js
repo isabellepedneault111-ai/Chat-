@@ -60,6 +60,12 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.61', quand: '2026-12-20', titre: 'Quel type de voix, pour vrai', items: [
+    ['Le résultat vient de ta voix', ['Le micro note chaque note chantée : juste ou pas, tenue ou pas. Le résultat montre tes notes justes et tenues (en vert), de la plus grave à la plus aiguë, et en tire le type de voix. Tes « facile / ça force » ne font plus que départager.']],
+    ['Gym vocal : choisis ce que tu veux travailler', ['Réveiller la voix, justesse, souffle, agilité, aigus, graves, pour improviser : 13 exercices, chacun en 3 niveaux (plus vite, plus de répétitions, une série qui monte). 80 % débloque le niveau suivant. Écouter joue l’exercice au piano, et la syllabe à chanter s’affiche sur chaque note.']],
+    ['Où faire quoi, lisible', ['Des cartes rangées par verbe, à la couleur de chaque lieu, avec Gym vocal et Mots sur la grille.']],
+    ['Écouter : on entend', ['Sur iPhone, si le micro était resté ouvert, le son partait dans le petit haut-parleur d’appel. Écouter ferme le micro et remet le son au haut-parleur ; une aide s’affiche si rien ne sort (mode silencieux).']],
+  ] },
   { v: '1.60', quand: '2026-12-20', titre: 'Des paroles sur Projet 1', items: [
     ['Placer mes paroles, plus clair', ['La case vide ne fait plus semblant d’avoir un texte. À droite : comment ça marche, et « Essayer avec un exemple ». Les boutons s’allument dès qu’il y a une ligne ; « Déplacer mes lignes » remplace « L’y mettre ».']],
     ['Mots sur la grille, de retour dans Écrire', ['La grille d’une chanson avec des idées de mots, un onglet d’Écrire (elle était cachée dans Ma voix).']],

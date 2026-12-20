@@ -5566,3 +5566,22 @@ h2 .titre-info, h3 .titre-info { font-size: 17px; }
 .sp-studio > summary h2 { display: inline; }
 .pl-vide ol { margin: 10px 0 16px 1.2em; display: grid; gap: 8px; font-size: 1.05rem; }
 .pl-texte::placeholder { font-style: italic; opacity: .55; }
+.tv-notes { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.tv-n { font: 600 .9rem var(--mono, monospace); padding: 4px 9px; border-radius: 99px; background: #e4e1da; color: #555; }
+.tv-n.ok { background: #2f9e6a; color: #fff; } .tv-n.moyen { background: #f2b35c; color: #2a1d08; }
+/* 1.61 · Où faire quoi : des cartes rangées par verbe, chacune à la couleur de son lieu */
+.view-guide .gd-cherche { display: flex; align-items: center; gap: 12px; margin: 6px 0 20px; font-weight: 700; }
+.view-guide .gd-cherche input { flex: 1; max-width: 520px; font: inherit; font-weight: 400; padding: 12px 16px; border: 2px solid var(--ink, #1b1916); border-radius: 14px; background: #fff; }
+.gd-groupe { --c: #1b1916; margin: 0 0 26px; }
+.gd-groupe:nth-of-type(1) { --c: #c9850a; } .gd-groupe:nth-of-type(2) { --c: #c2255c; } .gd-groupe:nth-of-type(3) { --c: #2f62c4; }
+.gd-groupe:nth-of-type(4) { --c: #2b8a3e; } .gd-groupe:nth-of-type(5) { --c: #6741d9; } .gd-groupe:nth-of-type(6) { --c: #e8590c; } .gd-groupe.gd-haut { --c: #1b1916; }
+.gd-groupe h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+.gd-groupe h2::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--c); }
+.gd-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
+.gd-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; background: #fff; border: 2px solid color-mix(in srgb, var(--c) 30%, transparent); border-radius: 16px; color: inherit; text-decoration: none; text-align: left; font: inherit; cursor: pointer; transition: transform .12s, border-color .12s; }
+a.gd-item:hover, button.gd-item:hover { transform: translateY(-2px); border-color: var(--c); }
+.gd-item.gd-fixe { cursor: default; }
+.gd-sym { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--c); color: #fff; font-size: 20px; }
+.gd-txt { display: grid; gap: 3px; }
+.gd-txt b { font-size: 1.05rem; }
+.gd-txt span { color: var(--muted, #6b655c); font-size: .92rem; line-height: 1.35; }

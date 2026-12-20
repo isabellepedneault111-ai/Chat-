@@ -2,7 +2,7 @@
 // aiguë. Pour chacune, on l'écoute, puis on la chante seule (sans piano, pour que le micro n'entende que la voix) ; l'app
 // mesure la justesse note par note, et on dit comment c'était. La tonalité où la voix est la plus à l'aise (juste ET
 // confortable) indique le type de voix : c'est la tessiture qui classe une voix, pas ses notes extrêmes.
-import { audio, click, startMic, onPitch, mic } from '../audio.js';
+import { audio, click, startMic, stopMic, onPitch, mic } from '../audio.js';
 import { notePiano, prechargerSons } from '../sampler.js';
 import { nameFR } from '../music.js';
 import { store, toast } from '../ui.js';
@@ -47,6 +47,9 @@ export default {
     }
     TONS.forEach(([t]) => majTon(t));
 
+    // Pas de son? Après 2 s d'écoute, une aide visible (volume, mode silencieux de l'iPhone).
+    function aideSon() { let h = el.querySelector('.tv-aide-son'); if (!h) { h = document.createElement('p'); h.className = 'tv-aide-son muted small'; el.querySelector('.tv-live')?.after(h); }
+      h.hidden = true; minuteries.push(setTimeout(() => { h.hidden = false; h.innerHTML = 'Tu n’entends rien? Monte le volume. Sur iPhone : enlève le <b>mode silencieux</b> (le petit bouton sur le côté) et ferme les autres apps qui utilisent le micro.'; }, 2200)); }
     // ---------- Écouter : le piano joue la mélodie, les syllabes s'allument ----------
     function jouer(t, avecPiano) {
       arreter(); const c = audio(); const t0 = c.currentTime + (avecPiano ? 0.15 : 0.2 + 4 * d + d);
@@ -79,14 +82,16 @@ export default {
     function finir() {
       if (!enCours) return; const e = enCours; enCours = null; cancelAnimationFrame(raf); $('.tv-live').hidden = true; document.body.classList.remove('tv-chante'); el.querySelectorAll('.tv-ton.active').forEach((x) => x.classList.remove('active'));
       if (e.piano) return;
-      let ok = 0; let vus = 0; const oct = [];
+      let ok = 0; let vus = 0; const oct = []; const notes = [];
       MELO.forEach(([deg, l], i) => {
         const a = e.t0 + DEBUTS[i] * d + 0.12; const b = e.t0 + (DEBUTS[i] + l) * d + 0.08;
         const f = e.frames.filter(([t]) => t >= a && t <= b).map(([, m]) => m).sort((x, y) => x - y); if (f.length < 2) return;
-        const med = f[f.length >> 1]; const err = med - (e.t + deg); const k = Math.round(err / 12); vus++; oct.push(k); if (Math.abs(err - 12 * k) <= 0.6) ok++;
+        const med = f[f.length >> 1]; const err = med - (e.t + deg); const k = Math.round(err / 12); vus++; oct.push(k); const juste = Math.abs(err - 12 * k) <= 0.6; if (juste) ok++;
+        const moy = f.reduce((x, y) => x + y, 0) / f.length; const ecart = Math.sqrt(f.reduce((x, y) => x + (y - moy) ** 2, 0) / f.length) * 100; // en cents
+        notes.push({ m: e.t + deg + 12 * k, juste, stable: ecart < 40 });
       });
       const mode = oct.length ? [...oct].sort((x, y) => oct.filter((v) => v === y).length - oct.filter((v) => v === x).length)[0] : 0;
-      res[e.t] = { ...(res[e.t] || {}), justesse: vus ? ok / vus : 0, octave: mode, entendu: vus / MELO.length };
+      res[e.t] = { ...(res[e.t] || {}), justesse: vus ? ok / vus : 0, octave: mode, entendu: vus / MELO.length, notes };
       store.set('typeVoix', res); majTon(e.t); conclure();
       el.querySelector(`.tv-ton[data-ton="${e.t}"] .tv-avis`).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
@@ -94,26 +99,31 @@ export default {
 
     // ---------- La conclusion ----------
     function conclure() {
-      const faits = TONS.filter(([t]) => res[t]?.avis); const R = $('.tv-resultat');
-      if (faits.length < 3) { R.innerHTML = `<h2>Ton résultat</h2><p class="muted">Chante au moins 3 tonalités et dis comment c’était pour chacune (${faits.length}/3).</p>`; return; }
+      const R = $('.tv-resultat'); const faits = TONS.filter(([t]) => (res[t]?.entendu || 0) >= 0.5);
+      if (faits.length < 3) { R.innerHTML = `<h2>Ton résultat</h2><p class="muted">Chante au moins 3 tonalités (${faits.length}/3). Le résultat vient de ce que le micro entend : la justesse et la stabilité de chaque note.</p>`; return; }
       const octs = faits.map(([t]) => res[t].octave || 0); const off = octs.filter((v) => v < 0).length > octs.length / 2 ? -1 : 0;
-      const score = (t) => { const r = res[t]; return AVIS.find((a) => a[0] === r.avis)[2] + (r.justesse >= 0.7 && r.entendu >= 0.5 ? 0.5 : 0) - ((r.octave || 0) !== off ? 1 : 0); };
-      const notes = faits.map(([t]) => [t, score(t)]); const max = Math.max(...notes.map((x) => x[1]));
-      const meilleurs = notes.filter((x) => x[1] === max).map((x) => x[0]); const t = meilleurs[Math.floor((meilleurs.length - 1) / 2)];
-      const zone = notes.filter((x) => x[1] >= 2).map((x) => x[0]);
-      const type = (TYPES[String(off)] || TYPES[0])[t];
-      const bas = t - 5 + 12 * off; const haut = t + 9 + 12 * off;
+      // chaque note réellement chantée, toutes tonalités confondues
+      const parNote = {}; faits.forEach(([t]) => (res[t].notes || []).forEach((n) => { const x = (parNote[n.m] = parNote[n.m] || { ok: 0, n: 0 }); x.n++; if (n.juste && n.stable) x.ok++; }));
+      const toutes = Object.keys(parNote).map(Number).sort((x, y) => x - y); const bonnes = toutes.filter((m) => parNote[m].ok / parNote[m].n >= 0.6);
+      if (bonnes.length < 3) { R.innerHTML = '<h2>Ton résultat</h2><p class="muted">Le micro n’a pas encore entendu assez de notes justes et tenues. Rapproche-toi, chante un peu plus fort, et refais une ou deux tonalités.</p>'; return; }
+      const bas = bonnes[0], haut = bonnes[bonnes.length - 1]; const centre = (bas + haut) / 2;
+      const type = off < 0 ? (centre < 51.5 ? 'basse' : centre < 55 ? 'baryton' : 'ténor') : (centre < 62.5 ? 'contralto' : centre < 66 ? 'mezzo-soprano' : 'soprano');
+      const score = (t) => { const r = res[t]; return 3 * (r.justesse || 0) + ((r.notes || []).filter((n) => n.stable).length / Math.max(1, (r.notes || []).length)) + (r.avis ? AVIS.find((a) => a[0] === r.avis)[2] * 0.25 : 0); };
+      const meilleur = faits.map(([t]) => [t, score(t)]).sort((x, y) => y[1] - x[1])[0][0]; const nomTon = TONS.find(([t]) => t === meilleur)[1].toLowerCase();
+      const puces = toutes.map((m) => { const x = parNote[m]; const k = x.ok / x.n; return `<span class="tv-n ${k >= 0.6 ? 'ok' : k > 0 ? 'moyen' : 'non'}" title="${Math.round(k * 100)} % juste et tenue">${nameFR(m)}</span>`; }).join('');
       R.innerHTML = `<h2>Ton résultat</h2>
-        <p class="tv-verdict">Ta voix est le plus à l’aise quand la mélodie va de <b>${nameFR(bas)}</b> à <b>${nameFR(haut)}</b> : ça ressemble à une voix de <b>${type}</b>.</p>
-        <p>${zone.length > 1 ? `Tu es confortable dans ${zone.length} tonalités : ta zone va de ${nameFR(Math.min(...zone) - 5 + 12 * off)} à ${nameFR(Math.max(...zone) + 9 + 12 * off)}. ` : ''}${type.startsWith('contralto') && res[55]?.avis === 'facile' ? 'Le très grave est facile pour toi : c’est l’indice le plus fort d’une voix de contralto. ' : ''}${off < 0 ? 'Tu chantes une octave plus bas que le piano : une voix d’homme, ou une voix de femme très grave. ' : ''}</p>
+        <p class="tv-verdict">D’après ce que le micro a entendu, tes notes <b>justes et tenues</b> vont de <b>${nameFR(bas)}</b> à <b>${nameFR(haut)}</b> : ça ressemble à une voix de <b>${type}</b>.</p>
+        <div class="tv-notes">${puces}</div>
+        <p class="small muted">Vert : juste et stable presque à chaque fois · orange : parfois · gris : pas encore.</p>
+        <p>Ta tonalité la plus solide : <b>${nomTon}</b> (justesse ${Math.round((res[meilleur].justesse || 0) * 100)} %). Pour tes chansons, garde la mélodie entre ${nameFR(bas)} et ${nameFR(haut)}.</p>
         <p><button class="btn" data-refaire>Recommencer le test</button></p>
-        <p class="muted">C’est un indice, pas un diagnostic : refais le test un autre jour, voix reposée. Une professeure de chant confirmera en écoutant aussi les changements de registre et la couleur de ta voix. Pour chanter tes chansons, choisis des tonalités où la mélodie reste dans cette zone.</p>`;
+        <p class="muted small">C’est une mesure d’un jour, pas un diagnostic : refais-le voix reposée. Une professeure de chant écoutera aussi la couleur et les passages de registre.</p>`;
       store.set('typeVoixResultat', { type, bas, haut, at: Date.now() });
     }
     conclure();
 
     el.addEventListener('click', async (e) => {
-      const ec = e.target.closest('[data-ecoute]'); if (ec) { jouer(+ec.dataset.ecoute, true); return; }
+      const ec = e.target.closest('[data-ecoute]'); if (ec) { if (mic.active) stopMic(); jouer(+ec.dataset.ecoute, true); aideSon(); return; }
       const ch = e.target.closest('[data-chante]'); if (ch) {
         if (!mic.active) { try { await startMic(); } catch { /* l'aide du micro s'affiche */ } }
         if (!mic.active) { toast('Le micro n’est pas ouvert : autorise-le, puis touche Chanter de nouveau.'); return; }

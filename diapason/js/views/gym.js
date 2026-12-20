@@ -1,8 +1,9 @@
 // Gym vocal : des échauffements taillés sur la tessiture mesurée, guidés note par note.
-import { audio, mic, onPitch, startMic, tone, click } from '../audio.js';
+import { audio, mic, onPitch, startMic, stopMic, tone, click } from '../audio.js';
+import { notePiano, prechargerSons } from '../sampler.js';
 import { autoCanvas, animate, getProfile, store, css, toast } from '../ui.js';
 import { nameFR, mtof, pitchClassDiff, lerp } from '../music.js';
-import { EXERCISES } from '../data.js';
+import { EXERCISES, BUTS } from '../data.js';
 
 const PPS = 150; // pixels par seconde
 
@@ -15,7 +16,9 @@ export default {
     let reps = 3;
     let octaveFree = store.get('octaveFree', true);
     let guide = store.get('guide', true);
-    let run = null;
+    let run = null; let but = store.get('gymBut', 'tout'); const niveaux = store.get('gymNiveaux', {}); const niv = () => niveaux[ex.id] || 1;
+    prechargerSons(['piano']);
+    if (but !== 'tout') ex = EXERCISES.find((x) => x.but === but) || ex; reps = [0, 3, 4, 5][niv()];
 
     el.innerHTML = `
       <div class="mod-head">
@@ -27,9 +30,10 @@ export default {
             : 'Registre moyen par défaut. <a href="#/tessiture">Fais ton Empreinte</a> pour des exercices 100 % adaptés.'}</p>
         </div>
       </div>
+      <div class="chips gym-buts" role="group" aria-label="Ce que je veux travailler">${BUTS.map(([k, l]) => `<button class="chip ${k === but ? 'active' : ''}" data-but="${k}">${l}</button>`).join('')}</div>
       <div class="ex-list" role="list">
         ${EXERCISES.map((e) => `
-          <button class="ex-card" role="listitem" data-ex="${e.id}">
+          <button class="ex-card" role="listitem" data-ex="${e.id}" data-b="${e.but || ''}">
             <span class="ex-level">${e.level}</span>
             <b>${e.name}</b>
             <span class="ex-shape" aria-hidden="true">${shape(e.pattern)}</span>
@@ -44,6 +48,12 @@ export default {
             <button class="icon-btn" data-act="down" aria-label="Plus grave">−</button>
             <b class="base-note mono"></b>
             <button class="icon-btn" data-act="up" aria-label="Plus aigu">+</button>
+          </div>
+          <div class="stepper" data-bulle="Niveau 2 : plus vite, plus de répétitions. Niveau 3 : encore plus vite, et la série monte d’un ton à chaque fois. Un record de 80 % débloque le niveau suivant.">
+            <span class="muted">Niveau</span>
+            <button class="icon-btn" data-act="nmoins" aria-label="Niveau plus facile">−</button>
+            <b class="niv mono"></b>
+            <button class="icon-btn" data-act="nplus" aria-label="Niveau plus difficile">+</button>
           </div>
           <div class="stepper">
             <span class="muted">Répétitions ↗</span>
@@ -70,7 +80,7 @@ export default {
 
     // Le record de justesse d’un exercice, ou « Nouveau » s’il n’a jamais été fait.
     function bestText(id) {
-      const b = store.get('best', {})[id];
+      const b = store.get('best', {})[`${id}:${niveaux[id] || 1}`] ?? (niveaux[id] > 1 ? null : store.get('best', {})[id]);
       return b != null ? `Record ${b} %` : 'Nouveau';
     }
     // Dessine la forme d’un exercice (ses notes qui montent et descendent) en petit tracé.
@@ -89,19 +99,22 @@ export default {
     // Met à jour l’affichage de l’exercice : la note de départ, les répétitions, le conseil.
     function refresh() {
       q('.base-note').textContent = nameFR(base);
-      q('.reps').textContent = reps;
-      q('.gym-tip').innerHTML = `<b>${ex.name}</b><p>${ex.tip}</p>`;
+      q('.reps').textContent = reps; q('.niv').textContent = niv();
+      el.querySelectorAll('.ex-card').forEach((c) => { c.hidden = but !== 'tout' && c.dataset.b !== but; const n = niveaux[c.dataset.ex] || 1; c.querySelector('.ex-level').textContent = `${EXERCISES.find((x) => x.id === c.dataset.ex).level} · niv. ${n}`; });
+      el.querySelectorAll('[data-but]').forEach((c) => c.classList.toggle('active', c.dataset.but === but));
+      q('.gym-tip').innerHTML = `<b>${ex.name}</b> · on chante « <b>${(ex.syl || 'la').split('-')[0]}</b> »<p>${ex.tip}</p><p class="muted small">Touche <b>Écouter</b> : le piano joue l’exercice et les syllabes s’affichent sur chaque note.</p>`;
       el.querySelectorAll('.ex-card').forEach((c) => c.classList.toggle('active', c.dataset.ex === ex.id));
     }
 
     // Construit la suite de notes de l’exercice à partir de la note de départ et du tempo.
     function build() {
-      const beat = 60 / ex.bpm;
+      const n = niv(); const beat = 60 / (ex.bpm * [1, 1, 1.12, 1.25][n]); const monte = n >= 3 ? 2 : 1;
+      const syls = (ex.syl || 'la').split('-');
       const notes = [];
       let t = 4 * beat;
       for (let r = 0; r < reps; r++) {
-        for (const [off, beats] of ex.pattern) {
-          notes.push({ midi: base + off + r, start: t, dur: beats * beat, frames: 0, hits: 0 });
+        for (const [i, [off, beats]] of ex.pattern.entries()) {
+          notes.push({ midi: base + off + r * monte, start: t, dur: beats * beat, frames: 0, hits: 0, syl: syls[i % syls.length] });
           t += beats * beat;
         }
         t += beat;
@@ -112,13 +125,14 @@ export default {
     // Lance l’exercice : en écoute seulement, ou en chantant (le micro mesure la justesse note par note).
     async function start(mode) {
       if (mode === 'sing' && !(await startMic())) return;
+      if (mode === 'listen' && mic.active) stopMic(); // iPhone : sinon le son part dans le petit haut-parleur d'appel
       stopRun();
       const c = audio();
       const tl = build();
       const t0 = c.currentTime + 0.25;
       for (let i = 0; i < 4; i++) click(t0 + i * tl.beat, i === 0);
       if (guide || mode === 'listen') {
-        tl.notes.forEach((n) => tone(mtof(n.midi), { when: t0 + n.start, dur: n.dur * 0.95, gain: mode === 'listen' ? 0.2 : 0.11 }));
+        tl.notes.forEach((n) => notePiano(n.midi, { when: t0 + n.start, dur: n.dur * 0.95, vel: mode === 'listen' ? 0.8 : 0.45 }));
       }
       run = { ...tl, t0, mode, trail: [], done: false };
       q('.gym-overlay').hidden = true;
@@ -142,8 +156,9 @@ export default {
       const stars = pct >= 85 ? 3 : pct >= 65 ? 2 : pct >= 40 ? 1 : 0;
       const worst = [...r.notes].filter((n) => n.frames).sort((a, b) => a.hits / a.frames - b.hits / b.frames)[0];
       const best = store.get('best', {});
-      const record = best[ex.id] == null || pct > best[ex.id];
-      if (record) { best[ex.id] = pct; store.set('best', best); }
+      const cle = `${ex.id}:${niv()}`; const record = best[cle] == null || pct > best[cle];
+      if (record) { best[cle] = pct; store.set('best', best); }
+      if (pct >= 80 && niv() < 3) { niveaux[ex.id] = niv() + 1; store.set('gymNiveaux', niveaux); setTimeout(() => toast(`${pct} % : niveau ${niv()} débloqué pour « ${ex.name} »!`), 400); }
       const msg = pct >= 85 ? 'Précision chirurgicale.'
         : pct >= 65 ? 'Très solide! Ta voix sait où elle va.'
           : pct >= 40 ? 'Bonne base. Écoute une fois, puis rechante.'
@@ -173,7 +188,9 @@ export default {
         stopRun(); q('.gym-overlay').hidden = true; refresh();
         return;
       }
+      const bt = e.target.closest('[data-but]'); if (bt) { but = bt.dataset.but; store.set('gymBut', but); const vis = EXERCISES.filter((x) => but === 'tout' || x.but === but); if (!vis.includes(ex)) { ex = vis[0] || EXERCISES[0]; stopRun(); } refresh(); return; }
       const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'nmoins' || act === 'nplus') { niveaux[ex.id] = Math.max(1, Math.min(3, niv() + (act === 'nplus' ? 1 : -1))); store.set('gymNiveaux', niveaux); reps = [0, 3, 4, 5][niv()]; }
       if (act === 'down') base--;
       if (act === 'up') base++;
       if (act === 'rminus') reps = Math.max(1, reps - 1);
@@ -253,6 +270,7 @@ export default {
           ctx.textBaseline = 'middle';
           ctx.fillText(nameFR(n.midi), x0 + 8, yy);
         }
+        if (n.syl) { ctx.fillStyle = active ? '#fff' : 'rgba(255,255,255,.8)'; ctx.font = `700 ${active ? 22 : 16}px "Atkinson Hyperlegible", sans-serif`; ctx.textBaseline = 'bottom'; ctx.fillText(n.syl, x0 + 4, yy - laneH * 0.5 - 4); }
       });
       // Tracé de la voix
       ctx.lineWidth = 4;

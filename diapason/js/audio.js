@@ -402,6 +402,8 @@ export function stopMic() {
   mic.level = 0;
   pitchListeners.forEach((fn) => fn(null, 0));
   statusListeners.forEach((fn) => fn(false));
+  // iPhone : micro fermé, le son repasse au haut-parleur (sinon il reste dans le petit haut-parleur d'appel, presque muet).
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* non pris en charge */ }
 }
 
 // Ouvre le micro s’il est fermé, le ferme s’il est ouvert.

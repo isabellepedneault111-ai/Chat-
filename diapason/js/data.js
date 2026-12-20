@@ -37,36 +37,72 @@ export const VOICE_TYPES = [
 // pattern : [demi-tons depuis la note de départ, durée en temps]
 export const EXERCISES = [
   {
-    id: 'sirene', name: 'La sirène', level: 'Échauffement', bpm: 70,
+    id: 'sirene', name: 'La sirène', level: 'Échauffement', but: 'reveil', syl: 'ou', bpm: 70,
     pattern: [[0, 1], [4, 1], [7, 1], [12, 2], [7, 1], [4, 1], [0, 2]],
     tip: 'Pense « ouuuu » comme une sirène de pompier. Garde le menton à l’horizontale : c’est le son qui monte, pas ta tête.',
   },
   {
-    id: 'cinq', name: 'Escalier de 5', level: 'Débutant', bpm: 90,
+    id: 'cinq', name: 'Escalier de 5', level: 'Débutant', but: 'justesse', syl: 'ma-mé-mi-mo-mou-mo-mi-mé-ma', bpm: 90,
     pattern: [[0, 1], [2, 1], [4, 1], [5, 1], [7, 2], [5, 1], [4, 1], [2, 1], [0, 2]],
     tip: 'Une syllabe par marche : « ma-mé-mi-mo-mou ». La mâchoire reste molle, comme si tu bâillais un peu.',
   },
   {
-    id: 'arpege', name: 'Arpège majeur', level: 'Intermédiaire', bpm: 84,
+    id: 'arpege', name: 'Arpège majeur', level: 'Intermédiaire', but: 'aigus', syl: 'yo', bpm: 84,
     pattern: [[0, 1], [4, 1], [7, 1], [12, 2], [7, 1], [4, 1], [0, 2]],
     tip: 'En montant, imagine que le son « plonge » vers l’avant au lieu de grimper. Le ventre soutient, la gorge reste libre.',
   },
   {
-    id: 'riff', name: 'Riff R&B', level: 'Avancé', bpm: 100,
+    id: 'riff', name: 'Riff R&B', level: 'Avancé', but: 'impro', syl: 'ya', bpm: 100,
     pattern: [[0, 0.5], [3, 0.5], [5, 0.5], [7, 0.5], [10, 1], [7, 0.5], [5, 0.5], [3, 0.5], [0, 2]],
     tip: 'L’agilité vient de la détente. Ne pousse pas plus d’air : pense à de petits rebonds très légers.',
   },
   {
-    id: 'trille', name: 'Trille', level: 'Avancé', bpm: 96,
+    id: 'trille', name: 'Trille', level: 'Avancé', but: 'agilite', syl: 'la', bpm: 96,
     pattern: [[0, 0.5], [2, 0.5], [0, 0.5], [2, 0.5], [0, 0.5], [2, 0.5], [0, 0.5], [2, 0.5], [0, 2]],
     tip: 'Deux notes voisines, régulières comme un métronome. Si ça bloque, détends la base de la langue.',
   },
   {
-    id: 'saut', name: 'Le grand saut', level: 'Défi', bpm: 72,
+    id: 'saut', name: 'Le grand saut', level: 'Défi', but: 'aigus', syl: 'oh', bpm: 72,
     pattern: [[0, 1], [12, 1], [11, 1], [7, 1], [4, 1], [0, 2]],
     tip: 'Saut d’octave! Prépare la note du haut dans ta tête avant de la chanter. L’oreille d’abord, la voix ensuite.',
   },
+  {
+    id: 'brrr', name: 'Les lèvres qui vibrent', level: 'Échauffement', but: 'reveil', syl: 'brrr', bpm: 80,
+    pattern: [[0, 1], [2, 1], [4, 1], [5, 1], [7, 2], [5, 1], [4, 1], [2, 1], [0, 2]],
+    tip: 'Lèvres molles, elles vibrent comme un moteur de bateau (« brrrr »). Si ça coince, appuie un doigt sur chaque joue. Ça réveille la voix sans la fatiguer.',
+  },
+  {
+    id: 'mmm', name: 'Le mmm qui résonne', level: 'Échauffement', but: 'reveil', syl: 'mmm', bpm: 60,
+    pattern: [[0, 2], [2, 2], [4, 2], [2, 2], [0, 3]],
+    tip: 'Bouche fermée, dents décollées : le son vibre dans le nez et les lèvres. Tu dois sentir un chatouillement.',
+  },
+  {
+    id: 'staccato', name: 'Ha ha ha (le ventre)', level: 'Débutant', but: 'soutien', syl: 'ha', bpm: 96,
+    pattern: [[0, 0.5], [4, 0.5], [7, 0.5], [12, 1], [7, 0.5], [4, 0.5], [0, 1.5]],
+    tip: 'Des « ha » courts et légers, comme un rire. La main sur le ventre : il rebondit à chaque note, la gorge ne pousse pas.',
+  },
+  {
+    id: 'tierces', name: 'Les tierces', level: 'Intermédiaire', but: 'justesse', syl: 'no', bpm: 84,
+    pattern: [[0, 1], [4, 1], [2, 1], [5, 1], [4, 1], [7, 1], [5, 1], [9, 1], [7, 1], [12, 2]],
+    tip: 'Un pas en arrière, deux en avant. Chaque saut de tierce s’entend dans ta tête avant de sortir.',
+  },
+  {
+    id: 'penta', name: 'La gamme de l’impro', level: 'Intermédiaire', but: 'impro', syl: 'da', bpm: 92,
+    pattern: [[0, 1], [3, 1], [5, 1], [7, 1], [10, 1], [12, 2], [10, 1], [7, 1], [5, 1], [3, 1], [0, 2]],
+    tip: 'La pentatonique mineure : les 5 notes « sûres » pour improviser sur presque tout. Apprends-la par cœur, puis joue avec dans Jouer et L’oreille.',
+  },
+  {
+    id: 'nay', name: 'Né né né (voix mixte)', level: 'Avancé', but: 'aigus', syl: 'né', bpm: 108,
+    pattern: [[0, 0.5], [4, 0.5], [7, 0.5], [12, 0.5], [16, 1], [12, 0.5], [7, 0.5], [4, 0.5], [0, 1.5]],
+    tip: 'Un « né » un peu nasillard, comme une chèvre gentille : ça aide à monter sans crier. Le son reste devant, dans le masque.',
+  },
+  {
+    id: 'grave', name: 'La descente grave', level: 'Débutant', but: 'graves', syl: 'mo', bpm: 70,
+    pattern: [[7, 1], [5, 1], [4, 1], [2, 1], [0, 1], [-1, 1], [-3, 1], [-5, 2]],
+    tip: 'Descends sans écraser : la voix s’allège en bas, elle ne grossit pas. Arrête-toi avant que ça gratte.',
+  },
 ];
+export const BUTS = [['tout', 'Tout'], ['reveil', 'Réveiller la voix'], ['justesse', 'Justesse'], ['soutien', 'Le souffle'], ['agilite', 'Agilité'], ['aigus', 'Les aigus'], ['graves', 'Les graves'], ['impro', 'Pour improviser']];
 
 // chords : [degré en demi-tons depuis la tonique, qualité]
 export const PROGRESSIONS = [
