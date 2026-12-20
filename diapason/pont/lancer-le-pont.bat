@@ -52,10 +52,10 @@ exit /b
 :installer_a_la_main
 echo.
 echo  Je n'ai pas pu installer Python tout seul. A la main, c'est 4 clics :
-echo    1. Sur la page qui s'ouvre, clique le gros bouton jaune "Download Python".
+echo    1. Le bon fichier se telecharge tout seul (Python 3.12, 64 bits). Ne prends pas une autre version.
 echo    2. Ouvre le fichier telecharge.
 echo    3. TRES IMPORTANT : en bas de la premiere fenetre, coche "Add python.exe to PATH".
 echo    4. Clique "Install Now", attends la fin, puis relance ce fichier.
-start https://www.python.org/downloads/windows/
+start https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe
 pause
 exit /b

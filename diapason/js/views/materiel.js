@@ -207,7 +207,7 @@ export default {
         </ol>
         <details class="m-pont-aide"><summary>Ça bloque? Installer Python à la main (4 clics)</summary>
           <ol>
-            <li>Va sur <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener">python.org/downloads</a> et clique le gros bouton jaune <b>Download Python</b>.</li>
+            <li>Télécharge <b>la bonne version, directement</b> : <a class="btn small" href="https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe">⬇ Python 3.12 pour Windows</a> <span class="muted small">(il y en a plein sur python.org : celle-ci est la bonne, ne cherche pas ailleurs).</span></li>
             <li>Ouvre le fichier téléchargé.</li>
             <li><b>Très important</b> : en bas de la première fenêtre, coche <b>Add python.exe to PATH</b>.</li>
             <li>Clique <b>Install Now</b>, attends la fin, puis double-clique de nouveau sur le lanceur.</li>
