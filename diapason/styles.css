@@ -5396,3 +5396,12 @@ main.view { padding-bottom: max(96px, env(safe-area-inset-bottom)); }
 .m-tout h3 { margin: 0 0 6px; }
 .m-tout-l { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 4px; }
 .m-tout-l li { overflow-wrap: anywhere; }
+
+/* Mon studio : le pont ASIO (1.49) */
+.m-pont h2 { margin-top: 0; }
+.m-pont-pas { padding-left: 20px; display: grid; gap: 6px; }
+.m-pont-err { color: var(--danger, #b3261e); font-weight: 600; }
+.m-pont-voies { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 6px; margin: 8px 0; }
+.m-pont-v { display: grid; justify-items: center; gap: 2px; }
+.m-pont-v i { width: 14px; height: 46px; border-radius: 4px; background: linear-gradient(to top, #2e7d32 calc(var(--n) * 100%), color-mix(in srgb, currentColor 12%, transparent) 0); }
+.m-pont-v b { font-size: 12px; }

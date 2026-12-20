@@ -2,6 +2,7 @@
 // navigateur ou ajouté à la main, avec une case pour l'activer. Le filet écoute en continu ce qui est actif (le son de
 // l'app, les entrées audio, les notes MIDI) et garde toujours la dernière minute : un bon bout de jam n'est jamais perdu.
 // Tout reste dans l'appareil, en mémoire vive, tant qu'on ne choisit pas de le garder.
+import { pont, onPont, sourceVoie } from './pont.js';
 import { audio, finalOut } from './audio.js';
 import { store } from './ui.js';
 import { notePiano } from './sampler.js';
@@ -80,7 +81,7 @@ export function appareils() {
   return [...cles].map((k) => {
     const x = r[k] || {}; const nom = x.nom || propre(detecte.audio.get(k)?.label || detecte.midi.get(k)?.name || k);
     const integre = !x.perso && INTEGRE.test(detecte.audio.get(k)?.label || nom);
-    return { k, nom, integre, sorte: x.sorte || (integre ? 'micro' : deviner(nom)), actif: x.actif ?? (k !== 'app' ? !!detecte.midi.get(k) : true), audio: detecte.audio.get(k)?.deviceId || null, canaux: detecte.audio.get(k)?.canaux || 2, paire: detecte.audio.get(k)?.paire || 0, midi: detecte.midi.has(k), perso: !!x.perso, son: !!x.son, lie: x.lie || '', x: x.x, y: x.y, couleur: x.couleur || '', taille: x.taille || 1, rot: x.rot || 0, branche: k === 'app' || detecte.audio.has(k) || detecte.midi.has(k) };
+    return { k, nom, integre, sorte: x.sorte || (integre ? 'micro' : deviner(nom)), actif: x.actif ?? (k !== 'app' ? !!detecte.midi.get(k) || !!detecte.audio.get(k)?.pont : true), audio: detecte.audio.get(k)?.deviceId || null, pont: !!detecte.audio.get(k)?.pont, voie: detecte.audio.get(k)?.voie ?? null, canaux: detecte.audio.get(k)?.canaux || 2, paire: detecte.audio.get(k)?.paire || 0, midi: detecte.midi.has(k), perso: !!x.perso, son: !!x.son, lie: x.lie || '', x: x.x, y: x.y, couleur: x.couleur || '', taille: x.taille || 1, rot: x.rot || 0, branche: k === 'app' || detecte.audio.has(k) || detecte.midi.has(k) };
   }).sort((a, b) => (a.k === 'app' ? -1 : b.k === 'app' ? 1 : (b.branche - a.branche) || a.nom.localeCompare(b.nom)));
 }
 // Change un réglage d’un appareil (nom, sorte, actif, place, couleur…) et le garde dans l’appareil.
@@ -120,6 +121,7 @@ export async function detecter({ demander = false, micro = true } = {}) {
         for (let pr = 1; pr * 2 < nb; pr++) detecte.audio.set(`${k} · voies ${pr * 2 + 1}-${Math.min(nb, pr * 2 + 2)}`, { deviceId: d.deviceId, label: `${label} · voies ${pr * 2 + 1}-${Math.min(nb, pr * 2 + 2)}`, canaux: nb, paire: pr });
       });
   } catch { /* pas d'accès aux appareils */ }
+  voiesDuPont();
   if (navigator.requestMIDIAccess && (demander || midiAcces)) {
     try {
       midiAcces ||= await navigator.requestMIDIAccess();
@@ -131,6 +133,16 @@ export async function detecter({ demander = false, micro = true } = {}) {
   return appareils();
 }
 navigator.mediaDevices?.addEventListener?.('devicechange', () => detecter());
+
+// Le pont ASIO : chacune de ses voies devient une entrée du studio (active d'office : c'est pour ça qu'on l'a branché).
+const PREFIXE_PONT = 'pont · ';
+function voiesDuPont() {
+  for (const k of [...detecte.audio.keys()]) if (k.startsWith(PREFIXE_PONT)) detecte.audio.delete(k);
+  if (pont.etat !== 'ouvert') return;
+  for (let v = 0; v < pont.voies; v++) detecte.audio.set(`${PREFIXE_PONT}${cle(pont.nom)} · voie ${v + 1}`, { deviceId: 'pont', label: `${pont.nom} · voie ${v + 1} (pont)`, canaux: 1, paire: 0, pont: true, voie: v });
+}
+let pontVu = '';
+onPont(() => { const e = `${pont.etat}|${pont.voies}`; if (e === pontVu) return; pontVu = e; voiesDuPont(); signaler(); if (filet.arme) majPistes(); });
 
 // Tout ce que le navigateur voit, sans filtre : chaque entrée audio (avec son nombre de voies, sondé en l'ouvrant un
 // instant), chaque entrée et sortie MIDI, et ce que le studio en fait (dedans, proposé, écarté).
@@ -233,6 +245,7 @@ async function majPistes() {
   for (const a of voulus) {
     if (filet.pistes.has(a.k)) continue;
     if (a.k === 'app') { await piste('app', a.nom, finalOut()); continue; }
+    if (a.pont) { const src = sourceVoie(a.voie); if (src) await piste(a.k, a.nom, src); continue; }
     try {
       const flux = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: a.audio }, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: a.paire ? { ideal: a.canaux } : 2 } });
       let src = audio().createMediaStreamSource(flux);

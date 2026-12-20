@@ -8,6 +8,7 @@
 import { audio, finalOut, mic, startMic, stopMic, onPitch, onMicStatus, drums, bass } from '../audio.js';
 import { canalTelidon } from '../telidon-son.js';
 import { onNotes } from '../materiel.js';
+import { pont, sortiePont } from '../pont.js';
 import { store, toast } from '../ui.js';
 import { PAL0, raster } from '../telidon-noyau.js';
 
@@ -156,7 +157,7 @@ export default {
   mount(el) {
     const projo = window.name === 'telidon-projo'; // la fenêtre ouverte pour le projecteur
     if (projo) document.body.classList.add('tl-seul');
-    const etat = { scene: 'auto', app: true, micro: true, midi: true, vitesse: true, basses: true, tourne: true, relance: false, notes: true, sens: 5, mouv: 'auto', disparait: true, eclats: true, ...store.get(CLE, {}) };
+    const etat = { scene: 'auto', app: true, micro: true, midi: true, vitesse: true, basses: true, tourne: true, relance: false, notes: true, pont: true, sens: 5, mouv: 'auto', disparait: true, eclats: true, ...store.get(CLE, {}) };
     let dessin = null; // un dessin ouvert depuis l'Atelier Telidon (.json)
     try { dessin = store.get(CLE + '-dessin', null); } catch { dessin = null; }
     const garder = () => store.set(CLE, etat);
@@ -192,6 +193,7 @@ export default {
           <label><input type="checkbox" data-k="app"> Le son de Diapason (cet onglet et les autres)</label>
           <label><input type="checkbox" data-k="micro"> Le micro (voix, guitare)</label>
           <label><input type="checkbox" data-k="midi"> Les claviers MIDI</label>
+          <label><input type="checkbox" data-k="pont"> Le pont ASIO (toutes les voies de la console)</label>
         </div>
         <div>
           <h2>Comment il réagit</h2>
@@ -272,6 +274,7 @@ export default {
     const recoit = (e) => { if (e.data?.t === 'son') { loin.lvl = e.data.lvl; loin.bass = e.data.bass; loin.t = performance.now(); } };
     canalTelidon?.addEventListener('message', recoit);
     const S = { lvl: 0, bass: 0, moy: 0, rot: 0, temps: 0 };
+    let anPont = null, pontSrc = null;
     const gain = () => (etat.sens || 5) / 5;
     function mesurer(an) {
       an.getByteTimeDomainData(td); let s = 0; for (let i = 0; i < an.fftSize; i++) { const d = (td[i] - 128) / 128; s += d * d; }
@@ -282,6 +285,9 @@ export default {
       let l = 0, b = 0;
       if (anApp) { const [x, y] = mesurer(anApp); l = Math.max(l, x); b = Math.max(b, y); }
       if (etat.micro && mic.active && mic.analyser) { const [x, y] = mesurer(mic.analyser); l = Math.max(l, x); b = Math.max(b, y); }
+      const sp = etat.pont && pont.etat === 'ouvert' ? sortiePont() : null; // le pont ASIO : toutes les voies mélangées
+      if (sp !== pontSrc) { try { pontSrc?.disconnect(anPont); } catch { /* rien */ } pontSrc = sp; if (sp) { anPont ||= c.createAnalyser(); anPont.fftSize = 2048; sp.connect(anPont); } }
+      if (pontSrc) { const [x, y] = mesurer(anPont); l = Math.max(l, x); b = Math.max(b, y); }
       const g = gain();
       const ll = etat.app && now - loin.t < 500 ? loin.lvl / 4 : 0; const lb = etat.app && now - loin.t < 500 ? loin.bass / 1.3 : 0; // un autre onglet de Diapason
       l = Math.max(l, ll); b = Math.max(b, lb);
@@ -490,6 +496,7 @@ export default {
       cancelAnimationFrame(raf); fermer(); clearTimeout(PJ.t);
       removeEventListener('keydown', touche, true); removeEventListener('resize', redim); document.removeEventListener('fullscreenchange', sortiePlein);
       offMic(); offPitch(); offNotes(); clearInterval(minBonjour); canalTelidon?.removeEventListener('message', recoit); if (groove) clearInterval(groove); document.body.classList.remove('tl-seul');
+      try { pontSrc?.disconnect(anPont); } catch { /* rien */ }
       if (anApp) { try { finalOut().disconnect(anApp); } catch { /* déjà débranché */ } anApp = null; }
     };
   },

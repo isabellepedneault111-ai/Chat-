@@ -3,6 +3,7 @@
 // pour l'activer. Ce qui est actif, le filet l'écoute ; les témoins s'allument quand le son ou les notes passent.
 // Une photo de la vraie pièce peut servir de calque. Et l'autre peut voir le studio, s'il est partagé.
 import { toast } from '../ui.js';
+import { pont, onPont, brancher, debrancher } from '../pont.js';
 import { inventaire, appareils, proposes, garder, ignorer, ignores, retablir, regler, ajouter, retirer, detecter, onMateriel, onActivite, SORTES, filet, tendre, relacher, niveau, DUREES, duree, choisirDuree, dureeTexte } from '../materiel.js';
 import { pieceSVG, dessin, COULEURS, TEINTES, teinteG, MEUBLES, SOLS, MURS, piece, reglerPiece, ajouterMeuble, reglerMeuble, retirerMeuble, studioActuel, pos, ficheDe, reglerFiche, couleurDePhoto, restaurerDepuisProfil, photosDuStudio } from '../piece.js';
 import { espace, profileOf, saveProfile, uploadImage, audioURL } from '../espace.js';
@@ -66,6 +67,7 @@ export default {
           <span class="muted small">Cette photo sert de calque : glisse tes appareils et tes meubles par-dessus, à leur vraie place.</span>
         </div>
       </section>
+      <section class="panel m-pont" aria-live="polite"></section>
       <div class="m-meubles-l" aria-label="Mes meubles : touche-en un pour le choisir, même s’il est caché sous un appareil"></div>
       <div class="m-wrap">
         <section class="m-scene" aria-label="Le studio, vu d’en haut"><img class="m-photo" alt=""><div class="m-meubles"></div><svg class="m-cables" aria-hidden="true"></svg><div class="m-cartes"></div></section>
@@ -182,6 +184,30 @@ export default {
       }).join('');
     }
     rendre();
+    // Le pont ASIO : toutes les voies de la console, même celles que le navigateur ne voit pas.
+    const hotePont = el.querySelector('.m-pont'); let minPont = 0;
+    function rendrePont() {
+      clearInterval(minPont);
+      if (pont.etat === 'ouvert') {
+        hotePont.innerHTML = `<h2>Le pont ASIO · branché</h2>
+          <p><b>${pont.nom.replace(/[&<>]/g, '')}</b> · ${pont.voies} voies, chacune devenue une entrée du studio (actives d’office : décoche celles qui ne jouent pas).</p>
+          <div class="m-pont-voies">${Array.from({ length: pont.voies }, (_, v) => `<span class="m-pont-v"><i style="--n:0"></i><b>${v + 1}</b></span>`).join('')}</div>
+          <p class="ec-row"><button class="btn small" data-pont="off">Débrancher le pont</button></p>`;
+        const barres = [...hotePont.querySelectorAll('.m-pont-v i')];
+        minPont = setInterval(() => barres.forEach((b, v) => b.style.setProperty('--n', Math.min(1, (pont.niveaux[v] || 0) * 2.5).toFixed(2))), 90);
+        return;
+      }
+      hotePont.innerHTML = `<h2>Le pont ASIO : toutes les voies de la console</h2>
+        <p class="muted">Un navigateur ne voit jamais l’ASIO, et Chrome ne prend que 2 voies par entrée. Le pont, un petit programme sur l’ordi du studio, lit toutes les voies (les 10 de la Xone:4D) et les donne à Diapason.</p>
+        <ol class="m-pont-pas">
+          <li><b>Une seule fois</b> : installe <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python</a> (coche « Add python.exe to PATH »).</li>
+          <li>Télécharge <a href="pont/lancer-le-pont.bat" download>le lanceur du pont (Windows)</a> et double-clique dessus. Il installe ce qu’il faut, montre les entrées qu’il voit et s’ouvre. Laisse sa fenêtre ouverte. Sur Mac : <a href="pont/pont-asio.py" download>pont-asio.py</a>.</li>
+          <li>Ici : <button class="btn small primary" data-pont="on">${pont.etat === 'cherche' ? 'Je cherche le pont…' : 'Brancher le pont'}</button> (Chrome peut demander d’autoriser l’accès aux appareils de cet ordinateur : accepte).</li>
+        </ol>
+        ${pont.erreur ? `<p class="m-pont-err">${pont.erreur}</p>` : ''}`;
+    }
+    hotePont.addEventListener('click', (e) => { const a = e.target.closest('[data-pont]')?.dataset.pont; if (a === 'on') brancher(); if (a === 'off') debrancher(); });
+    const offPont = onPont(rendrePont); rendrePont();
     const off1 = onMateriel(rendre);
     const off2 = onActivite((k, v) => {
       const t = cartes.querySelector(`[data-k="${CSS.escape(k)}"] .m-temoin`); const c = cables.querySelector(`[data-ck="${CSS.escape(k)}"]`);
@@ -299,6 +325,6 @@ export default {
     });
     q('.m-ajout').addEventListener('submit', (e) => { e.preventDefault(); const fo = e.target; const k = ajouter(fo.nom.value, fo.sorte.value, fo.lie.value); fo.reset(); fo.hidden = true; choix = { t: 'a', k }; rendre(); });
     q('.m-ajout [name=nom]').addEventListener('input', (e) => { const s = e.target.form.sorte; import('../materiel.js').then((m) => { s.value = m.deviner(e.target.value); }); });
-    return () => { off1(); off2(); cancelAnimationFrame(raf); ro.disconnect(); clearTimeout(minuterie); };
+    return () => { off1(); off2(); offPont(); clearInterval(minPont); cancelAnimationFrame(raf); ro.disconnect(); clearTimeout(minuterie); };
   },
 };
