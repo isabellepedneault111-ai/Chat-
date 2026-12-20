@@ -10,12 +10,48 @@
 #
 # Sécurité : le pont n'écoute que sur cet ordinateur (127.0.0.1) et ne parle qu'à Diapason (les autres sites sont refusés).
 
-import argparse, asyncio, json, math, os, struct, sys, time
+import argparse, asyncio, json, math, os, struct, sys, threading, time, urllib.error, urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 os.environ.setdefault('SD_ENABLE_ASIO', '1')  # doit précéder l'import : sounddevice charge alors sa version avec l'ASIO
 
 ORIGINES = ('https://diapason-labo.netlify.app', 'http://localhost', 'http://127.0.0.1')
 BLOC = 512  # échantillons par envoi (environ 11 ms à 48 kHz)
+SITE = os.environ.get('DIAPASON_SITE', 'https://diapason-labo.netlify.app')
+SAUTER = {'connection', 'keep-alive', 'transfer-encoding', 'content-encoding', 'content-length', 'upgrade', 'proxy-connection', 'strict-transport-security', 'alt-svc'}
+
+
+class Relais(BaseHTTPRequestHandler):
+    # Diapason, servi par le pont (http://127.0.0.1:8766) : chaque demande est relayée au vrai site. La page et le pont
+    # sont alors sur le même ordinateur, et aucun navigateur ne bloque plus la connexion entre eux.
+    protocol_version = 'HTTP/1.1'
+
+    def _relayer(self):
+        n = int(self.headers.get('Content-Length') or 0)
+        corps = self.rfile.read(n) if n else None
+        h = {k: v for k, v in self.headers.items() if k.lower() not in ('host', 'connection', 'accept-encoding', 'origin', 'referer', 'content-length', 'keep-alive')}
+        h['Accept-Encoding'] = 'identity'
+        req = urllib.request.Request(SITE + self.path, data=corps, headers=h, method=self.command)
+        try:
+            r = urllib.request.urlopen(req, timeout=60)
+            code, data, entetes = r.status, r.read(), r.headers
+        except urllib.error.HTTPError as e:
+            code, data, entetes = e.code, e.read(), e.headers
+        except Exception as e:
+            code, data, entetes = 502, f'Le pont ne joint pas Diapason (Internet?) : {e}'.encode(), {'Content-Type': 'text/plain; charset=utf-8'}
+        self.send_response(code)
+        for k, v in entetes.items():
+            if k.lower() not in SAUTER:
+                self.send_header(k, v)
+        self.send_header('Content-Length', str(len(data)))
+        self.end_headers()
+        if self.command != 'HEAD':
+            self.wfile.write(data)
+
+    do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = do_HEAD = _relayer
+
+    def log_message(self, *a):
+        pass
 
 
 def autorisee(origine):
@@ -139,8 +175,11 @@ async def principal(args):
         serveur = websockets.serve(accueil, '127.0.0.1', args.port, max_size=2 ** 20, process_request=page)
     except TypeError:
         serveur = websockets.serve(accueil, '127.0.0.1', args.port, max_size=2 ** 20)
+    relais = ThreadingHTTPServer(('127.0.0.1', args.port + 1), Relais)
+    threading.Thread(target=relais.serve_forever, daemon=True).start()
     async with serveur:
         print(f'Le pont est ouvert sur ws://127.0.0.1:{args.port}. Ouvre Diapason > Mon studio > Le pont ASIO.')
+        print(f'Si le navigateur ne trouve pas le pont : ouvre Diapason par le pont, http://127.0.0.1:{args.port + 1}')
         print('Pour arrêter : ferme cette fenêtre (ou Ctrl+C).')
         if flux:
             flux.start()

@@ -60,6 +60,9 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.53', quand: '2026-12-20', titre: 'Diapason par le pont', items: [
+    ['Quand le navigateur bloque', ['Si le pont tourne mais que le navigateur refuse de s’y brancher, un bouton « Ouvrir Diapason par le pont » ouvre l’app depuis l’ordinateur même (http://127.0.0.1:8766) : plus rien ne bloque, on retrouve son espace et son nom, et le pont se branche tout seul.']],
+  ] },
   { v: '1.52', quand: '2026-12-20', titre: 'Le pont, dans le bon navigateur', items: [
     ['Les consignes de ton navigateur', ['Mon studio reconnaît le navigateur (Edge, Firefox, Chrome, Safari…) et donne ses consignes à lui : comment garder le lanceur, autoriser la connexion au pont, accepter le MIDI. Si le pont ne répond pas, l’app arrête de chercher après 6 secondes et dit quoi vérifier, avec un lien qui montre « Le pont est ouvert ✓ » quand il tourne.']],
   ] },

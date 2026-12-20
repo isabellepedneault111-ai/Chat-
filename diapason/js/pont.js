@@ -83,4 +83,7 @@ export function sourceVoie(v) {
 // Toutes les voies mélangées (pour Telidon et les témoins).
 export const sortiePont = () => melange;
 // Au démarrage : si le pont a déjà servi sur cet appareil, on le cherche une fois, sans rien dire.
-if (typeof window !== 'undefined' && store.get('pontAuto', false)) setTimeout(() => brancher({ silencieux: true }), 1500);
+export const parLePont = typeof location !== 'undefined' && location.hostname === '127.0.0.1' && location.port === String(PORT + 1);
+// L'adresse de Diapason servi par le pont (même ordinateur : rien ne bloque), qui ramène dans cet espace, à ce nom.
+export const lienParLePont = (id, me, page = 'materiel') => `http://127.0.0.1:${PORT + 1}/#/rejoindre/${id || ''}/${page}/${encodeURIComponent(me || '')}`;
+if (typeof window !== 'undefined' && (parLePont || store.get('pontAuto', false))) setTimeout(() => brancher({ silencieux: !parLePont }), 1500);

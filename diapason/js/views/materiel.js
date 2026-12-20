@@ -3,7 +3,7 @@
 // pour l'activer. Ce qui est actif, le filet l'écoute ; les témoins s'allument quand le son ou les notes passent.
 // Une photo de la vraie pièce peut servir de calque. Et l'autre peut voir le studio, s'il est partagé.
 import { toast } from '../ui.js';
-import { pont, onPont, brancher, debrancher } from '../pont.js';
+import { pont, onPont, brancher, debrancher, parLePont, lienParLePont } from '../pont.js';
 import { nav, windows, garderTelechargement, autoriserPont, aideMidi } from '../navigateur.js';
 import { inventaire, appareils, proposes, garder, ignorer, ignores, retablir, regler, ajouter, retirer, detecter, onMateriel, onActivite, SORTES, filet, tendre, relacher, niveau, DUREES, duree, choisirDuree, dureeTexte } from '../materiel.js';
 import { pieceSVG, dessin, COULEURS, TEINTES, teinteG, MEUBLES, SOLS, MURS, piece, reglerPiece, ajouterMeuble, reglerMeuble, retirerMeuble, studioActuel, pos, ficheDe, reglerFiche, couleurDePhoto, restaurerDepuisProfil, photosDuStudio } from '../piece.js';
@@ -216,6 +216,9 @@ export default {
           </ol>
           <p class="muted small">Sur Mac : <a href="pont/pont-asio.py" download>pont-asio.py</a>, puis dans le Terminal : <code>pip3 install sounddevice websockets</code> et <code>python3 pont-asio.py</code>.</p>
         </details>
+        ${pont.erreur && !parLePont ? `<div class="m-pont-err m-pont-relais"><p><b>Le pont tourne mais le navigateur ne s’y branche pas?</b> Passe par le pont : Diapason s’ouvre depuis l’ordinateur même, et plus rien ne bloque.</p>
+          <p><a class="btn primary" href="${lienParLePont(espace.id, espace.me)}">Ouvrir Diapason par le pont</a></p>
+          <p class="muted small">(La fenêtre noire du pont doit être ouverte. Tu retrouves votre espace et ton nom, et le pont se branche tout seul.)</p></div>` : ''}
         ${pont.erreur ? `<div class="m-pont-err"><p><b>Je ne trouve pas le pont.</b> Vérifie, dans l’ordre :</p><ol>
           <li>La fenêtre noire du pont est ouverte et sa dernière ligne dit « Le pont est ouvert sur ws://127.0.0.1:8765 ». Sinon, relance le lanceur (et envoie une photo de la fenêtre s’il y a une erreur).</li>
           <li><a href="http://127.0.0.1:8765" target="_blank" rel="noopener">Ouvre ce lien</a> : s’il affiche « Le pont est ouvert ✓ », le pont tourne bien.</li>

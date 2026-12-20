@@ -2,6 +2,7 @@
 import './micro.js';
 import './telidon-son.js'; // le son de l'app, partagé avec l'écran Telidon (même ouvert dans une autre fenêtre) // une seule porte pour le micro : réessaie, puis dit pourquoi et quoi faire
 import { $, $$, toast, store } from './ui.js';
+import { MEMBERS } from './duo.js';
 import { toggleMic, onMicStatus, onPitch } from './audio.js';
 import { MODULES } from './data.js';
 import { POURQUOI, PLAN } from './duo.js';
@@ -161,7 +162,10 @@ async function route() {
   }
   if (id === 'rejoindre') {
     const sid = location.hash.split('/')[2];
+    const [, , , suite, qui] = location.hash.split('/'); // #/rejoindre/<espace>/<page>/<nom> : on y va ensuite, à ce nom
+    if (qui && MEMBERS.includes(decodeURIComponent(qui))) store.set('me', decodeURIComponent(qui));
     try { await joinEspace(sid); } catch { toast('Ce lien d’espace ne fonctionne pas (ou l’espace a été effacé).'); }
+    if (suite && routes[suite]) { location.replace(`#/${suite}`); return; }
     location.replace('#/');
     maybeTour();
     return;
