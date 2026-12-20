@@ -894,7 +894,7 @@ export default {
         const canvas = body.querySelector('.scene');
         const types = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
         const type = window.MediaRecorder && types.find((t) => MediaRecorder.isTypeSupported(t));
-        if (!canvas.captureStream || !type) { toast('Ce navigateur ne sait pas filmer la scène. Essaie Chrome, Edge ou Safari récent.'); return; }
+        if (!canvas.captureStream || !type) { toast('Ce navigateur ne sait pas filmer la scène. Essaie Edge, Firefox, Chrome ou Safari récent.'); return; }
         const c = audio();
         const dest = c.createMediaStreamDestination();
         finalOut().connect(dest);

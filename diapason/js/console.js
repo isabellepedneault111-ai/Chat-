@@ -124,7 +124,7 @@ function attach() {
 // Branche la console MIDI : demande l’accès au navigateur et commence à écouter le matériel.
 export async function startConsole() {
   if (consoleState.on) return consoleState;
-  if (!navigator.requestMIDIAccess) throw new Error('Ce navigateur ne lit pas le MIDI : ouvre Diapason dans Chrome ou Edge sur l’ordinateur branché au matériel.');
+  if (!navigator.requestMIDIAccess) throw new Error('Ce navigateur ne lit pas le MIDI : ouvre Diapason dans Edge ou Firefox sur l’ordinateur branché au matériel.');
   access = await navigator.requestMIDIAccess();
   consoleState.on = true;
   attach();

@@ -136,7 +136,7 @@ export function createListener({ deviceId, onFrame, onChord }) {
 
 // MIDI : les notes enfoncées forment l'accord, instantanément.
 export async function connectMIDI({ onNote, onChord }) {
-  if (!navigator.requestMIDIAccess) throw new Error('Ce navigateur ne lit pas le MIDI (essaie Chrome ou Edge).');
+  if (!navigator.requestMIDIAccess) throw new Error('Ce navigateur ne lit pas le MIDI (essaie Edge ou Firefox).');
   const access = await navigator.requestMIDIAccess();
   const held = new Set();
   let last = null;

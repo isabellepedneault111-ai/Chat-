@@ -5430,3 +5430,4 @@ main.view { padding-bottom: max(96px, env(safe-area-inset-bottom)); }
 @media (max-width: 560px) { .filet-carte { padding: 14px; } .filet-tete h2 { font-size: 1.25rem; } .filet-tete { flex-wrap: wrap; } .filet-tete-b { margin-left: auto; } }
 .m-pont-pas li { line-height: 1.5; }
 .m-pont-aide { margin-top: 6px; } .m-pont-aide summary { cursor: pointer; font-weight: 700; } .m-pont-aide ol { padding-left: 20px; }
+.m-pont-nav { background: color-mix(in srgb, currentColor 6%, transparent); padding: 8px 10px; border-radius: 8px; }

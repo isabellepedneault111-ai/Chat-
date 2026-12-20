@@ -4,6 +4,7 @@
 // Une photo de la vraie pièce peut servir de calque. Et l'autre peut voir le studio, s'il est partagé.
 import { toast } from '../ui.js';
 import { pont, onPont, brancher, debrancher } from '../pont.js';
+import { nav, windows, garderTelechargement, autoriserPont, aideMidi } from '../navigateur.js';
 import { inventaire, appareils, proposes, garder, ignorer, ignores, retablir, regler, ajouter, retirer, detecter, onMateriel, onActivite, SORTES, filet, tendre, relacher, niveau, DUREES, duree, choisirDuree, dureeTexte } from '../materiel.js';
 import { pieceSVG, dessin, COULEURS, TEINTES, teinteG, MEUBLES, SOLS, MURS, piece, reglerPiece, ajouterMeuble, reglerMeuble, retirerMeuble, studioActuel, pos, ficheDe, reglerFiche, couleurDePhoto, restaurerDepuisProfil, photosDuStudio } from '../piece.js';
 import { espace, profileOf, saveProfile, uploadImage, audioURL } from '../espace.js';
@@ -78,7 +79,7 @@ export default {
         <h2>Comment ça marche</h2>
         <ul>
           <li><b>Placer</b> : glisse un appareil ou un meuble. Touche-le pour sa fiche : sa couleur, sa taille, son orientation, ce à quoi il est branché.</li>
-          <li><b>Détecter</b> : le navigateur demande une fois l’accès au micro (sinon il cache le nom des appareils) et au MIDI. Chrome ou Edge sur l’ordinateur lisent le MIDI.</li>
+          <li><b>Détecter</b> : le navigateur demande une fois l’accès au micro (sinon il cache le nom des appareils) et au MIDI. Edge, Chrome et Firefox sur l’ordinateur lisent le MIDI (Firefox demande d’installer un petit module de permission : accepte).</li>
           <li><b>Actif</b> : le filet garde la dernière minute de chaque entrée audio active, des notes MIDI des claviers actifs, et du son de l’app.</li>
           <li>Une table de mixage branchée en audio (la Xone:4D l’est par USB) apparaît comme une entrée ; un appareil qui passe par elle s’ajoute à la main, « branché à » la table : son câble va jusqu’à elle.</li>
         </ul>
@@ -198,12 +199,13 @@ export default {
         return;
       }
       hotePont.innerHTML = `<h2>Le pont ASIO : toutes les voies de la console</h2>
-        <p class="muted">Un navigateur ne voit jamais l’ASIO, et Chrome ne prend que 2 voies par entrée. Le pont, un petit programme sur l’ordi du studio, lit toutes les voies (les 10 de la Xone:4D) et les donne à Diapason.</p>
+        <p class="muted">Un navigateur ne voit jamais l’ASIO (et n’en prend souvent que 2 voies par entrée). Le pont, un petit programme sur l’ordi du studio, lit toutes les voies (les 10 de la Xone:4D) et les donne à Diapason.</p>
+        <p class="m-pont-nav small">Tu es dans <b>${nav}</b>${windows ? ' sur Windows' : ''} : les consignes ci-dessous sont pour lui. ${aideMidi}</p>
         <ol class="m-pont-pas">
-          <li><b>Télécharge le lanceur</b> : <a class="btn small" href="pont/lancer-le-pont.bat" download>⬇ lancer-le-pont.bat</a> <span class="muted small">(Windows). Si le navigateur dit « ce fichier peut être dangereux », choisis <b>Conserver</b>.</span></li>
+          <li><b>Télécharge le lanceur</b> : <a class="btn small" href="pont/lancer-le-pont.bat" download>⬇ lancer-le-pont.bat</a> <span class="muted small">(Windows). ${garderTelechargement}</span></li>
           <li><b>Double-clique dessus</b> (dans tes Téléchargements). Si Windows affiche « Windows a protégé votre ordinateur » : clique <b>Informations complémentaires</b>, puis <b>Exécuter quand même</b>.</li>
           <li><b>Laisse-le faire.</b> La première fois, il installe Python tout seul (dis <b>Oui</b> si Windows demande la permission) : quelques minutes. Une fenêtre noire montre ensuite les entrées qu’il voit. <b>Laisse-la ouverte</b> pendant que vous jouez.</li>
-          <li>Reviens ici : <button class="btn small primary" data-pont="on">${pont.etat === 'cherche' ? 'Je cherche le pont…' : 'Brancher le pont'}</button> <span class="muted small">Chrome peut demander d’autoriser l’accès aux appareils de cet ordinateur : accepte.</span></li>
+          <li>Reviens ici : <button class="btn small primary" data-pont="on">${pont.etat === 'cherche' ? 'Je cherche le pont…' : 'Brancher le pont'}</button> <span class="muted small">${autoriserPont}</span></li>
         </ol>
         <details class="m-pont-aide"><summary>Ça bloque? Installer Python à la main (4 clics)</summary>
           <ol>
@@ -217,7 +219,7 @@ export default {
         ${pont.erreur ? `<div class="m-pont-err"><p><b>Je ne trouve pas le pont.</b> Vérifie, dans l’ordre :</p><ol>
           <li>La fenêtre noire du pont est ouverte et sa dernière ligne dit « Le pont est ouvert sur ws://127.0.0.1:8765 ». Sinon, relance le lanceur (et envoie une photo de la fenêtre s’il y a une erreur).</li>
           <li><a href="http://127.0.0.1:8765" target="_blank" rel="noopener">Ouvre ce lien</a> : s’il affiche « Le pont est ouvert ✓ », le pont tourne bien.</li>
-          <li>Alors c’est le navigateur qui bloque : clique sur l’icône à gauche de l’adresse de Diapason (le petit cadenas ou les réglages), autorise <b>Appareils du réseau local</b> (ou « Accès au réseau local »), recharge la page, puis « Brancher le pont ». Sinon, essaie dans <b>Microsoft Edge</b>.</li>
+          <li>${['Firefox', 'Safari'].includes(nav) ? `Le pont tourne mais ${nav} ne l’atteint pas : recharge Diapason (Ctrl+F5), puis « Brancher le pont ». Sinon, essaie dans Microsoft Edge.` : `Alors c’est ${nav} qui bloque. ${autoriserPont || 'Autorise l’accès au réseau local pour Diapason, recharge, puis « Brancher le pont ».'} Sinon, essaie dans Firefox.`}</li>
         </ol></div>` : ''}`;
     }
     hotePont.addEventListener('click', (e) => { const a = e.target.closest('[data-pont]')?.dataset.pont; if (a === 'on') brancher(); if (a === 'off') debrancher(); });
@@ -327,7 +329,7 @@ export default {
           <p class="small"><b>Entrées audio (${vraies.length})</b></p>
           <ul class="m-tout-l">${inv.audio.map((x) => `<li${x.doublon ? ' class="muted"' : ''}><b>${e2(x.label)}</b> · ${x.canaux ? `${x.canaux} voie${x.canaux > 1 ? 's' : ''}` : 'voies inconnues'} · <i>${x.statut}</i>${x.statut === 'écarté' ? ` <button class="btn small" data-remettre="${e2(x.k)}">Remettre</button>` : ''}${x.statut === 'proposé' ? ` <button class="btn small" data-prendre="${e2(x.k)}">Le prendre</button>` : ''}</li>`).join('') || '<li>Aucune entrée audio.</li>'}</ul>
           ${inv.paires.length ? `<p class="small">Entrées à plus de 2 voies : chaque paire est maintenant sa propre entrée dans le studio (${inv.paires.map(e2).join(', ')}).</p>` : ''}
-          <p class="small"><b>MIDI, entrées</b> : ${inv.midiIn ? (inv.midiIn.map(e2).join(', ') || 'aucune') : 'pas lu (ouvre l’app dans Chrome ou Edge et accepte le MIDI)'}</p>
+          <p class="small"><b>MIDI, entrées</b> : ${inv.midiIn ? (inv.midiIn.map(e2).join(', ') || 'aucune') : `pas lu. ${aideMidi}`}</p>
           <p class="small"><b>MIDI, sorties</b> : ${inv.midiOut ? (inv.midiOut.map(e2).join(', ') || 'aucune') : '—'}</p>
           <p class="muted small">Un navigateur ne voit que les entrées que Windows ou macOS lui donnent, jamais l’ASIO. S’il manque une entrée de ta console ou de ta carte de son, c’est dans le panneau Son de l’ordi (onglet Enregistrement) ou dans le panneau de son pilote qu’on la fait apparaître ; elle arrive ensuite ici toute seule.</p>`;
         return;

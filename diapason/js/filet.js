@@ -212,7 +212,7 @@ function ouvrir(depuis = null) {
     if (a === 'pistes') {
       const L = pistesSeparees(); if (!L.length) { toast('Coche au moins une source.'); return; }
       L.forEach((x, i) => { const a2 = document.createElement('a'); a2.href = URL.createObjectURL(wav(x.buf)); a2.download = `${nom()} - ${String(i + 1).padStart(2, '0')} ${x.nom}`.replace(/[^\p{L}\p{N} _-]+/gu, ' ').replace(/\s+/g, ' ').trim() + '.wav'; document.body.append(a2); a2.click(); a2.remove(); setTimeout(() => URL.revokeObjectURL(a2.href), 60000); });
-      toast(`${L.length} pistes : un fichier par source, toutes calées au même instant. Glisse-les ensemble dans ton logiciel de musique.`);
+      toast(`${L.length} pistes : un fichier par source, toutes calées au même instant. Glisse-les ensemble dans ton logiciel de musique (si le navigateur demande d’autoriser plusieurs fichiers : oui).`);
     }
     if (a === 'mid') telecharger(fichierMidi(notesDuBout()), 'mid');
     if (a === 'cathedrale') { window.__flipCathedrale = { midi: midiOn ? notesDuBout() : [], buf: melange(), nom: `« ${nom()} »` }; fermerTout(); location.hash = '#/cathedrale'; }
