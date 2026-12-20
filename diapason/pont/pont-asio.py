@@ -91,16 +91,30 @@ def choisir(liste, voulu):
 
 
 class Pont:
-    def __init__(self, nom, voies, sr):
-        self.nom, self.voies, self.sr = nom, voies, sr
+    def __init__(self):
+        self.nom, self.voies, self.sr, self.courant = '', 0, 48000, None
+        self.liste = []  # les entrées qu'on peut choisir (pour le menu de Diapason)
         self.clients = set()
         self.boucle = None
-        self.niveaux = [0.0] * voies
+        self.niveaux = []
+        self.flux = None
+        self.muet = False  # mode d'essai : l'appareil « muet » n'envoie que du silence
 
     def bonjour(self):
-        return json.dumps({'t': 'bonjour', 'nom': self.nom, 'voies': self.voies, 'sr': self.sr, 'bloc': BLOC})
+        return json.dumps({'t': 'bonjour', 'nom': self.nom, 'voies': self.voies, 'sr': self.sr, 'bloc': BLOC, 'courant': self.courant,
+                           'appareils': [{'i': a['i'], 'nom': a['nom'], 'voies': a['voies'], 'hote': a['hote']} for a in self.liste]})
+
+    def mesurer(self, octets):  # les niveaux de chaque voie (pour la fenêtre noire et l'aide « on ne reçoit que du silence »)
+        n = self.voies
+        if not n:
+            return
+        d = memoryview(octets).cast('h')
+        for v in range(n):
+            pic = max((abs(x) for x in d[v::n * 4]), default=0) / 32768
+            self.niveaux[v] = max(pic, self.niveaux[v] * 0.8)
 
     def envoyer(self, octets):  # appelé depuis le fil audio
+        self.mesurer(octets)
         if self.boucle and self.clients:
             self.boucle.call_soon_threadsafe(self._diffuser, octets)
 
@@ -114,62 +128,103 @@ class Pont:
         except Exception:
             self.clients.discard(ws)
 
+    def ouvrir(self, a, essai=False):
+        # Ferme l'appareil d'avant, ouvre celui-ci (toutes ses voies), et le dit à Diapason.
+        if self.flux:
+            try:
+                self.flux.stop(); self.flux.close()
+            except Exception:
+                pass
+            self.flux = None
+        self.nom, self.voies, self.sr, self.courant = a['nom'], a['voies'], a['sr'], a['i']
+        self.niveaux = [0.0] * self.voies
+        if essai:
+            self.muet = 'muet' in a['nom'].lower()
+        else:
+            import sounddevice as sd
+            self.flux = sd.RawInputStream(device=a['i'], channels=a['voies'], samplerate=a['sr'], dtype='int16', blocksize=BLOC,
+                                          callback=lambda donnees, frames, temps, statut: self.envoyer(bytes(donnees)))
+            self.flux.start()
+        print(f'\nAppareil : {a["nom"]} ({a["hote"]}), {a["voies"]} voies à {a["sr"]} Hz')
+        if self.boucle:
+            m = self.bonjour()
+            for ws in list(self.clients):
+                asyncio.ensure_future(ws.send(m))
+
 
 async def principal(args):
     import websockets
-    pont = None
-    flux = None
+    pont = Pont()
+    pont.boucle = asyncio.get_running_loop()
     if args.test:
-        pont = Pont(f'Pont d’essai ({args.test} voies)', args.test, 48000)
+        pont.liste = [{'i': 0, 'nom': f'Pont d’essai ({args.test} voies)', 'voies': args.test, 'hote': 'essai', 'sr': 48000},
+                      {'i': 1, 'nom': f'Essai muet ({args.test} voies)', 'voies': args.test, 'hote': 'essai', 'sr': 48000}]
+        pont.ouvrir(pont.liste[0], essai=True)
     else:
         try:
-            import sounddevice as sd
+            import sounddevice  # noqa: F401
         except ImportError:
             sys.exit('Il manque sounddevice : py -m pip install sounddevice websockets')
-        liste = appareils()
-        a = choisir(liste, args.appareil)
+        pont.liste = appareils()
+        a = choisir(pont.liste, args.appareil)
         if not a:
             sys.exit('Aucune entrée audio trouvée.')
-        pont = Pont(a['nom'], a['voies'], a['sr'])
-
-        def rappel(donnees, frames, temps, statut):
-            pont.envoyer(bytes(donnees))
-
-        flux = sd.RawInputStream(device=a['i'], channels=a['voies'], samplerate=a['sr'], dtype='int16', blocksize=BLOC, callback=rappel)
-        print(f'Appareil : {a["nom"]} ({a["hote"]}), {a["voies"]} voies à {a["sr"]} Hz')
-
-    pont.boucle = asyncio.get_running_loop()
+        pont.ouvrir(a)
 
     async def accueil(ws, *_):
         req = getattr(ws, 'request', None)
         entetes = req.headers if req is not None else getattr(ws, 'request_headers', {})
         origine = entetes.get('Origin', '')
         if not autorisee(origine):
-            print(f'Refusé : {origine or "origine inconnue"} (seul Diapason peut se brancher)')
+            print(f'\nRefusé : {origine or "origine inconnue"} (seul Diapason peut se brancher)')
             await ws.close(1008, 'origine refusee')
             return
-        print(f'Diapason est branché ({origine}).')
+        print(f'\nDiapason est branché ({origine}).')
         await ws.send(pont.bonjour())
         pont.clients.add(ws)
         try:
-            async for _ in ws:
-                pass
+            async for msg in ws:  # Diapason peut demander un autre appareil
+                try:
+                    m = json.loads(msg)
+                except Exception:
+                    continue
+                if m.get('t') == 'appareil':
+                    a = next((x for x in pont.liste if x['i'] == m.get('i')), None)
+                    if a:
+                        try:
+                            pont.ouvrir(a, essai=bool(args.test))
+                        except Exception as e:
+                            print(f'\nImpossible d’ouvrir {a["nom"]} : {e}')
+                            await ws.send(json.dumps({'t': 'erreur', 'texte': f'Impossible d’ouvrir {a["nom"]} : {e}'}))
         except Exception:
             pass
         finally:
             pont.clients.discard(ws)
-            print('Diapason s’est débranché.')
+            print('\nDiapason s’est débranché.')
 
     def page(connexion, requete):  # ouvert dans un navigateur (http://127.0.0.1:8765) : une page qui dit que le pont tourne
         if 'upgrade' in requete.headers.get('Connection', '').lower():
             return None
         from http import HTTPStatus
         html = (f'<!doctype html><meta charset="utf-8"><title>Le pont est ouvert</title><body style="font:18px system-ui;padding:40px">'
-                f'<h1>Le pont est ouvert ✓</h1><p>{pont.nom} · {pont.voies} voies.</p><p>Retourne dans Diapason, Mon studio, et clique « Brancher le pont ».</p>'
-                f'<p>Si Diapason cherche sans trouver : clique sur l’icône à gauche de l’adresse de Diapason et autorise « Appareils du réseau local » (ou essaie Edge).</p>')
+                f'<h1>Le pont est ouvert ✓</h1><p>{pont.nom} · {pont.voies} voies.</p><p>Retourne dans Diapason, Mon studio, et clique « Brancher le pont ».</p>')
         r = connexion.respond(HTTPStatus.OK, html)
         r.headers['Content-Type'] = 'text/html; charset=utf-8'
         return r
+
+    async def temoins():  # une ligne qui se met à jour : le niveau de chaque voie, de 0 (silence) à 9
+        muet_depuis = time.monotonic()
+        while True:
+            await asyncio.sleep(1)
+            nv = [min(9, int(x * 30)) for x in pont.niveaux]
+            if any(nv):
+                muet_depuis = time.monotonic()
+            ligne = ' '.join(f'{v + 1}:{x}' for v, x in enumerate(nv))
+            sys.stdout.write(f'\rNiveaux (0 = silence) : {ligne}   ')
+            sys.stdout.flush()
+            if time.monotonic() - muet_depuis > 8:
+                muet_depuis = time.monotonic()
+                print('\n  -> Rien n’entre : monte une voie de la Xone (gain, fader), vérifie son envoi vers l’ordi, ferme les autres logiciels de musique, ou choisis un autre appareil dans Diapason.')
 
     try:
         serveur = websockets.serve(accueil, '127.0.0.1', args.port, max_size=2 ** 20, process_request=page)
@@ -181,19 +236,21 @@ async def principal(args):
         print(f'Le pont est ouvert sur ws://127.0.0.1:{args.port}. Ouvre Diapason > Mon studio > Le pont ASIO.')
         print(f'Si le navigateur ne trouve pas le pont : ouvre Diapason par le pont, http://127.0.0.1:{args.port + 1}')
         print('Pour arrêter : ferme cette fenêtre (ou Ctrl+C).')
-        if flux:
-            flux.start()
+        asyncio.ensure_future(temoins())
+        if not args.test:
             await asyncio.Future()
         else:  # mode d'essai : des sons inventés, une note et un rythme différents par voie
-            n, sr, t0, k = pont.voies, pont.sr, time.monotonic(), 0
+            t0, k = time.monotonic(), 0
             while True:
+                n, sr = pont.voies, pont.sr
                 buf = bytearray(BLOC * n * 2)
-                for i in range(BLOC):
-                    t = (k + i) / sr
-                    for v in range(n):
-                        env = 0.5 + 0.5 * math.sin(2 * math.pi * (0.5 + v * 0.3) * t)
-                        s = math.sin(2 * math.pi * (110 * (v + 1)) * t) * env * 0.4
-                        struct.pack_into('<h', buf, (i * n + v) * 2, int(s * 32767))
+                if not pont.muet:
+                    for i in range(BLOC):
+                        t = (k + i) / sr
+                        for v in range(n):
+                            env = 0.5 + 0.5 * math.sin(2 * math.pi * (0.5 + v * 0.3) * t)
+                            s = math.sin(2 * math.pi * (110 * (v + 1)) * t) * env * 0.4
+                            struct.pack_into('<h', buf, (i * n + v) * 2, int(s * 32767))
                 k += BLOC
                 pont.envoyer(bytes(buf))
                 attente = t0 + k / sr - time.monotonic()

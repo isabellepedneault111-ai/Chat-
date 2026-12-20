@@ -142,7 +142,7 @@ function voiesDuPont() {
   for (let v = 0; v < pont.voies; v++) detecte.audio.set(`${PREFIXE_PONT}${cle(pont.nom)} · voie ${v + 1}`, { deviceId: 'pont', label: `${pont.nom} · voie ${v + 1} (pont)`, canaux: 1, paire: 0, pont: true, voie: v });
 }
 let pontVu = '';
-onPont(() => { const e = `${pont.etat}|${pont.voies}`; if (e === pontVu) return; pontVu = e; voiesDuPont(); signaler(); if (filet.arme) majPistes(); });
+onPont(() => { const e = `${pont.etat}|${pont.voies}|${pont.nom}`; if (e === pontVu) return; pontVu = e; voiesDuPont(); signaler(); if (filet.arme) majPistes(); });
 
 // Tout ce que le navigateur voit, sans filtre : chaque entrée audio (avec son nombre de voies, sondé en l'ouvrant un
 // instant), chaque entrée et sortie MIDI, et ce que le studio en fait (dedans, proposé, écarté).

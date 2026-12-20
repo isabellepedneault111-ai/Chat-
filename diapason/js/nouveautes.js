@@ -60,6 +60,10 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.54', quand: '2026-12-20', titre: 'Le pont : choisir l’appareil, voir le son', items: [
+    ['Choisir l’appareil', ['Branché, le pont montre dans Mon studio la liste des entrées de l’ordinateur : on choisit celle qu’il lit (par exemple une autre ligne « XONE »), sans relancer.']],
+    ['Quand rien n’entre', ['Si le pont n’envoie que du silence pendant 6 secondes, une aide apparaît : monter une voie de la console, fermer les autres logiciels de musique, essayer un autre appareil. La fenêtre noire montre aussi le niveau de chaque voie (0 = silence).']],
+  ] },
   { v: '1.53', quand: '2026-12-20', titre: 'Diapason par le pont', items: [
     ['Quand le navigateur bloque', ['Si le pont tourne mais que le navigateur refuse de s’y brancher, un bouton « Ouvrir Diapason par le pont » ouvre l’app depuis l’ordinateur même (http://127.0.0.1:8766) : plus rien ne bloque, on retrouve son espace et son nom, et le pont se branche tout seul.']],
   ] },

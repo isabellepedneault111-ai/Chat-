@@ -3,7 +3,7 @@
 // pour l'activer. Ce qui est actif, le filet l'écoute ; les témoins s'allument quand le son ou les notes passent.
 // Une photo de la vraie pièce peut servir de calque. Et l'autre peut voir le studio, s'il est partagé.
 import { toast } from '../ui.js';
-import { pont, onPont, brancher, debrancher, parLePont, lienParLePont } from '../pont.js';
+import { pont, onPont, brancher, debrancher, parLePont, lienParLePont, choisirAppareil, silencePont } from '../pont.js';
 import { nav, windows, garderTelechargement, autoriserPont, aideMidi } from '../navigateur.js';
 import { inventaire, appareils, proposes, garder, ignorer, ignores, retablir, regler, ajouter, retirer, detecter, onMateriel, onActivite, SORTES, filet, tendre, relacher, niveau, DUREES, duree, choisirDuree, dureeTexte } from '../materiel.js';
 import { pieceSVG, dessin, COULEURS, TEINTES, teinteG, MEUBLES, SOLS, MURS, piece, reglerPiece, ajouterMeuble, reglerMeuble, retirerMeuble, studioActuel, pos, ficheDe, reglerFiche, couleurDePhoto, restaurerDepuisProfil, photosDuStudio } from '../piece.js';
@@ -193,9 +193,17 @@ export default {
         hotePont.innerHTML = `<h2>Le pont ASIO · branché</h2>
           <p><b>${pont.nom.replace(/[&<>]/g, '')}</b> · ${pont.voies} voies, chacune devenue une entrée du studio (actives d’office : décoche celles qui ne jouent pas).</p>
           <div class="m-pont-voies">${Array.from({ length: pont.voies }, (_, v) => `<span class="m-pont-v"><i style="--n:0"></i><b>${v + 1}</b></span>`).join('')}</div>
+          ${pont.appareils.length > 1 ? `<label class="m-sel m-pont-app"><span>Appareil lu par le pont</span><select data-pont-app>${pont.appareils.map((a) => `<option value="${a.i}"${a.i === pont.courant ? ' selected' : ''}>${a.nom.replace(/[&<>]/g, '')} · ${a.voies} voie${a.voies > 1 ? 's' : ''} · ${a.hote}</option>`).join('')}</select></label>` : ''}
+          ${pont.erreurAppareil ? `<p class="m-pont-err">${pont.erreurAppareil.replace(/[&<>]/g, '')}</p>` : ''}
+          <div class="m-pont-err m-pont-muet" hidden><p><b>Le pont est branché, mais rien n’entre (que du silence).</b> Essaie, dans l’ordre :</p><ol>
+            <li><b>Fais jouer quelque chose dans la Xone</b> et monte une voie : le gain et le fader de la voie, et le master.</li>
+            <li><b>Ferme les autres logiciels de musique</b> (Traktor, Ableton, Serato, Rekordbox…) : souvent, un seul logiciel à la fois peut lire l’ASIO. Puis relance le pont.</li>
+            <li><b>Choisis un autre appareil</b> dans le menu ci-dessus (une autre ligne « XONE », par exemple celle qui n’est pas ASIO), et regarde si les témoins bougent.</li>
+            <li>Dans le <b>panneau de contrôle de la Xone</b> (pilote Allen &amp; Heath, dans Windows) : vérifie ce que la console envoie à l’ordinateur par USB.</li>
+          </ol><p class="muted small">La fenêtre noire montre aussi le niveau de chaque voie (0 = silence) : si elle affiche des chiffres au-dessus de 0 mais pas ici, envoie-moi une photo des deux.</p></div>
           <p class="ec-row"><button class="btn small" data-pont="off">Débrancher le pont</button></p>`;
-        const barres = [...hotePont.querySelectorAll('.m-pont-v i')];
-        minPont = setInterval(() => barres.forEach((b, v) => b.style.setProperty('--n', Math.min(1, (pont.niveaux[v] || 0) * 2.5).toFixed(2))), 90);
+        const barres = [...hotePont.querySelectorAll('.m-pont-v i')]; const muet = hotePont.querySelector('.m-pont-muet');
+        minPont = setInterval(() => { barres.forEach((b, v) => b.style.setProperty('--n', Math.min(1, (pont.niveaux[v] || 0) * 2.5).toFixed(2))); muet.hidden = silencePont() < 6; }, 90);
         return;
       }
       hotePont.innerHTML = `<h2>Le pont ASIO : toutes les voies de la console</h2>
@@ -225,6 +233,7 @@ export default {
           <li>${['Firefox', 'Safari'].includes(nav) ? `Le pont tourne mais ${nav} ne l’atteint pas : recharge Diapason (Ctrl+F5), puis « Brancher le pont ». Sinon, essaie dans Microsoft Edge.` : `Alors c’est ${nav} qui bloque. ${autoriserPont || 'Autorise l’accès au réseau local pour Diapason, recharge, puis « Brancher le pont ».'} Sinon, essaie dans Firefox.`}</li>
         </ol></div>` : ''}`;
     }
+    hotePont.addEventListener('change', (e) => { const sel = e.target.closest('[data-pont-app]'); if (sel) choisirAppareil(sel.value); });
     hotePont.addEventListener('click', (e) => { const a = e.target.closest('[data-pont]')?.dataset.pont; if (a === 'on') brancher(); if (a === 'off') debrancher(); });
     const offPont = onPont(rendrePont); rendrePont();
     const off1 = onMateriel(rendre);
