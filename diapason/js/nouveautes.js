@@ -61,7 +61,7 @@ export function nouveautesHTML() {
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
   { v: '1.63', quand: '2026-12-20', titre: 'Les silences, d’un geste', items: [
-    ['Mots sur la grille, trois gestes', ['▶ Écouter (la musique et une voix-guide), ● M’enregistrer (tu chantes par-dessus, puis 🎧 Me réécouter), ✨ D’autres lignes. Le reste est dans « Plus ». L’accord principal n’est plus qu’un petit ★ dans la ligne d’info. Le Stop est gris : il ne ressemble plus à un REC. La barre flottante dit « ⚙ Réglages » en toutes lettres. La voix-guide chante maintenant tes lignes d’office (décochable dans les réglages).']],
+    ['Mots sur la grille, trois gestes', ['▶ Écouter (la musique et une voix-guide), ● M’enregistrer (tu chantes par-dessus, puis 🎧 Me réécouter), ✨ D’autres lignes. Le reste est dans « Plus ». L’accord principal n’est plus qu’un petit ★ dans la ligne d’info. Le Stop est gris : il ne ressemble plus à un REC. La barre flottante dit « ⚙ Réglages » en toutes lettres. La voix-guide chante maintenant tes lignes d’office (décochable dans les réglages). « ta maison », plus « ton maison ». 📌 Garder dit ce qu’il fait ; ⚙ Réglages est un vrai bouton.']],
     ['🔇 Silence ici', ['Sur chaque ligne de Mots sur la grille : ces deux mesures deviennent de la musique seule. Ton texte est gardé ; « ✕ Remettre des paroles », bien visible, le ramène.']],
   ] },
   { v: '1.62', quand: '2026-12-20', titre: 'Mots sur la grille, sur la vraie musique', items: [

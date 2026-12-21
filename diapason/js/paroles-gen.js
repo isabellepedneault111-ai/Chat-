@@ -42,6 +42,7 @@ export function genre(w) {
   const x = w.toLowerCase();
   const connu = GENRES.get(x); if (connu) return connu.g;
   if (FEM.has(x)) return 'f'; if (MASC.has(x)) return 'm';
+  if (/aison$/.test(x) || ['chanson', 'leçon', 'façon', 'boisson', 'prison', 'cuisson', 'rançon', 'moisson', 'cloison', 'toison'].includes(x)) return 'f';
   if (/(tion|sion|té|tié|ure|ette|ence|ance|ade|ie|ée|ise|elle|esse|ude|ine|ière|ance|eille|ouille)$/.test(x)) return 'f';
   if (/e$/.test(x) && !/(age|isme|ème|ège|ste|tre|bre|ice|ome|aire|oire|phe|que)$/.test(x)) return 'f';
   return 'm';

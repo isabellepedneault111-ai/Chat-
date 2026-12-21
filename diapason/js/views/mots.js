@@ -196,7 +196,7 @@ export default {
           <span class="mo-info muted small"></span></div>
       </section>
       <details class="panel mo-reg" ${lignes.length ? '' : 'open'}>
-        <summary>⚙ Thèmes, mots-clés et réglages</summary>
+        <summary class="mo-reg-bouton">⚙ Réglages <small>thème · mots-clés · rythme · rimes · voix-guide</small></summary>
         <h3 class="mo-bloc-t">1 · De quoi ça parle</h3>
         <div class="mo-themes" role="group" aria-label="Thèmes (un ou plusieurs)">${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="mo-th ${st.themes.includes(k) ? 'on' : ''}" data-theme="${k}" aria-pressed="${st.themes.includes(k)}">${st.themes.includes(k) ? '✓ ' : ''}${esc(t.nom)}</button>`).join('')}<span class="muted small mo-th-aide" hidden>Coche-en un ou plusieurs : leurs mots se mélangent.</span></div>
         <label class="field mo-cles"><span data-bulle="Séparés par des virgules ; une expression entière marche aussi.">Mes mots-clés, à moi</span>
@@ -208,8 +208,8 @@ export default {
           <label class="field"><span>Les rimes</span><select data-m="schema">${Object.entries(SCHEMAS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
           <label class="field"><span>Qui parle</span><select data-m="pers"><option value="je">Je</option><option value="tu">Tu</option><option value="mix">Les deux</option></select></label>
           <label class="field mo-debut"><span>Les paroles commencent à la mesure</span><input type="number" min="1" max="64" data-m="debut" value="${+st.debut || 1}" inputmode="numeric"></label>
-          <label class="field"><span>Les mots</span><select data-m="pos"><option value="milieu">Sur l’onde</option><option value="dessus">Au-dessus de l’onde</option><option value="dessous">Sous l’onde</option></select></label>
-          <label class="field"><span>Lignes</span><select data-m="n"><option>4</option><option>8</option><option>12</option></select></label>
+          <label class="field"><span data-bulle="Seulement l’affichage : où les syllabes se placent par rapport à l’onde de la chanson.">Où afficher les syllabes</span><select data-m="pos"><option value="milieu">Sur l’onde</option><option value="dessus">Au-dessus de l’onde</option><option value="dessous">Sous l’onde</option></select></label>
+          <label class="field"><span>Combien de lignes écrire</span><select data-m="n"><option>4</option><option>8</option><option>12</option></select></label>
         </div>
         <div class="mo-sous" ${chanson ? '' : 'hidden'}><label class="mo-vraie"><input type="checkbox" data-m="vraie" checked> Sous les paroles : la vraie chanson${chanson ? ` (« ${esc(String(chanson.nom).slice(0, 40))} »)` : ''}</label><label class="mo-vraie"><input type="checkbox" data-m="piano" ${store.get('oreilleGrille', null)?.propose ? 'checked' : ''}> + les accords au piano</label></div>
         <label class="mo-vraie mo-guide"><input type="checkbox" data-m="miclive" ${store.get('motsMicLive', false) ? 'checked' : ''}> <span data-bulle="Le micro dessine ta hauteur sur la mélodie : vert quand c’est juste. Des écouteurs aident.">🎤 Ma voix en direct pendant le chant</span></label>
@@ -333,7 +333,7 @@ export default {
             ${L.pause ? '' : `<span class="mo-n ${pl.trop ? 'neg' : ''}">${syl.length}/${sl.length}</span>`}
             ${rime === true ? '<span class="mo-rime pos">rime ✓</span>' : rime === false ? '<span class="mo-rime neg">ne rime pas</span>' : ''}
             ${L.pause ? '' : `<button class="btn small mo-taire" data-m="taire" data-i="${i}" data-bulle="Ces deux mesures deviennent de la musique seule. Ton texte est gardé : « Remettre des paroles » le ramène.">🔇 Silence ici</button>`}
-            ${L.pause ? '' : `<label class="mo-garde"><input type="checkbox" data-garde="${i}" ${L.garde ? 'checked' : ''}> Garder</label>`}
+            ${L.pause ? '' : `<label class="mo-garde" data-bulle="Protège cette ligne : « ✨ D’autres lignes » ne la remplacera pas."><input type="checkbox" data-garde="${i}" ${L.garde ? 'checked' : ''}> 📌 Garder</label>`}
             ${L.pause ? '' : `<button class="btn small" data-m="autre" data-i="${i}" title="Une autre ligne à cette place">↻ Une autre</button>`}
             <button class="btn small" data-m="boucle" data-i="${i}" title="Rejoue ces deux mesures en boucle pendant que tu écris">🔁</button>
             <button class="btn small" data-m="une" data-i="${i}" aria-label="Écouter la ligne ${i + 1}" title="Écouter cette ligne">▶</button>

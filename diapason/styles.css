@@ -5617,3 +5617,6 @@ a.gd-item:hover, button.gd-item:hover { transform: translateY(-2px); border-colo
 .mo-plus-act .btn { display: block; margin-top: 8px; }
 .mo-dock .btn { font-size: 1rem; }
 .mo-lb-stop { background: #3a3a44 !important; border-radius: 16px !important; box-shadow: none !important; color: #fff !important; }
+.mo-reg > summary.mo-reg-bouton { display: inline-flex; align-items: baseline; gap: 12px; font: 800 1.25rem var(--display, serif); padding: 12px 20px; border: 2px solid currentColor; border-radius: 14px; cursor: pointer; list-style: none; }
+.mo-reg > summary.mo-reg-bouton::-webkit-details-marker { display: none; }
+.mo-reg > summary.mo-reg-bouton small { font: 500 .85rem var(--body, sans-serif); color: var(--muted, #6b655c); }
