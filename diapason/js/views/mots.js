@@ -288,24 +288,46 @@ export default {
     }
     const slots = (i = 0) => (st.place === 'chanson' && vraiOk() && attaques(i)) || PLACEMENTS.find((p) => p.id === (st.place === 'chanson' ? 'croches' : st.place)).slots;
 
-    // La mélodie d'une ligne : sur les temps forts et les accents, une note de l'accord qui sonne ; ailleurs, on marche dans la gamme.
+    // La mélodie d'une ligne, écrite comme une chanson : question → réponse.
+    // · Les lignes vont par deux : la 1re « ouvre » (elle monte et finit sur la tierce ou la quinte de l'accord, en suspens),
+    //   la 2e « ferme » (elle redescend et se pose sur la fondamentale, comme une réponse).
+    // · Le sommet de la ligne tombe sur sa syllabe la plus forte, sur une note de l'accord qui joue à ce moment-là.
+    // · Entre les deux : on marche d'un degré de la gamme à la fois (pas de sauts gratuits) ; les petits mots peuvent répéter la note, comme quand on parle.
     function melodie(syl, pl, sl, g, i) {
-      const gamme = gammeDe(g); const centre = voix ? Math.round((voix.low + voix.high) / 2) : 65;
-      const n = syl.length; const notes = []; let cur = centre;
-      const forme = [(k) => Math.sin((k / Math.max(1, n - 1)) * Math.PI) * 5, (k) => 3 - (k / Math.max(1, n - 1)) * 6, (k) => -3 + (k / Math.max(1, n - 1)) * 6, (k) => 4 - (k / Math.max(1, n - 1)) * 8][i % 4];
+      const gamme = gammeDe(g); const centre = voix ? Math.round((voix.low + voix.high) / 2) : 64;
+      const n = syl.length; if (!n) return [];
+      const ouvre = kP(i) % 2 === 0; const varie = Math.floor(kP(i) / 2) % 2; // deux couleurs pour ne pas refaire la même courbe
+      const pc = (m) => ((m % 12) + 12) % 12;
+      const accordIci = (x) => { const c = accordA(g, mDe(i, Math.floor(x.s / 16), g.mesures.length), Math.floor((x.s % 16) / 4)); return { c, tons: (IV[c.q] || IV.M).map((v) => (c.r + v) % 12) }; };
+      const versTon = (m, tons, pref = 0) => { for (let d = 0; d < 7; d++) { const o = pref >= 0 ? [d, -d] : [-d, d]; for (const e of o) if (tons.includes(pc(m + e))) return m + e; } return m; };
+      const pas = (m, dir) => { let x = m + dir; let gd = 0; while (!gamme.includes(pc(x)) && gd++ < 3) x += dir; return x; };
+      const X = (k) => (pl.pos[k] >= 0 ? sl[pl.pos[k]] : { s: 0, f: false });
+      // Le sommet : la syllabe forte la mieux placée (plutôt dans la 2e moitié pour une question, la 1re pour une réponse).
+      let som = -1, sv = -1e9; syl.forEach((s, k) => { const x = X(k); const v = (s.accent === 2 ? 3 : s.accent ? 1 : 0) + (x.f ? 1.5 : 0) + (ouvre ? k / n : 1 - k / n) * 1.2; if (k < n - 1 && v > sv) { sv = v; som = k; } });
+      if (som < 0) som = Math.floor(n / 2);
+      const haut = centre + (ouvre ? 5 : 4) + varie; const depart = centre - (ouvre ? 2 : 0) + (varie ? 1 : 0);
+      const fin = (() => { const { c, tons } = accordIci(X(n - 1)); if (ouvre) { const t3 = (c.r + ((IV[c.q] || IV.M)[1] ?? 4)) % 12; const t5 = (c.r + 7) % 12; const cible = varie ? t5 : t3; let m = centre + 2; while (pc(m) !== cible) m++; return m; } let m = centre - 3; while (pc(m) !== c.r % 12) m++; return m; })();
+      const cible = (k) => (k <= som ? depart + (haut - depart) * (som ? k / som : 1) : haut + (fin - haut) * ((k - som) / Math.max(1, n - 1 - som)));
+      const notes = []; let cur = Math.round(depart); while (!gamme.includes(pc(cur))) cur++; let pareil = 0;
       syl.forEach((s, k) => {
-        const kk = pl.pos[k]; const x = kk >= 0 ? sl[kk] : { s: 0, f: false };
-        const c = accordA(g, mDe(i, Math.floor(x.s / 16), g.mesures.length), Math.floor((x.s % 16) / 4));
-        const tons = (IV[c.q] || IV.M).map((v) => (c.r + v) % 12);
-        const visee = Math.round(centre + forme(k));
-        if (x.f || s.accent || k === n - 1) { let m = visee; for (let d = 0; d < 7; d++) { if (tons.includes(((visee + d) % 12 + 12) % 12)) { m = visee + d; break; } if (tons.includes(((visee - d) % 12 + 12) % 12)) { m = visee - d; break; } } cur = m; }
-        else { const dir = visee >= cur ? 1 : -1; let m = cur + dir; let garde = 0; while (!gamme.includes(((m % 12) + 12) % 12) && garde++ < 3) m += dir; cur = m; }
+        const x = X(k); const { tons } = accordIci(x); const v = Math.round(cible(k));
+        let m;
+        if (k === n - 1) m = fin;
+        else if (k === som) m = versTon(v, tons, 1);
+        else if (x.f || s.accent === 2) m = versTon(v, tons, v - cur);
+        else if (s.petit && Math.abs(v - cur) <= 1 && pareil < 1) m = cur; // on « parle » sur la même note, une fois
+        else if (Math.abs(v - cur) <= 1 && pareil >= 1) m = pas(cur, k < som ? 1 : -1); // pas trois fois la même note
+        else m = v === cur ? cur : pas(cur, v > cur ? 1 : -1);
+        if (m === cur && pareil >= 1) m = pas(cur, k < som ? 1 : -1);
+        if (k && Math.abs(m - cur) > 7) m = cur + Math.sign(m - cur) * 5; // pas de grand saut
+        pareil = m === cur ? pareil + 1 : 0; cur = m;
         if (voix) { while (cur > voix.high - 1) cur -= 12; while (cur < voix.low + 1) cur += 12; }
         notes.push(cur);
       });
       return notes;
     }
     const analyse = (txt, i) => { const g = grille(); const sl = slots(i); const syl = syllabes(txt); const pl = placer(syl, sl); return { g, sl, syl, pl, notes: melodie(syl, pl, sl, g, i) }; };
+    if (location.hostname === 'localhost') window.__motsAnalyse = analyse; // pour les tests
 
     function rendre() {
       const g = grille();
