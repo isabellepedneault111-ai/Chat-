@@ -61,6 +61,8 @@ export function nouveautesHTML() {
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
   { v: '1.67', quand: '2026-12-21', titre: 'Dans les enceintes de l’autre', items: [
+    ['📌 Rien de coché d’avance', ['Tes lignes (tapées, chantées, ajustées) sont à toi : « ✨ D’autres lignes » ne les touche jamais, sans rien cocher. « 📌 Garder » ne sert plus qu’à protéger une ligne écrite par FLIP que tu aimes.']],
+    ['Moins de longs rectangles', ['La fin d’une ligne se tient une noire, puis la musique respire jusqu’à la ligne suivante (au lieu d’une note tenue jusqu’au bout). Tu veux la tenir ? Tire son bord dans ✏️ Ajuster.']],
     ['✏️ Ajuster une ligne en grand', ['Dans Mots sur la grille, « ✏️ Ajuster » (ou toucher la piste, sur un cellulaire) ouvre la ligne en grand : les notes en rangées, leur nom en petit sur le côté, et de gros blocs à glisser au doigt. De côté = le moment, en haut ou en bas = la note, le bord droit = la durée. « ▶ En boucle » la fait tourner pendant que tu ajustes, ↶ défait.']],
     ['🔊 Jouer dans les enceintes de Frog', ['Mon studio › « Jouer dans les enceintes » : sur ton cellulaire, « Envoyer mon son » ; sur l’ordi branché à la Xone, « Recevoir le son ». Tout ce que FLIP joue chez toi (le kit, le séquenceur, le clavier, l’orchestre, et ta voix si tu coches) sort par ses enceintes, en direct.']],
     ['On voit si on peut jouer serré', ['Une pastille, en bas, sur toutes les pages : branché, vers qui, et le délai mesuré. Dans la même pièce (même wifi), on joue serré. Sur l’ordi qui reçoit, on choisit la sortie (la Xone).']],

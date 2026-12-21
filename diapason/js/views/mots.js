@@ -146,6 +146,8 @@ export default {
     function chargerLignes() {
       cle = cleDe(st.source); const f = parChanson[cle] || {};
       lignes = (f.lignes || []).flatMap((L) => (L.pause && L.txt ? [{ txt: '', garde: true, pause: true }, { ...L, pause: false }] : [L]));
+      // Avant, taper une ligne cochait « Garder » tout seul : ces lignes-là sont les tiennes (protégées), et la case redevient libre.
+      lignes = lignes.map((L) => (L.pause || 'moi' in L ? L : { ...L, moi: !!(L.garde && L.txt), garde: false }));
       aRefaire = lignes.some((L) => salie(L.txt)); lignes = lignes.map((L) => (salie(L.txt) ? { txt: '', garde: false } : L));
       st.debut = f.debut || 1; st.cale = !!f.cale; avantRangement = !!f.avant && lignes.length > 0; feuille = f.feuille || null;
       LIEN.f?.();
@@ -158,8 +160,8 @@ export default {
     const nomSection = (id) => { const sec = ecrite?.data?.sections?.find((x) => x.id === id); const k = sec && SECTION_KINDS.find((x) => x.id === sec.kind); return k ? k.label : ''; };
     function depuisEcrite() {
       if (!ecrite) return; const anciens = lignes; const out = [];
-      (ecrite.data.sections || []).forEach((sec) => String(sec.text || '').split('\n').map((t) => t.trim()).filter(Boolean).forEach((t) => { const prev = anciens.find((L) => L.txt === t); out.push({ ...(prev || {}), txt: t, garde: true, pause: false, sec: sec.id }); }));
-      if (out.length) lignes = out; else if (!lignes.length) lignes = [0, 1, 2, 3].map(() => ({ txt: '', garde: true, sec: ecrite.data.sections?.[0]?.id }));
+      (ecrite.data.sections || []).forEach((sec) => String(sec.text || '').split('\n').map((t) => t.trim()).filter(Boolean).forEach((t) => { const prev = anciens.find((L) => L.txt === t); out.push({ ...(prev || {}), txt: t, moi: true, garde: !!prev?.garde, pause: false, sec: sec.id }); }));
+      if (out.length) lignes = out; else if (!lignes.length) lignes = [0, 1, 2, 3].map(() => ({ txt: '', garde: false, sec: ecrite.data.sections?.[0]?.id }));
     }
     let pousseT = 0;
     function pousserEcrite() {
@@ -374,6 +376,7 @@ export default {
       if (pl.trop > 0 && syl.length) { // plus de syllabes que de places : on les montre toutes, serrées, réparties sur les deux mesures (à toi de les glisser)
         const n = syl.length; const pas0 = 32 / n; sl = syl.map((_, k) => { const a = Math.round(k * pas0); return { s: a, d: Math.max(1, Math.round((k + 1) * pas0) - a), f: a % 4 === 0 }; }); pl = { ...pl, pos: syl.map((_, k) => k), serre: true };
       }
+      { const der = [...pl.pos].reverse().find((kk) => kk >= 0); if (der != null && sl[der] && sl[der].d > 4) { sl = sl.map((x, j) => (j === der ? { ...x, d: 4 } : x)); } }
       return { g, sl, syl, pl, notes: melodie(syl, pl, sl, g, i) };
     };
     if (location.hostname === 'localhost') { window.__motsAnalyse = analyse; window.__motsTest = { capter: (F) => capter(F), trace: (t) => { trace = t; }, proposer: (f) => proposerVersions(f), lignes: () => lignes }; } // pour les tests
@@ -417,7 +420,7 @@ export default {
             ${L.place && !L.pause ? `<span class="mo-debit" data-bulle="Cette ligne a son propre rythme (⋯ pour le changer).">⚡ ${esc((PLACEMENTS.find((p) => p.id === L.place) || { nom: L.place === 'm1' ? 'Mesure 1 seulement' : L.place === 'm2' ? 'Mesure 2 seulement' : 'Comme la chanson' }).nom)}</span>` : ''}
             ${perso ? `<span class="mo-perso" data-bulle="Tes notes, tes moments, tes notes tenues : la voix-guide chante ta version.">🎤 Ma version</span><button class="btn small" data-m="perso-off" data-i="${i}">↺ Version FLIP</button>` : ''}
             ${L.pause ? '' : `<button class="btn small mo-taire" data-m="taire" data-i="${i}" data-bulle="Ces deux mesures deviennent de la musique seule. Ton texte est gardé : « Remettre des paroles » le ramène.">🔇 Silence ici</button>`}
-            ${L.pause ? '' : `<label class="mo-garde" data-bulle="Protège cette ligne : « ✨ D’autres lignes » ne la remplacera pas."><input type="checkbox" data-garde="${i}" ${L.garde ? 'checked' : ''}> 📌 Garder</label>`}
+            ${L.pause ? '' : `<label class="mo-garde" data-bulle="${L.moi ? 'C’est ta ligne : « ✨ D’autres lignes » ne la touche jamais. Coche pour la marquer comme gardée.' : 'Une ligne de FLIP que tu aimes ? Coche : « ✨ D’autres lignes » ne la remplacera pas.'}"><input type="checkbox" data-garde="${i}" ${L.garde ? 'checked' : ''}> 📌 Garder</label>`}
             ${L.pause ? '' : `<button class="btn small" data-m="autre" data-i="${i}" title="Une autre ligne à cette place">↻ Une autre</button>`}
             <button class="btn small mo-b-boucle ${boucleSel.has(i) ? 'on' : ''}" data-m="boucle" data-i="${i}" aria-label="Mettre la ligne ${i + 1} dans la boucle" aria-pressed="${boucleSel.has(i)}" data-bulle="Ajoute cette ligne à la boucle. Choisis-en une ou plusieurs, puis ▶ Écouter : seules ces lignes rejouent, en boucle.">🔁</button>
             <button class="btn small" data-m="une" data-i="${i}" aria-label="Écouter la ligne ${i + 1}" title="Écouter cette ligne">▶</button>
@@ -517,7 +520,7 @@ export default {
     let tReecrire = 0;
     function reecrire(delai = 600) {
       clearTimeout(tReecrire);
-      tReecrire = setTimeout(async () => { arreter(); const avant = lignes.filter((L) => L.garde && L.txt).length; await generer(); toast(avant ? `Lignes réécrites avec ces réglages. Tes ${avant} ligne${avant > 1 ? 's' : ''} gardée${avant > 1 ? 's' : ''} ✓ ne bouge${avant > 1 ? 'nt' : ''} pas.` : 'Lignes réécrites avec ces réglages. Coche « Garder » pour protéger une ligne.'); }, delai);
+      tReecrire = setTimeout(async () => { arreter(); const avant = lignes.filter((L) => (L.garde || L.moi) && L.txt).length; await generer(); toast(avant ? `Lignes réécrites avec ces réglages. Tes ${avant} ligne${avant > 1 ? 's' : ''} gardée${avant > 1 ? 's' : ''} ✓ ne bouge${avant > 1 ? 'nt' : ''} pas.` : 'Lignes réécrites avec ces réglages. Coche « Garder » pour protéger une ligne.'); }, delai);
     }
     async function generer(seule = null) {
       q('[data-m=generer]').disabled = true; q('[data-m=generer]').textContent = 'J’écris…';
@@ -526,14 +529,14 @@ export default {
       const b = await banque(st.themes, cles);
       const n = st.cale ? lignes.length : +st.n;
       while (lignes.length < n) lignes.push({ txt: '', garde: false });
-      if (seule == null) { let fin = n; lignes.forEach((L, k) => { if (L.garde && L.txt) fin = Math.max(fin, k + 1); }); lignes = lignes.slice(0, fin); }
+      if (seule == null) { let fin = n; lignes.forEach((L, k) => { if ((L.garde || L.moi) && L.txt) fin = Math.max(fin, k + 1); }); lignes = lignes.slice(0, fin); }
       graine += 7919; const r = hasard(graine);
       const dejaVus = new Map(); const fins = [];
       const compter = (t) => t.toLowerCase().split(/[\s’',]+/).forEach((w) => dejaVus.set(w, (dejaVus.get(w) || 0) + 1));
-      lignes.forEach((L, i) => { if (L.txt && (L.garde || (seule != null && i !== seule))) { compter(L.txt); fins.push(L.txt.split(/[\s’']/).at(-1).toLowerCase()); } });
+      lignes.forEach((L, i) => { if (L.txt && (L.garde || L.moi || (seule != null && i !== seule))) { compter(L.txt); fins.push(L.txt.split(/[\s’']/).at(-1).toLowerCase()); } });
       for (let i = 0; i < lignes.length; i++) {
         const L = lignes[i];
-        if (L.pause || (L.garde && L.txt)) continue;
+        if (L.pause || ((L.garde || L.moi) && L.txt)) continue;
         if (seule != null && i !== seule) continue;
         const p = partL(i);
         const rime = p != null && lignes[p]?.txt ? { cle: rimeOf(lignes[p].txt), mot: lignes[p].txt.split(/[\s’']/).at(-1).toLowerCase() } : null;
@@ -548,9 +551,9 @@ export default {
           const z = ligne({ b, r, slots: sl.slice(mi).map((x) => ({ ...x, s: x.s - sl[mi].s })), pers: st.pers, rime, tete, finAEviter: fins, dejaVus, clesManquantes: manquantes });
           res = a && z ? { txt: `${a.txt}, ${z.txt.replace(/^je /, 'et je ').replace(/^tu /, 'et tu ')}`, fin: z.fin } : (z || a);
         } else res = ligne({ b, r, slots: sl, pers: st.pers, rime, tete, finAEviter: fins, dejaVus, clesManquantes: manquantes });
-        if (res) { L.txt = res.txt; compter(res.txt); fins.push(res.fin); }
+        if (res) { L.txt = res.txt; L.moi = false; compter(res.txt); fins.push(res.fin); }
         // Une ligne refaite peut casser la rime de sa partenaire suivante : on la refait aussi, si elle n'est pas gardée.
-        if (seule != null) { const suiv = lignes.findIndex((_, j) => j > i && partL(j) === i); if (suiv >= 0 && !lignes[suiv].garde) seule = suiv; }
+        if (seule != null) { const suiv = lignes.findIndex((_, j) => j > i && partL(j) === i); if (suiv >= 0 && !lignes[suiv].garde && !lignes[suiv].moi) seule = suiv; }
       }
       sauver(); rendre();
       q('[data-m=generer]').disabled = false; q('[data-m=generer]').textContent = '↻ Écrire des lignes';
@@ -657,7 +660,7 @@ export default {
       if (improMode && !lb.querySelector('.mo-lb-impro')) {
         lb.insertAdjacentHTML('beforeend', '<div class="mo-lb-impro"><input type="text" enterkeyhint="done" placeholder="Tape ce qui te vient… Entrée : sur la ligne qui joue" aria-label="Des mots pour la ligne qui joue"><span class="muted small">ligne <b></b></span></div>');
         const inp = lb.querySelector('.mo-lb-impro input'); setTimeout(() => inp.focus(), 50);
-        inp.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const v = inp.value.trim(); const k = lecture?.iCourant; if (!v || k == null || !lignes[k]) return; lignes[k].txt = v; lignes[k].garde = true; lignes[k].pause = false; inp.value = ''; sauver(); rendre(); toast(`Ligne ${k + 1} : « ${v} »`); });
+        inp.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const v = inp.value.trim(); const k = lecture?.iCourant; if (!v || k == null || !lignes[k]) return; lignes[k].txt = v; lignes[k].moi = true; lignes[k].pause = false; inp.value = ''; sauver(); rendre(); toast(`Ligne ${k + 1} : « ${v} »`); });
       }
       { const nb = lb.querySelector('.mo-lb-impro b'); if (nb && lecture?.iCourant != null) nb.textContent = String(lecture.iCourant + 1); }
       lb.querySelector('.mo-lb-acc').innerHTML = `${cur ? `<b>${esc(nomAcc(cur.c))}</b>${diagramme(cur.c.r, cur.c.q, { taille: 64 })}` : `<b class="mo-lb-compte">${compte || ''}</b>`}${suiv ? `<small>puis ${esc(nomAcc(suiv.c))}</small>` : ''}`;
@@ -738,7 +741,7 @@ export default {
           const base = 48 + ch.r; accordSon('piano', iv.map((v) => base + v), { when: debut + (h * 4 + t) * noire, dur: dur * noire * 0.95, vel: 0.45, dest: bus });
           if (!joue('piano', 36 + ch.r, { when: debut + (h * 4 + t) * noire, dur: dur * noire * 0.95, vel: 0.5, dest: bus })) iv.forEach((v) => notePiano(base + v, { when: debut + (h * 4 + t) * noire, dur: dur * noire * 0.95, vel: 0.5, dest: bus }));
         }
-        { const dv = lignes[i]?.choeur ? bus : gGuide; const tient = (k) => { let n = k + 1; while (n < syl.length && pl.pos[n] < 0) n++; const fin = n < syl.length ? sl[pl.pos[n]].s : 32; return Math.min(8, Math.max(1, fin - sl[pl.pos[k]].s)); }; syl.forEach((s, k) => { const kk = pl.pos[k]; if (kk < 0) return; const x = { ...sl[kk], d: tient(k) }; if (!joue('voix', notes[k], { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: s.accent ? 0.95 : 0.75, dest: dv })) notePiano(notes[k] + 12, { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: 0.8, dest: dv }); }); }
+        { const dv = lignes[i]?.choeur ? bus : gGuide; const tient = (k) => { let n = k + 1; while (n < syl.length && pl.pos[n] < 0) n++; const fin = n < syl.length ? sl[pl.pos[n]].s : sl[pl.pos[k]].s + sl[pl.pos[k]].d; return Math.min(8, Math.max(1, fin - sl[pl.pos[k]].s)); }; syl.forEach((s, k) => { const kk = pl.pos[k]; if (kk < 0) return; const x = { ...sl[kk], d: tient(k) }; if (!joue('voix', notes[k], { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: s.accent ? 0.95 : 0.75, dest: dv })) notePiano(notes[k] + 12, { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: 0.8, dest: dv }); }); }
       });
       const fin = cur;
       lecture = { src, bus, gGuide, stop: false, frise };
@@ -802,7 +805,7 @@ export default {
       h += edit.v.map((x, k) => { const sy = edit.syl[k]; const suite = k > 0 && edit.syl[k - 1].mot === sy.mot; return `<div class="me-bloc ${sy.accent === 2 ? 'fort' : ''}" data-k="${k}" style="left:${(x.s / 32) * 100}%;width:${(Math.min(x.d, 32 - x.s) / 32) * 100}%;top:${(haut - x.m) * RH + 2}px;height:${RH - 4}px"><b>${esc((suite ? '-' : '') + sy.txt)}</b><i class="me-bord"></i></div>`; }).join('');
       z.innerHTML = h;
     }
-    function garderEdit() { if (!edit) return; const L = lignes[edit.i]; L.perso = { txt: txtDe(L), syl: edit.v.map((x, j) => { const nx = edit.v[j + 1] ? edit.v[j + 1].s : 32; return { s: x.s, d: Math.max(1, Math.min(x.d, 32 - x.s)), m: x.m, ...(x.d > nx - x.s ? {} : {}) }; }) }; L.garde = true; sauver(); }
+    function garderEdit() { if (!edit) return; const L = lignes[edit.i]; L.perso = { txt: txtDe(L), syl: edit.v.map((x, j) => { const nx = edit.v[j + 1] ? edit.v[j + 1].s : 32; return { s: x.s, d: Math.max(1, Math.min(x.d, 32 - x.s)), m: x.m, ...(x.d > nx - x.s ? {} : {}) }; }) }; L.moi = true; sauver(); }
     function fermerEditeur() { if (!edit) return; arreter(); garderEdit(); edit = null; const fen = document.querySelector('.mo-edit'); if (fen) fen.hidden = true; document.body.classList.remove('me-ouvert'); rendre(); }
     function brancherEditeur(fen) {
       let t = null;
@@ -865,7 +868,7 @@ export default {
     const finTir = () => {
       if (!tir) return; const T = tir; tir = null; if (!T.bouge || !T.v) return;
       const syl = T.v.map((x, j) => { const nx = T.v[j + 1] ? T.v[j + 1].s : 32; return { s: x.s, d: Math.max(1, Math.min(x.d, nx - x.s, 32 - x.s)), m: x.m }; });
-      const L = lignes[T.i]; L.perso = { txt: txtDe(L), syl }; L.garde = true; sauver(); rendre();
+      const L = lignes[T.i]; L.perso = { txt: txtDe(L), syl }; L.moi = true; sauver(); rendre();
     };
     el.addEventListener('pointerup', finTir); el.addEventListener('pointercancel', () => { tir = null; rendre(); });
     el.addEventListener('click', async (e) => {
@@ -889,23 +892,23 @@ export default {
       if (m === 'guide-bascule') { regGuide(!guideOn()); return; }
       if (m === 'micdirect') { micLive = !micLive; store.set('motsMicLive', micLive); if (micLive) { if (await ouvrirMic()) toast('🎤 Ta voix s’affiche sur la mélodie. Avec des écouteurs, c’est plus juste (le micro n’entend que toi).'); } else if (micOuvert) { stopMic(); micOuvert = false; } cleBarre = ''; return; }
       if (m === 'taire') { arreter(); const L = lignes[+b.dataset.i]; lignes[+b.dataset.i] = { txt: '', garde: true, pause: true, avant: L.txt || '' }; sauver(); rendre(); return; }
-      if (m === 'parler') { arreter(); const L = lignes[+b.dataset.i]; lignes[+b.dataset.i] = { txt: L.avant || '', garde: !!L.avant }; sauver(); rendre(); return; }
+      if (m === 'parler') { arreter(); const L = lignes[+b.dataset.i]; lignes[+b.dataset.i] = { txt: L.avant || '', garde: false, moi: !!L.avant }; sauver(); rendre(); return; }
       if (m === 'pause') { arreter(); lignes.splice(+b.dataset.i, 0, { txt: '', garde: true, pause: true }); sauver(); rendre(); toast('Deux mesures de musique seule ajoutées : la ligne et ses mots descendent d’une place.'); return; }
       if (m === 'choeur') { const L = lignes[+b.dataset.i]; L.choeur = !L.choeur; b.classList.toggle('on', L.choeur); b.setAttribute('aria-pressed', L.choeur); sauver(); toast(L.choeur ? 'Les chœurs chanteront cette ligne.' : 'Plus de chœurs sur cette ligne.'); return; }
       if (m === 'boucle') { const i = +b.dataset.i; const jouait = !!lecture; arreter(); if (boucleSel.has(i)) boucleSel.delete(i); else boucleSel.add(i); majBoucle(); if (jouait && boucleSel.size) { const j = quellesJouer(); chanter(j.quelles, q('.mo-gestes [data-m=chanter]'), false); } return; }
-      if (m === 'version-oui') { if (versions) { versions.forEach(({ i, cap }) => { if (lignes[i] && txtDe(lignes[i]) === cap.txt) { lignes[i].perso = cap; lignes[i].garde = true; } }); toast(`Gardé : ta version de ${versions.length} ligne${versions.length > 1 ? 's' : ''}. Tu peux encore glisser chaque syllabe.`); } versions = null; q('.mo-version').hidden = true; sauver(); rendre(); return; }
+      if (m === 'version-oui') { if (versions) { versions.forEach(({ i, cap }) => { if (lignes[i] && txtDe(lignes[i]) === cap.txt) { lignes[i].perso = cap; lignes[i].moi = true; } }); toast(`Gardé : ta version de ${versions.length} ligne${versions.length > 1 ? 's' : ''}. Tu peux encore glisser chaque syllabe.`); } versions = null; q('.mo-version').hidden = true; sauver(); rendre(); return; }
       if (m === 'version-non') { versions = null; q('.mo-version').hidden = true; return; }
       if (m === 'perso-off') { const L = lignes[+b.dataset.i]; if (L) { delete L.perso; sauver(); rendre(); toast('Retour à la version de FLIP pour cette ligne.'); } return; }
-      if (m === 'impro') { arreter(); if (lignes.filter((L) => !L.pause).length < 4) while (lignes.filter((L) => !L.pause).length < 4) lignes.push({ txt: '', garde: true, sec: lignes[lignes.length - 1]?.sec || ecrite?.data?.sections?.[0]?.id }); sauver(); rendre(); const tous = lignes.map((_, j) => j).filter((j) => !lignes[j].pause); const qs = [...tous, ...tous, ...tous, ...tous]; await chanter(qs, q('.mo-gestes [data-m=chanter]'), true); improMode = true; return; }
+      if (m === 'impro') { arreter(); if (lignes.filter((L) => !L.pause).length < 4) while (lignes.filter((L) => !L.pause).length < 4) lignes.push({ txt: '', garde: frue, sec: lignes[lignes.length - 1]?.sec || ecrite?.data?.sections?.[0]?.id }); sauver(); rendre(); const tous = lignes.map((_, j) => j).filter((j) => !lignes[j].pause); const qs = [...tous, ...tous, ...tous, ...tous]; await chanter(qs, q('.mo-gestes [data-m=chanter]'), true); improMode = true; return; }
       if (m === 'ajuster') { ouvrirEditeur(+b.dataset.i); return; }
       if (m === 'dici') { const i = +b.dataset.i; arreter(); const qs = lignes.map((_, j) => j).filter((j) => j >= i && (lignes[j].txt || lignes[j].pause)); if (!qs.length) return; await chanter(qs, q('.mo-gestes [data-m=chanter]'), false); return; }
       if (m === 'prise-effacer') { arreter(); derniere = null; el.querySelectorAll('[data-m=reecoute]').forEach((x) => { x.hidden = true; }); versions = null; const v = q('.mo-version'); if (v) v.hidden = true; toast('Ta prise est effacée. Tu peux recommencer.'); return; }
-      if (m === 'tout-effacer') { if (!confirm(`Tout recommencer pour « ${nomDeCle(cle)} » ?\n\nLes lignes de cette chanson sont effacées (4 lignes vides pour repartir), ta prise aussi.`)) return; arreter(); derniere = null; el.querySelectorAll('[data-m=reecoute]').forEach((x) => { x.hidden = true; }); boucleSel.clear(); lignes = [0, 1, 2, 3].map(() => ({ txt: '', garde: true })); feuille = null; sauver(); rendre(); majBoucle(); toast('C’est reparti : 4 lignes vides. Écris, ou « ✨ D’autres lignes ».'); q('.mo-txt')?.focus(); return; }
+      if (m === 'tout-effacer') { if (!confirm(`Tout recommencer pour « ${nomDeCle(cle)} » ?\n\nLes lignes de cette chanson sont effacées (4 lignes vides pour repartir), ta prise aussi.`)) return; arreter(); derniere = null; el.querySelectorAll('[data-m=reecoute]').forEach((x) => { x.hidden = true; }); boucleSel.clear(); lignes = [0, 1, 2, 3].map(() => ({ txt: '', garde: false })); feuille = null; sauver(); rendre(); majBoucle(); toast('C’est reparti : 4 lignes vides. Écris, ou « ✨ D’autres lignes ».'); q('.mo-txt')?.focus(); return; }
       if (m === 'boucle-vider') { arreter(); boucleSel.clear(); majBoucle(); return; }
       if (m === 'haut' || m === 'bas') { const i = +b.dataset.i; const j = m === 'haut' ? i - 1 : i + 1; if (j < 0 || j >= lignes.length) return; arreter(); [lignes[i], lignes[j]] = [lignes[j], lignes[i]]; sauver(); rendre(); el.querySelector(`[data-m=${m}][data-i="${j}"]`)?.focus(); return; }
-      if (m === 'ins-avant' || m === 'ins-apres') { arreter(); const j = +b.dataset.i + (m === 'ins-apres' ? 1 : 0); lignes.splice(j, 0, { txt: '', garde: true }); sauver(); rendre(); const t = el.querySelector(`.mo-txt[data-i="${j}"]`); t?.focus(); t?.scrollIntoView({ block: 'center' }); return; }
+      if (m === 'ins-avant' || m === 'ins-apres') { arreter(); const j = +b.dataset.i + (m === 'ins-apres' ? 1 : 0); lignes.splice(j, 0, { txt: '', garde: false, moi: true }); sauver(); rendre(); const t = el.querySelector(`.mo-txt[data-i="${j}"]`); t?.focus(); t?.scrollIntoView({ block: 'center' }); return; }
       if (m === 'enlever') { arreter(); lignes.splice(+b.dataset.i, 1); sauver(); rendre(); return; }
-      if (m === 'ajout') { arreter(); lignes.push({ txt: '', garde: true }); sauver(); rendre(); const t = el.querySelector(`.mo-txt[data-i="${lignes.length - 1}"]`); t?.focus(); t?.scrollIntoView({ block: 'center' }); return; }
+      if (m === 'ajout') { arreter(); lignes.push({ txt: '', garde: frue }); sauver(); rendre(); const t = el.querySelector(`.mo-txt[data-i="${lignes.length - 1}"]`); t?.focus(); t?.scrollIntoView({ block: 'center' }); return; }
       if (m === 'ecouter-princ' && principal) { const c = audio(); try { await c.resume(); } catch { /* iOS */ } const iv = IV[principal.q] || IV.M; iv.forEach((v, k) => notePiano(57 + ((principal.r + v - 9 + 12) % 12) + (v >= 12 ? 12 : 0), { when: c.currentTime + 0.05 + k * 0.02, dur: 1.6, vel: 0.6 })); notePiano(36 + principal.r, { when: c.currentTime + 0.05, dur: 1.6, vel: 0.55 }); return; }
       if (m === 'une') { if (b.textContent.startsWith('■')) { arreter(); return; } await chanter([+b.dataset.i, +b.dataset.i], null); b.textContent = '■'; return; }
       const texte = lignes.filter((x) => !x.pause).map((x) => x.txt).filter(Boolean).join('\n');
@@ -920,10 +923,10 @@ export default {
       if (e.target.dataset.m === 'place-l') {
         const i = +e.target.dataset.i; const v = e.target.value; const suite = q(`[data-place-suite="${i}"]`)?.checked; arreter();
         const touchees = []; for (let j = i; j < (suite ? lignes.length : i + 1); j++) { const L = lignes[j]; if (!L || L.pause) continue; if (v) L.place = v; else delete L.place; touchees.push(j); }
-        sauver(); const gardees = touchees.filter((j) => lignes[j].garde && lignes[j].txt);
-        for (const j of touchees) if (!(lignes[j].garde && lignes[j].txt)) await generer(j); // de nouvelles lignes, à la bonne longueur
+        sauver(); const gardees = touchees.filter((j) => (lignes[j].garde || lignes[j].moi) && lignes[j].txt);
+        for (const j of touchees) if (!((lignes[j].garde || lignes[j].moi) && lignes[j].txt)) await generer(j); // de nouvelles lignes, à la bonne longueur
         rendre(); const nom = v ? (PLACEMENTS.find((p) => p.id === v)?.nom || 'Comme la chanson') : 'le rythme des réglages';
-        toast(`${touchees.length > 1 ? `${touchees.length} lignes` : 'Cette ligne'} : ${nom}.${gardees.length ? ` ${gardees.length} ligne${gardees.length > 1 ? 's gardées n’ont' : ' gardée n’a'} pas été réécrite${gardees.length > 1 ? 's' : ''} (📌) : ajuste-la ou décoche « Garder ».` : ''}`); return;
+        toast(`${touchees.length > 1 ? `${touchees.length} lignes` : 'Cette ligne'} : ${nom}.${gardees.length ? ` ${gardees.length} ligne${gardees.length > 1 ? 's à toi n’ont' : ' à toi n’a'} pas été réécrite${gardees.length > 1 ? 's' : ''} : ajuste-la avec ✏️, ou « ↻ Une autre ».` : ''}`); return;
       }
       if (e.target.dataset.m === 'miclive') { micLive = e.target.checked; store.set('motsMicLive', micLive); if (micLive) ouvrirMic(); else if (micOuvert) { stopMic(); micOuvert = false; } return; }
       if (e.target.dataset.garde != null) { lignes[+e.target.dataset.garde].garde = e.target.checked; e.target.closest('.mo-l').classList.toggle('garde', e.target.checked); sauver(); return; }
@@ -939,7 +942,7 @@ export default {
       if (e.target.dataset.m === 'cles') { st.cles = e.target.value; sauver(); reecrire(1400); return; }
       if (e.target.dataset.m === 'debut') { st.debut = Math.max(1, Math.min(64, +e.target.value || 1)); sauver(); arreter(); rendre(); return; }
       if (e.target.dataset.m === 'main') { st.main = e.target.value; sauver(); rendre(); return; }
-      if (e.target.classList.contains('mo-txt')) { const L = lignes[+e.target.dataset.i]; L.txt = e.target.value; if (!L.garde) { L.garde = true; const cb = el.querySelector(`[data-garde="${e.target.dataset.i}"]`); if (cb) cb.checked = true; e.target.closest('.mo-l')?.classList.add('garde'); } sauver(); }
+      if (e.target.classList.contains('mo-txt')) { const L = lignes[+e.target.dataset.i]; L.txt = e.target.value; L.moi = true; sauver(); }
     });
     // Glisser une ligne par sa poignée ⠿ pour la déplacer.
     let glisse = -1;
