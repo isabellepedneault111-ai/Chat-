@@ -65,6 +65,7 @@ export const VERSIONS = [
     ['Mots-clés : des pistes', ['FLIP n’essaie plus de tous les caser. Il prend aussi leur famille (rêve → rêver, rêveur) et des mots du même champ lexical.']],
     ['Plus clair', ['Les syllabes : « at·tends », plus « at·tend·s ». Le 🎤 du lecteur devient « 〰 Voir ma voix » : il montre ta justesse, il n’enregistre pas. Pour t’enregistrer : ● M’enregistrer.']],
     ['🗣 Voix-guide : oui / non', ['Pendant l’écoute, un bouton dans le lecteur coupe ou remet la voix qui chante tes lignes, tout de suite.']],
+    ['Les syllabes sur les bons temps', ['La syllabe forte de chaque mot tombe sur un temps, de préférence le 1 ou le 3 ; les petits mots (le, de, tu) évitent le premier temps ; un mot n’est plus éparpillé. « Comme la chanson » se cale sur les temps et les attaques nettes, plus sur un coup de cymbale isolé. La voix-guide tient chaque note jusqu’à la suivante.']],
     ['Le micro de l’ordi d’abord', ['Sur un ordinateur, si le micro par défaut est ton cellulaire d’à côté, FLIP prend celui de l’ordinateur.']],
   ] },
   { v: '1.63', quand: '2026-12-20', titre: 'Les silences, d’un geste', items: [

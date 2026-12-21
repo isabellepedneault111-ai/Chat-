@@ -51,21 +51,45 @@ export function syllabes(ligne) {
 
 // Où chaque syllabe tombe dans un placement : on essaie quelques départs et on garde celui où les accents
 // tombent le mieux sur les temps forts, la fin de ligne sur la dernière place.
-export function placer(syl, slots) {
+export function placer(syl, slots, opts = {}) {
   const N = syl.length; const M = slots.length;
-  const essais = N <= M ? [...Array(Math.min(4, M - N + 1))].map((_, i) => M - N - i) : [M - N];
+  // Force d'un emplacement : 3 = premier temps de la mesure, 2 = troisième temps, 1 = les autres temps, 0 = entre les temps.
+  const niv = (x) => (x.s % 16 === 0 ? 3 : x.s % 8 === 0 ? 2 : x.s % 4 === 0 ? 1 : 0);
+  const saut = opts.saut ?? 0.6; // sauter un emplacement prévu coûte un peu (on garde le rythme choisi)
+  const gain = (s, x, i) => {
+    const n = niv(x); let g = 0;
+    if (s.accent === 2) g = n >= 2 ? 4 + n : n === 1 ? 2.5 : -4; // la syllabe forte d'un mot : sur un temps, idéalement fort
+    else if (s.accent === 1) g = n ? 1 + n * 0.4 : -0.5;
+    else if (s.petit) g = n >= 2 ? -2 : n === 1 ? -0.8 : 0.3; // « le », « de », « tu » : pas sur le premier temps
+    else g = n >= 2 ? -0.8 : 0;
+    if (i === N - 1 && n === 0) g -= 2; // la fin de ligne se pose
+    return g;
+  };
   let best = null;
-  essais.forEach((o) => {
-    let score = 0; const pos = [];
-    syl.forEach((s, i) => {
-      const k = i + o; const sl = slots[k]; pos.push(sl ? k : -1);
-      if (!sl) { score -= 3; return; }
-      if (s.accent === 2) score += sl.f ? 4 : -4;
-      else if (s.accent === 1) score += sl.f ? 1.5 : -0.5;
-      else if (sl.f && s.petit) score -= 1.5;
-    });
-    if (!best || score > best.score) best = { score, pos, o };
-  });
+  if (N && N <= M) {
+    // Programmation dynamique : chaque syllabe choisit son emplacement, dans l'ordre, en sautant au besoin.
+    const f = [...Array(N)].map(() => new Float64Array(M).fill(-1e9)); const de = [...Array(N)].map(() => new Int16Array(M).fill(-1));
+    for (let j = 0; j <= M - N; j++) f[0][j] = gain(syl[0], slots[j], 0) - j * saut * 0.5;
+    for (let i = 1; i < N; i++) {
+      const memeMot = syl[i].mot === syl[i - 1].mot;
+      for (let j = i; j <= M - N + i; j++) {
+        const g = gain(syl[i], slots[j], i);
+        for (let k = i - 1; k < j; k++) {
+          if (f[i - 1][k] < -1e8) continue;
+          const ecart = slots[j].s - slots[k].s; let pen = (j - k - 1) * saut;
+          if (memeMot && ecart > 4) pen += (ecart - 4) * 0.6; // un mot ne se disloque pas
+          if (!memeMot && ecart > 8) pen += (ecart - 8) * 0.25;
+          const v = f[i - 1][k] + g - pen; if (v > f[i][j]) { f[i][j] = v; de[i][j] = k; }
+        }
+      }
+    }
+    let jb = -1; for (let j = N - 1; j < M; j++) if (jb < 0 || f[N - 1][j] - (M - 1 - j) * saut * 0.5 > f[N - 1][jb] - (M - 1 - jb) * saut * 0.5) jb = j;
+    const pos = Array(N); for (let i = N - 1, j = jb; i >= 0; i--) { pos[i] = j; j = de[i][j]; }
+    best = { score: syl.reduce((t, s, i) => t + (s.accent === 2 ? (slots[pos[i]].f ? 4 : -4) : 0), 0), pos, o: pos[0] };
+  } else {
+    const o = M - N; const pos = syl.map((_, i) => (slots[i + o] ? i + o : -1));
+    best = { score: -3 * Math.max(0, N - M), pos, o };
+  }
   const forts = syl.filter((s) => s.accent).length * 4 || 1;
   const trop = Math.max(0, N - M); const libres = Math.max(0, M - N);
   const aCote = syl.filter((s, i) => s.accent === 2 && best.pos[i] >= 0 && !slots[best.pos[i]].f).map((s) => s.mot);

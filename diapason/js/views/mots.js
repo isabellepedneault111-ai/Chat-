@@ -281,7 +281,9 @@ export default {
       const pics = []; let der = -99;
       for (let j = 3; j < env.length - 1; j++) { const mont = env[j] - Math.min(env[j - 1], env[j - 2], env[j - 3]); if (mont > 0.35 && env[j] >= env[j + 1] && env[j] > -5.5 && j - der > 11) { pics.push(j); der = j; } }
       const dc = (b - a) / 32; const pas = [...new Set(pics.map((j) => Math.min(31, Math.round((j * 0.01) / dc))))].sort((x, y) => x - y);
-      const sl = pas.map((p, n) => ({ s: p, d: Math.max(1, (pas[n + 1] ?? 32) - p), f: p % 4 === 0 }));
+      // Les attaques de la chanson, ramenées à la croche, plus tous les temps : la voix choisit là-dedans (pas sur un coup de cymbale isolé).
+      const q8 = [...new Set([...pas.map((p) => Math.min(30, Math.round(p / 2) * 2)), 0, 4, 8, 12, 16, 20, 24, 28])].sort((x, y) => x - y);
+      const sl = q8.map((p, n) => ({ s: p, d: Math.max(1, (q8[n + 1] ?? 32) - p), f: p % 4 === 0 }));
       const res = sl.length >= 3 ? sl : null; cacheAttaques.set(k, res); return res;
     }
     const slots = (i = 0) => (st.place === 'chanson' && vraiOk() && attaques(i)) || PLACEMENTS.find((p) => p.id === (st.place === 'chanson' ? 'croches' : st.place)).slots;
@@ -619,7 +621,7 @@ export default {
           const base = 48 + ch.r; accordSon('piano', iv.map((v) => base + v), { when: debut + (h * 4 + t) * noire, dur: dur * noire * 0.95, vel: 0.45, dest: bus });
           if (!joue('piano', 36 + ch.r, { when: debut + (h * 4 + t) * noire, dur: dur * noire * 0.95, vel: 0.5, dest: bus })) iv.forEach((v) => notePiano(base + v, { when: debut + (h * 4 + t) * noire, dur: dur * noire * 0.95, vel: 0.5, dest: bus }));
         }
-        { const dv = lignes[i]?.choeur ? bus : gGuide; syl.forEach((s, k) => { const kk = pl.pos[k]; if (kk < 0) return; const x = sl[kk]; if (!joue('voix', notes[k], { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: s.accent ? 0.95 : 0.75, dest: dv })) notePiano(notes[k] + 12, { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: 0.8, dest: dv }); }); }
+        { const dv = lignes[i]?.choeur ? bus : gGuide; const tient = (k) => { let n = k + 1; while (n < syl.length && pl.pos[n] < 0) n++; const fin = n < syl.length ? sl[pl.pos[n]].s : 32; return Math.min(8, Math.max(1, fin - sl[pl.pos[k]].s)); }; syl.forEach((s, k) => { const kk = pl.pos[k]; if (kk < 0) return; const x = { ...sl[kk], d: tient(k) }; if (!joue('voix', notes[k], { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: s.accent ? 0.95 : 0.75, dest: dv })) notePiano(notes[k] + 12, { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: 0.8, dest: dv }); }); }
       });
       const fin = cur;
       lecture = { src, bus, gGuide, stop: false };
