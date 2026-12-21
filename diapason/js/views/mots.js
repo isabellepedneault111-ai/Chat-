@@ -217,7 +217,7 @@ export default {
         <div class="mo-gestes mo-actions">
           <div class="mo-act"><button class="btn primary mo-gros" data-m="chanter">▶ Écouter</button><small>La musique, et une voix-guide qui chante tes lignes.</small></div>
           <div class="mo-act"><button class="btn mo-gros mo-rec" data-m="menreg">● M’enregistrer</button><small>La musique joue, tu chantes par-dessus. Ensuite : « Me réécouter ».</small><button class="btn mo-reecoute-h" data-m="reecoute" hidden>🎧 Me réécouter</button><button class="btn small mo-reecoute-h" data-m="reecoute" data-x="effacer" hidden onclick="event.stopPropagation();this.closest('.mo-vue,body').querySelector('[data-m=prise-effacer]')?.click()">🗑 Effacer ma prise</button></div>
-          <div class="mo-act"><button class="btn mo-gros" data-m="generer">✨ D’autres lignes</button><small>FLIP propose des paroles qui riment et tombent sur les temps. « Garder » protège une ligne.</small></div>
+          <div class="mo-act"><button class="btn mo-gros" data-m="generer">✨ Écrire des lignes</button><small>FLIP écrit des paroles qui riment et tombent sur les temps, dans les lignes vides (ou de nouvelles lignes au bout). Ce qui est là reste là.</small></div>
           <details class="mo-plus-act"><summary>Plus</summary><button class="btn" data-m="impro">🎙 Improviser des mots sur la toune</button><button class="btn" data-m="tout-effacer">🗑 Tout recommencer</button><button hidden data-m="prise-effacer" aria-label="Effacer ma prise"></button><button class="btn" data-m="caler">Caler les lignes sur la vraie chanson</button><button class="btn" data-m="texte">Le texte en grand</button></details>
           <div class="mo-version" hidden><p>🎯 J’ai capté ta façon de chanter sur <b></b> : tes notes, tes moments, tes notes tenues. La voix-guide les reprendra, et les autres lignes prendront ton style.</p><p class="ec-row"><button class="btn primary" data-m="version-oui">Garder ma version</button><button class="btn" data-m="version-non">Non merci</button></p></div>
           <p class="mo-boucle-barre" hidden>🔁 En boucle : <b></b> <small>(▶ Écouter ne rejoue que ça)</small> <button class="btn small" data-m="boucle-vider">✕ Toute la chanson</button></p>
@@ -382,6 +382,11 @@ export default {
     if (location.hostname === 'localhost') { window.__motsAnalyse = analyse; window.__motsTest = { capter: (F) => capter(F), trace: (t) => { trace = t; }, proposer: (f) => proposerVersions(f), lignes: () => lignes }; } // pour les tests
 
     function rendre() {
+      // La ligne où tu écris garde ton curseur, même quand tout se redessine.
+      const ae = document.activeElement; const foc = ae?.classList?.contains('mo-txt') && el.contains(ae) ? { i: ae.dataset.i, a: ae.selectionStart, b: ae.selectionEnd } : null;
+      try { rendre0(); } finally { if (foc) { const t = el.querySelector(`.mo-txt[data-i="${foc.i}"]`); if (t && document.activeElement !== t) { t.focus({ preventScroll: true }); try { t.setSelectionRange(foc.a, foc.b); } catch { /* */ } } } }
+    }
+    function rendre0() {
       const g = grille();
       const nomsSrc = st.source === 'oreille' && !grilleOreille() ? 'Pas encore de grille dans L’oreille : je prends celle de Jouer. ' : '';
       q('.mo-info').textContent = `${nomsSrc}${g.nom} · ${g.bpm} BPM · ${g.mesures.length} mesure${g.mesures.length > 1 ? 's' : ''} · une ligne = deux mesures`;
@@ -420,7 +425,6 @@ export default {
             ${L.place && !L.pause ? `<span class="mo-debit" data-bulle="Cette ligne a son propre rythme (⋯ pour le changer).">⚡ ${esc((PLACEMENTS.find((p) => p.id === L.place) || { nom: L.place === 'm1' ? 'Mesure 1 seulement' : L.place === 'm2' ? 'Mesure 2 seulement' : 'Comme la chanson' }).nom)}</span>` : ''}
             ${perso ? `<span class="mo-perso" data-bulle="Tes notes, tes moments, tes notes tenues : la voix-guide chante ta version.">🎤 Ma version</span><button class="btn small" data-m="perso-off" data-i="${i}">↺ Version FLIP</button>` : ''}
             ${L.pause ? '' : `<button class="btn small mo-taire" data-m="taire" data-i="${i}" data-bulle="Ces deux mesures deviennent de la musique seule. Ton texte est gardé : « Remettre des paroles » le ramène.">🔇 Silence ici</button>`}
-            ${L.pause ? '' : `<label class="mo-garde" data-bulle="${L.moi ? 'C’est ta ligne : « ✨ D’autres lignes » ne la touche jamais. Coche pour la marquer comme gardée.' : 'Une ligne de FLIP que tu aimes ? Coche : « ✨ D’autres lignes » ne la remplacera pas.'}"><input type="checkbox" data-garde="${i}" ${L.garde ? 'checked' : ''}> 📌 Garder</label>`}
             ${L.pause ? '' : `<button class="btn small" data-m="autre" data-i="${i}" title="Une autre ligne à cette place">↻ Une autre</button>`}
             <button class="btn small mo-b-boucle ${boucleSel.has(i) ? 'on' : ''}" data-m="boucle" data-i="${i}" aria-label="Mettre la ligne ${i + 1} dans la boucle" aria-pressed="${boucleSel.has(i)}" data-bulle="Ajoute cette ligne à la boucle. Choisis-en une ou plusieurs, puis ▶ Écouter : seules ces lignes rejouent, en boucle.">🔁</button>
             <button class="btn small" data-m="une" data-i="${i}" aria-label="Écouter la ligne ${i + 1}" title="Écouter cette ligne">▶</button>
@@ -520,7 +524,7 @@ export default {
     let tReecrire = 0;
     function reecrire(delai = 600) {
       clearTimeout(tReecrire);
-      tReecrire = setTimeout(async () => { arreter(); const avant = lignes.filter((L) => (L.garde || L.moi) && L.txt).length; await generer(); toast(avant ? `Lignes réécrites avec ces réglages. Tes ${avant} ligne${avant > 1 ? 's' : ''} gardée${avant > 1 ? 's' : ''} ✓ ne bouge${avant > 1 ? 'nt' : ''} pas.` : 'Lignes réécrites avec ces réglages. Coche « Garder » pour protéger une ligne.'); }, delai);
+      tReecrire = setTimeout(async () => { arreter(); const vides = lignes.some((L) => !L.pause && !L.txt); if (vides) await generer(); else rendre(); if (Date.now() - (reecrire.dit || 0) > 15000) { reecrire.dit = Date.now(); toast(vides ? 'Les lignes vides suivent ces réglages. Ce qui est déjà écrit reste là (↻ Une autre pour en refaire une).' : 'Ce qui est écrit reste là. Les prochaines lignes (✨ ou ↻ Une autre) suivront ces réglages.'); } }, delai);
     }
     async function generer(seule = null) {
       q('[data-m=generer]').disabled = true; q('[data-m=generer]').textContent = 'J’écris…';
@@ -529,14 +533,15 @@ export default {
       const b = await banque(st.themes, cles);
       const n = st.cale ? lignes.length : +st.n;
       while (lignes.length < n) lignes.push({ txt: '', garde: false });
-      if (seule == null) { let fin = n; lignes.forEach((L, k) => { if ((L.garde || L.moi) && L.txt) fin = Math.max(fin, k + 1); }); lignes = lignes.slice(0, fin); }
+      // Ce qui est là reste là : on écrit dans les lignes vides ; s'il n'y en a plus, de nouvelles lignes au bout.
+      if (seule == null && !lignes.some((L) => !L.pause && !L.txt)) { const sec = lignes[lignes.length - 1]?.sec; for (let k = 0; k < Math.max(2, +st.n || 4); k++) lignes.push({ txt: '', garde: false, ...(sec ? { sec } : {}) }); }
       graine += 7919; const r = hasard(graine);
       const dejaVus = new Map(); const fins = [];
       const compter = (t) => t.toLowerCase().split(/[\s’',]+/).forEach((w) => dejaVus.set(w, (dejaVus.get(w) || 0) + 1));
-      lignes.forEach((L, i) => { if (L.txt && (L.garde || L.moi || (seule != null && i !== seule))) { compter(L.txt); fins.push(L.txt.split(/[\s’']/).at(-1).toLowerCase()); } });
+      lignes.forEach((L, i) => { if (L.txt && (seule == null || i !== seule)) { compter(L.txt); fins.push(L.txt.split(/[\s’']/).at(-1).toLowerCase()); } });
       for (let i = 0; i < lignes.length; i++) {
         const L = lignes[i];
-        if (L.pause || ((L.garde || L.moi) && L.txt)) continue;
+        if (L.pause || (L.txt && i !== seule)) continue;
         if (seule != null && i !== seule) continue;
         const p = partL(i);
         const rime = p != null && lignes[p]?.txt ? { cle: rimeOf(lignes[p].txt), mot: lignes[p].txt.split(/[\s’']/).at(-1).toLowerCase() } : null;
@@ -553,7 +558,7 @@ export default {
         } else res = ligne({ b, r, slots: sl, pers: st.pers, rime, tete, finAEviter: fins, dejaVus, clesManquantes: manquantes });
         if (res) { L.txt = res.txt; L.moi = false; compter(res.txt); fins.push(res.fin); }
         // Une ligne refaite peut casser la rime de sa partenaire suivante : on la refait aussi, si elle n'est pas gardée.
-        if (seule != null) { const suiv = lignes.findIndex((_, j) => j > i && partL(j) === i); if (suiv >= 0 && !lignes[suiv].garde && !lignes[suiv].moi) seule = suiv; }
+        if (seule != null) { const suiv = lignes.findIndex((_, j) => j > i && partL(j) === i); if (suiv >= 0 && !lignes[suiv].txt) seule = suiv; }
       }
       sauver(); rendre();
       q('[data-m=generer]').disabled = false; q('[data-m=generer]').textContent = '↻ Écrire des lignes';
@@ -923,10 +928,10 @@ export default {
       if (e.target.dataset.m === 'place-l') {
         const i = +e.target.dataset.i; const v = e.target.value; const suite = q(`[data-place-suite="${i}"]`)?.checked; arreter();
         const touchees = []; for (let j = i; j < (suite ? lignes.length : i + 1); j++) { const L = lignes[j]; if (!L || L.pause) continue; if (v) L.place = v; else delete L.place; touchees.push(j); }
-        sauver(); const gardees = touchees.filter((j) => (lignes[j].garde || lignes[j].moi) && lignes[j].txt);
-        for (const j of touchees) if (!((lignes[j].garde || lignes[j].moi) && lignes[j].txt)) await generer(j); // de nouvelles lignes, à la bonne longueur
+        sauver(); const gardees = touchees.filter((j) => lignes[j].txt);
+        for (const j of touchees) if (!lignes[j].txt) await generer(j); // de nouvelles lignes, à la bonne longueur
         rendre(); const nom = v ? (PLACEMENTS.find((p) => p.id === v)?.nom || 'Comme la chanson') : 'le rythme des réglages';
-        toast(`${touchees.length > 1 ? `${touchees.length} lignes` : 'Cette ligne'} : ${nom}.${gardees.length ? ` ${gardees.length} ligne${gardees.length > 1 ? 's à toi n’ont' : ' à toi n’a'} pas été réécrite${gardees.length > 1 ? 's' : ''} : ajuste-la avec ✏️, ou « ↻ Une autre ».` : ''}`); return;
+        toast(`${touchees.length > 1 ? `${touchees.length} lignes` : 'Cette ligne'} : ${nom}.${gardees.length ? ` ${gardees.length} ligne${gardees.length > 1 ? 's déjà écrites gardent' : ' déjà écrite garde'} leur texte, posé sur ce rythme (✏️ Ajuster, ou « ↻ Une autre »).` : ''}`); return;
       }
       if (e.target.dataset.m === 'miclive') { micLive = e.target.checked; store.set('motsMicLive', micLive); if (micLive) ouvrirMic(); else if (micOuvert) { stopMic(); micOuvert = false; } return; }
       if (e.target.dataset.garde != null) { lignes[+e.target.dataset.garde].garde = e.target.checked; e.target.closest('.mo-l').classList.toggle('garde', e.target.checked); sauver(); return; }
@@ -953,7 +958,7 @@ export default {
     // Une ligne = une ligne : Entrée valide la retouche au lieu de couper la ligne.
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList?.contains('mo-txt')) { e.preventDefault(); e.target.blur(); } });
     // Après une retouche à la main : on recalcule la ligne quand on quitte le champ (pour ne pas perdre le curseur).
-    el.addEventListener('focusout', (e) => { if (e.target.classList?.contains('mo-txt')) rendre(); });
+    el.addEventListener('focusout', (e) => { if (e.target.classList?.contains('mo-txt')) setTimeout(rendre, 0); }); // après : le nouveau curseur est déjà posé, et rendre() le garde
     loadLexique().then(async () => { if (aRefaire) await generer(); else rendre(); }); rendre();
     setTimeout(() => prechargerSons(['voix', 'piano']), 400);
     recevoir(); const offEsp = onEspace((t) => { if (t === 'entries') recevoir(); });
