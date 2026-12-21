@@ -60,6 +60,11 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.65', quand: '2026-12-21', titre: 'Ta version à toi', items: [
+    ['🎯 Chante, FLIP retient', ['Dans Mots sur la grille, avec le micro (● M’enregistrer) : à la fin, « Garder ma version » prend tes notes, tes moments et tes notes tenues, syllabe par syllabe. La voix-guide chante ensuite ta version.']],
+    ['Les autres lignes prennent ton style', ['Ton registre, les notes de l’accord où tu aimes te poser, ta façon de finir une phrase : les lignes que tu n’as pas chantées s’en inspirent.']],
+    ['Glisse les syllabes', ['Sur la piste de chaque ligne : glisse une syllabe de côté pour changer son moment, tire son bord droit pour la tenir plus longtemps, monte-la ou descends-la pour changer sa note. Plus c’est aigu, plus la syllabe est haute. « ↺ Version FLIP » revient en arrière.']],
+  ] },
   { v: '1.64', quand: '2026-12-21', titre: 'La boucle, sur plusieurs lignes', items: [
     ['🔁 Ma boucle', ['Dans Mots sur la grille, 🔁 sur une ligne la met dans la boucle (elle s’encadre en jaune). Choisis-en autant que tu veux, puis ▶ Écouter la boucle : seules ces lignes rejouent, en boucle. « ✕ Toute la chanson » revient à tout.']],
     ['Mots-clés : des pistes', ['FLIP n’essaie plus de tous les caser. Il prend aussi leur famille (rêve → rêver, rêveur) et des mots du même champ lexical.']],

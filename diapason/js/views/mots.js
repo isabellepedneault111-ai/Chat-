@@ -193,6 +193,7 @@ export default {
           <div class="mo-act"><button class="btn mo-gros mo-rec" data-m="menreg">● M’enregistrer</button><small>La musique joue, tu chantes par-dessus. Ensuite : « Me réécouter ».</small><button class="btn mo-reecoute-h" data-m="reecoute" hidden>🎧 Me réécouter</button></div>
           <div class="mo-act"><button class="btn mo-gros" data-m="generer">✨ D’autres lignes</button><small>FLIP propose des paroles qui riment et tombent sur les temps. « Garder » protège une ligne.</small></div>
           <details class="mo-plus-act"><summary>Plus</summary><button class="btn" data-m="caler">Caler les lignes sur la vraie chanson</button><button class="btn" data-m="texte">Le texte en grand</button></details>
+          <div class="mo-version" hidden><p>🎯 J’ai capté ta façon de chanter sur <b></b> : tes notes, tes moments, tes notes tenues. La voix-guide les reprendra, et les autres lignes prendront ton style.</p><p class="ec-row"><button class="btn primary" data-m="version-oui">Garder ma version</button><button class="btn" data-m="version-non">Non merci</button></p></div>
           <p class="mo-boucle-barre" hidden>🔁 En boucle : <b></b> <small>(▶ Écouter ne rejoue que ça)</small> <button class="btn small" data-m="boucle-vider">✕ Toute la chanson</button></p>
           <span class="mo-info muted small"></span></div>
       </section>
@@ -293,28 +294,40 @@ export default {
     //   la 2e « ferme » (elle redescend et se pose sur la fondamentale, comme une réponse).
     // · Le sommet de la ligne tombe sur sa syllabe la plus forte, sur une note de l'accord qui joue à ce moment-là.
     // · Entre les deux : on marche d'un degré de la gamme à la fois (pas de sauts gratuits) ; les petits mots peuvent répéter la note, comme quand on parle.
+    // Ton style, appris de tes lignes chantées : ton registre, les notes de l'accord où tu aimes te poser, tes fins de phrase.
+    function styleChant() {
+      const g = grille(); const P = lignes.map((L, i) => ({ L, i })).filter(({ L }) => L.perso && L.perso.txt === txtDe(L)); if (!P.length) return null;
+      const toutes = []; const deg = {}; const fin = { o: {}, f: {} };
+      P.forEach(({ L, i }) => { const syl = syllabes(L.perso.txt); L.perso.syl.forEach((x, k) => { toutes.push(x.m); const c = accordA(g, mDe(i, Math.floor(x.s / 16), g.mesures.length), Math.floor((x.s % 16) / 4)); const iv = (((x.m - c.r) % 12) + 12) % 12;
+        if (syl[k]?.accent || x.s % 4 === 0) deg[iv] = (deg[iv] || 0) + 1; if (k === L.perso.syl.length - 1) { const o = kP(i) % 2 === 0 ? 'o' : 'f'; fin[o][iv] = (fin[o][iv] || 0) + 1; } }); });
+      toutes.sort((a, b) => a - b); const top = (h) => { const e = Object.entries(h).sort((a, b) => b[1] - a[1])[0]; return e ? +e[0] : null; };
+      return { centre: toutes[Math.floor(toutes.length / 2)], deg, finO: top(fin.o), finF: top(fin.f), n: P.length };
+    }
     function melodie(syl, pl, sl, g, i) {
-      const gamme = gammeDe(g); const centre = voix ? Math.round((voix.low + voix.high) / 2) : 64;
+      const sty = styleChant();
+      const gamme = gammeDe(g); const centre = sty ? sty.centre : voix ? Math.round((voix.low + voix.high) / 2) : 64;
       const n = syl.length; if (!n) return [];
       const ouvre = kP(i) % 2 === 0; const varie = Math.floor(kP(i) / 2) % 2; // deux couleurs pour ne pas refaire la même courbe
       const pc = (m) => ((m % 12) + 12) % 12;
       const accordIci = (x) => { const c = accordA(g, mDe(i, Math.floor(x.s / 16), g.mesures.length), Math.floor((x.s % 16) / 4)); return { c, tons: (IV[c.q] || IV.M).map((v) => (c.r + v) % 12) }; };
-      const versTon = (m, tons, pref = 0) => { for (let d = 0; d < 7; d++) { const o = pref >= 0 ? [d, -d] : [-d, d]; for (const e of o) if (tons.includes(pc(m + e))) return m + e; } return m; };
+      const versTon0 = (m, tons, pref = 0) => { for (let d = 0; d < 7; d++) { const o = pref >= 0 ? [d, -d] : [-d, d]; for (const e of o) if (tons.includes(pc(m + e))) return m + e; } return m; };
+      // avec ton style : parmi les notes de l'accord proches, celle où tu aimes te poser
+      const versTon = (m, tons, pref = 0, c = null) => { if (!sty || !c) return versTon0(m, tons, pref); let best = null, bv = -1e9; for (let d = -6; d <= 6; d++) { const x = m + d; if (!tons.includes(pc(x))) continue; const v = -Math.abs(d) * 0.5 + (sty.deg[pc(x - c.r)] || 0) * 1.2 / Math.max(1, sty.n); if (v > bv) { bv = v; best = x; } } return best ?? versTon0(m, tons, pref); };
       const pas = (m, dir) => { let x = m + dir; let gd = 0; while (!gamme.includes(pc(x)) && gd++ < 3) x += dir; return x; };
       const X = (k) => (pl.pos[k] >= 0 ? sl[pl.pos[k]] : { s: 0, f: false });
       // Le sommet : la syllabe forte la mieux placée (plutôt dans la 2e moitié pour une question, la 1re pour une réponse).
       let som = -1, sv = -1e9; syl.forEach((s, k) => { const x = X(k); const v = (s.accent === 2 ? 3 : s.accent ? 1 : 0) + (x.f ? 1.5 : 0) + (ouvre ? k / n : 1 - k / n) * 1.2; if (k < n - 1 && v > sv) { sv = v; som = k; } });
       if (som < 0) som = Math.floor(n / 2);
       const haut = centre + (ouvre ? 5 : 4) + varie; const depart = centre - (ouvre ? 2 : 0) + (varie ? 1 : 0);
-      const fin = (() => { const { c, tons } = accordIci(X(n - 1)); if (ouvre) { const t3 = (c.r + ((IV[c.q] || IV.M)[1] ?? 4)) % 12; const t5 = (c.r + 7) % 12; const cible = varie ? t5 : t3; let m = centre + 2; while (pc(m) !== cible) m++; return m; } let m = centre - 3; while (pc(m) !== c.r % 12) m++; return m; })();
+      const fin = (() => { const { c, tons } = accordIci(X(n - 1)); const fs = sty ? (ouvre ? sty.finO : sty.finF) : null; if (fs != null) { let m = centre - 5; while (pc(m - c.r) !== fs) m++; return m; } if (ouvre) { const t3 = (c.r + ((IV[c.q] || IV.M)[1] ?? 4)) % 12; const t5 = (c.r + 7) % 12; const cible = varie ? t5 : t3; let m = centre + 2; while (pc(m) !== cible) m++; return m; } let m = centre - 3; while (pc(m) !== c.r % 12) m++; return m; })();
       const cible = (k) => (k <= som ? depart + (haut - depart) * (som ? k / som : 1) : haut + (fin - haut) * ((k - som) / Math.max(1, n - 1 - som)));
       const notes = []; let cur = Math.round(depart); while (!gamme.includes(pc(cur))) cur++; let pareil = 0;
       syl.forEach((s, k) => {
         const x = X(k); const { tons } = accordIci(x); const v = Math.round(cible(k));
         let m;
         if (k === n - 1) m = fin;
-        else if (k === som) m = versTon(v, tons, 1);
-        else if (x.f || s.accent === 2) m = versTon(v, tons, v - cur);
+        else if (k === som) m = versTon(v, tons, 1, accordIci(x).c);
+        else if (x.f || s.accent === 2) m = versTon(v, tons, v - cur, accordIci(x).c);
         else if (s.petit && Math.abs(v - cur) <= 1 && pareil < 1) m = cur; // on « parle » sur la même note, une fois
         else if (Math.abs(v - cur) <= 1 && pareil >= 1) m = pas(cur, k < som ? 1 : -1); // pas trois fois la même note
         else m = v === cur ? cur : pas(cur, v > cur ? 1 : -1);
@@ -326,8 +339,14 @@ export default {
       });
       return notes;
     }
-    const analyse = (txt, i) => { const g = grille(); const sl = slots(i); const syl = syllabes(txt); const pl = placer(syl, sl); return { g, sl, syl, pl, notes: melodie(syl, pl, sl, g, i) }; };
-    if (location.hostname === 'localhost') window.__motsAnalyse = analyse; // pour les tests
+    // Ma version : si la ligne a été chantée (et gardée) ou retouchée à la main, ses syllabes ont leur moment, leur durée et leur note.
+    const persoOk = (L, syl) => L?.perso && L.perso.txt === txtDe(L) && L.perso.syl?.length === syl.length;
+    const analyse = (txt, i) => {
+      const g = grille(); const syl = syllabes(txt); const L = lignes[i];
+      if (persoOk(L, syl)) { const sl = L.perso.syl.map((x) => ({ s: x.s, d: x.d, f: x.s % 4 === 0 })); return { g, sl, syl, pl: { pos: syl.map((_, k) => k), trop: 0, libres: 0, aCote: [], petitsForts: [], note: 100, perso: true }, notes: L.perso.syl.map((x) => x.m), perso: true }; }
+      const sl = slots(i); const pl = placer(syl, sl); return { g, sl, syl, pl, notes: melodie(syl, pl, sl, g, i) };
+    };
+    if (location.hostname === 'localhost') { window.__motsAnalyse = analyse; window.__motsTest = { capter: (F) => capter(F), trace: (t) => { trace = t; }, proposer: (f) => proposerVersions(f), lignes: () => lignes }; } // pour les tests
 
     function rendre() {
       const g = grille();
@@ -343,12 +362,13 @@ export default {
       if (!lignes.length) { box.innerHTML = '<div class="panel mo-vide"><p>J’écris les premières lignes de cette chanson…</p></div>'; return; }
       const schema = st.schema;
       box.innerHTML = `<p class="mo-a-qui">📄 Les paroles de <b>« ${esc(nomDeCle(cle))} »</b> <span class="mo-a-qui-acc" title="L’accord principal">★ ${esc(nomAcc(ap))}</span></p>${lignes.some((L) => L.txt) ? `<details class="mo-ranger-haut" ${avantRangement ? 'open' : ''}><summary>↪ Ces paroles ne sont pas pour « ${esc(nomDeCle(cle))} »?</summary><div class="mo-ranger-ici"></div></details>` : ''}` + introH + lignes.map((L, i) => {
-        const { sl, syl, pl, notes } = analyse(txtDe(L), i);
+        const { sl, syl, pl, notes, perso } = analyse(txtDe(L), i);
         const p = partL(i); const rime = p != null && lignes[p] ? rimeOf(L.txt) === rimeOf(lignes[p].txt) : null;
         const cases8 = []; for (let h = 0; h < 2; h++) for (let t = 0; t < 4; t++) { const m = mDe(i, h, g.mesures.length); const c = g.mesures[m][t] || (!cases8.length ? accordA(g, m, t) : null); if (c) cases8.push({ c, de: h * 4 + t, n: 1 }); else if (cases8.length) cases8.at(-1).n++; }
         const acc = cases8.map(({ c, de, n }) => `<span class="mo-acc ${memeAccord(c, ap) ? 'princ' : ''}" style="grid-column:${de + 1} / span ${n}">${memeAccord(c, ap) ? '★ ' : ''}${esc(nomAcc(c))}</span>`).join(''); const first = '';
         const cases = [...Array(32)].map((_, s) => `<i class="${s % 4 === 0 ? 'b' : ''} ${s % 16 === 0 ? 'm' : ''} ${sl.some((x) => x.s === s && x.f) ? 'f' : ''}"></i>`).join('');
-        const blocs = syl.map((s, k) => { const kk = pl.pos[k]; if (kk < 0) return ''; const x = sl[kk]; return `<span class="pl-syl ${s.accent === 2 ? 'a2' : s.accent ? 'a1' : ''} ${x.f ? 'sur-f' : ''}" data-k="${k}" style="left:${(x.s / 32) * 100}%;width:${(x.d / 32) * 100}%"><b>${esc(s.txt)}</b><small>${nomNote(notes[k])}</small></span>`; }).join('');
+        const nMin = Math.min(...notes), nMax = Math.max(...notes); const hautY = (m) => Math.round(3 + ((nMax - m) / Math.max(1, nMax - nMin)) * 25); // la hauteur se voit : plus c'est aigu, plus c'est haut
+        const blocs = syl.map((s, k) => { const kk = pl.pos[k]; if (kk < 0) return ''; const x = sl[kk]; return `<span class="pl-syl tire ${perso ? 'perso' : ''} ${s.accent === 2 ? 'a2' : s.accent ? 'a1' : ''} ${x.f ? 'sur-f' : ''}" data-k="${k}" data-i="${i}" title="Glisse pour déplacer · bord droit pour allonger · haut/bas pour la note" style="left:${(x.s / 32) * 100}%;width:${(x.d / 32) * 100}%;top:${hautY(notes[k])}px;bottom:auto;height:34px"><b>${esc(s.txt)}</b><small>${nomNote(notes[k])}</small><i class="poignee"></i></span>`; }).join('');
         const lettre = 'ABCDEFGH'[schema === 'AABB' ? Math.floor((kP(i) % 4) / 2) + 2 * Math.floor(kP(i) / 4) : schema === 'ABAB' ? (kP(i) % 2) + 2 * Math.floor(kP(i) / 4) : schema === 'ABCB' ? [0, 1, 2, 1][kP(i) % 4] + 3 * Math.floor(kP(i) / 4) : 0] || '';
         return `<article class="panel mo-l ${boucleSel.has(i) ? 'en-boucle' : ''} ${L.garde ? 'garde' : ''} ${L.pause ? 'pause' : ''}" data-i="${i}">
           <details class="mo-l-outils"><summary aria-label="Plus d’outils pour la ligne ${i + 1}">⋯</summary><div class="mo-l-bouge">${L.pause ? '' : `<button class="btn small mo-silence" data-m="pause" data-i="${i}" title="Ajoute deux mesures de musique seule avant cette ligne (ses mots ne bougent pas)">🎵 silence avant</button>`}<button class="btn small mo-ins" data-m="ins-avant" data-i="${i}" title="Ajouter une ligne avant celle-ci" aria-label="Ajouter une ligne avant la ligne ${i + 1}">＋ avant</button><button class="btn small mo-ins" data-m="ins-apres" data-i="${i}" title="Ajouter une ligne après celle-ci" aria-label="Ajouter une ligne après la ligne ${i + 1}">＋ après</button><span class="mo-poignee" draggable="true" data-glisse="${i}" title="Glisse pour déplacer" aria-hidden="true">⠿</span><button class="btn small" data-m="haut" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Monter la ligne ${i + 1}">↑</button><button class="btn small" data-m="bas" data-i="${i}" ${i < lignes.length - 1 ? '' : 'disabled'} aria-label="Descendre la ligne ${i + 1}">↓</button><button class="btn small" data-m="enlever" data-i="${i}" aria-label="Enlever la ligne ${i + 1}">✕</button><button class="btn small mo-choeur ${L.choeur ? 'on' : ''}" data-m="choeur" data-i="${i}" aria-pressed="${!!L.choeur}" title="Les chœurs chantent cette ligne">🎤 chœurs</button></div></details>
@@ -357,6 +377,7 @@ export default {
             ${L.pause ? '' : '<span class="mo-crayon" aria-hidden="true">✎</span>'}${L.pause ? `<p class="mo-pause-txt">🎵 Musique seule : deux mesures sans paroles</p><button class="btn mo-parler" data-m="parler" data-i="${i}">✕ Remettre des paroles</button>` : `<textarea class="mo-txt" data-i="${i}" rows="1" aria-label="Ligne ${i + 1}" placeholder="Écris ta ligne ici…">${esc(L.txt)}</textarea>`}
             ${L.pause ? '' : `<span class="mo-n ${pl.trop ? 'neg' : ''}">${syl.length}/${sl.length}</span>`}
             ${rime === true ? '<span class="mo-rime pos">rime ✓</span>' : rime === false ? '<span class="mo-rime neg">ne rime pas</span>' : ''}
+            ${perso ? `<span class="mo-perso" data-bulle="Tes notes, tes moments, tes notes tenues : la voix-guide chante ta version.">🎤 Ma version</span><button class="btn small" data-m="perso-off" data-i="${i}">↺ Version FLIP</button>` : ''}
             ${L.pause ? '' : `<button class="btn small mo-taire" data-m="taire" data-i="${i}" data-bulle="Ces deux mesures deviennent de la musique seule. Ton texte est gardé : « Remettre des paroles » le ramène.">🔇 Silence ici</button>`}
             ${L.pause ? '' : `<label class="mo-garde" data-bulle="Protège cette ligne : « ✨ D’autres lignes » ne la remplacera pas."><input type="checkbox" data-garde="${i}" ${L.garde ? 'checked' : ''}> 📌 Garder</label>`}
             ${L.pause ? '' : `<button class="btn small" data-m="autre" data-i="${i}" title="Une autre ligne à cette place">↻ Une autre</button>`}
@@ -488,8 +509,28 @@ export default {
       q('[data-m=generer]').disabled = false; q('[data-m=generer]').textContent = '↻ Écrire des lignes';
     }
 
+    // Ce que tu as chanté, ligne par ligne : tes notes (la hauteur tenue), leur moment et leur durée, rangés sur les 32 cases de la ligne.
+    function capter(F) {
+      const pas = (F.fin - F.debut) / 32; const pts = trace.filter(([t]) => t >= F.debut - 0.05 && t <= F.fin + 0.05).sort((a, b) => a[0] - b[0]); if (pts.length < 12) return null;
+      const med = (a) => { const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+      let segs = []; let c = null;
+      pts.forEach(([t, m]) => { if (c && t - c.t1 < 0.09 && Math.abs(m - med(c.ms)) < 0.9) { c.t1 = t; c.ms.push(m); } else { if (c) segs.push(c); c = { t0: t, t1: t, ms: [m] }; } }); if (c) segs.push(c);
+      segs = segs.filter((x) => x.t1 - x.t0 >= 0.06 || x.ms.length >= 3); const N = F.syl.length; if (!segs.length || segs.length < Math.ceil(N / 3)) return null;
+      while (segs.length > N) { let k = 0, gb = 1e9; for (let j = 0; j < segs.length - 1; j++) { const gp = segs[j + 1].t0 - segs[j].t1; if (gp < gb) { gb = gp; k = j; } } const a = segs[k], b = segs[k + 1]; segs.splice(k, 2, { t0: a.t0, t1: b.t1, ms: (a.t1 - a.t0 >= b.t1 - b.t0 ? a.ms : b.ms) }); }
+      while (segs.length < N) { let k = 0; segs.forEach((x, j) => { if (x.t1 - x.t0 > segs[k].t1 - segs[k].t0) k = j; }); const a = segs[k]; const mi = (a.t0 + a.t1) / 2; segs.splice(k, 1, { t0: a.t0, t1: mi, ms: a.ms }, { t0: mi, t1: a.t1, ms: a.ms }); }
+      const out = []; segs.forEach((x, k) => { let st0 = Math.max(0, Math.min(31, Math.round((x.t0 - F.debut) / pas))); if (k && st0 <= out[k - 1].s) st0 = Math.min(31, out[k - 1].s + 1); out.push({ s: st0, d: Math.max(1, Math.round((x.t1 - x.t0) / pas) + 1), m: Math.round(med(x.ms)) }); });
+      out.forEach((x, k) => { const nx = out[k + 1] ? out[k + 1].s : 32; x.d = Math.max(1, Math.min(x.d, nx - x.s)); });
+      return { txt: txtDe(lignes[F.i]), syl: out };
+    }
+    let versions = null; // les lignes captées, en attente de « Garder ma version »
+    function proposerVersions(frise) {
+      const v = []; const vus = new Set(); frise.forEach((F) => { if (vus.has(F.i) || lignes[F.i]?.pause || !F.syl.length) return; vus.add(F.i); const cap = capter(F); if (cap) v.push({ i: F.i, cap }); });
+      const bar = q('.mo-version'); if (!bar) return; versions = v.length ? v : null; bar.hidden = !versions;
+      if (versions) bar.querySelector('b').textContent = `${v.length} ligne${v.length > 1 ? 's' : ''}`;
+    }
     function arreter() {
       cancelAnimationFrame(raf);
+      if (lecture?.frise && micLive && trace.length > 12) { try { proposerVersions(lecture.frise); } catch { /* rien de capté */ } }
       if (priseEnCours) { const { pr, t0, quelles, avecIntro } = priseEnCours; priseEnCours = null; const r = pr.stop(); if (r && r.buf.duration > 1.5) { derniere = { buf: r.buf, decal: r.debut - t0, quelles, avecIntro }; el.querySelectorAll('[data-m=reecoute]').forEach((x) => { x.hidden = false; }); el.querySelectorAll('[data-m=menreg]').forEach((x) => { x.textContent = '● M’enregistrer'; }); toast('🎧 Ta prise est gardée : « Réécoute » pour t’entendre avec la musique.'); } }
       if (lecture) { lecture.stop = true; try { lecture.bus.gain.value = 0; lecture.bus.disconnect(); } catch { /* déjà coupé */ } lecture.src.forEach((s) => { try { s.stop(); } catch { /* déjà arrêtée */ } }); lecture = null; }
       el.querySelectorAll('.pl-tete').forEach((t) => { t.style.opacity = 0; });
@@ -646,7 +687,7 @@ export default {
         { const dv = lignes[i]?.choeur ? bus : gGuide; const tient = (k) => { let n = k + 1; while (n < syl.length && pl.pos[n] < 0) n++; const fin = n < syl.length ? sl[pl.pos[n]].s : 32; return Math.min(8, Math.max(1, fin - sl[pl.pos[k]].s)); }; syl.forEach((s, k) => { const kk = pl.pos[k]; if (kk < 0) return; const x = { ...sl[kk], d: tient(k) }; if (!joue('voix', notes[k], { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: s.accent ? 0.95 : 0.75, dest: dv })) notePiano(notes[k] + 12, { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: 0.8, dest: dv }); }); }
       });
       const fin = cur;
-      lecture = { src, bus, gGuide, stop: false };
+      lecture = { src, bus, gGuide, stop: false, frise };
       if (bouton) { bouton.textContent = '■ Arrêter'; bouton.classList.add('joue'); }
       const tick = () => {
         if (!lecture) return; const t = c.currentTime;
@@ -667,6 +708,31 @@ export default {
       const depuisGrille = () => lignes.map((L, i) => (L.pause || !L.txt ? { txt: '' } : { txt: L.txt, t: null, ta: vraie ? Math.max(0, tMes(mDe(i, 0, M))) : null })).filter((l, i, a) => l.txt || (i > 0 && a[i - 1].txt));
       ouvrirFeuille({ titre: nomDeCle(cle), depart: feuille || { lignes: depuisGrille(), propre: false }, chanson: vraie, reprendre: depuisGrille, enregistrer: (f) => { feuille = f; sauver(); } });
     }
+    // Glisser une syllabe : de côté = son moment ; le bord droit = sa durée (une note tenue) ; vers le haut ou le bas = sa note.
+    // La première retouche fait de la ligne « ta version » : la voix-guide la chante telle quelle.
+    let tir = null;
+    el.addEventListener('pointerdown', (e) => {
+      const sp = e.target.closest('.pl-syl.tire'); if (!sp) return; const piste = sp.closest('.pl-piste'); if (!piste) return;
+      const i = +sp.dataset.i; const k = +sp.dataset.k; const L = lignes[i]; if (!L || L.pause) return;
+      const { sl, syl, pl, notes } = analyse(txtDe(L), i); const base = syl.map((_, j) => { const kk = pl.pos[j]; return kk < 0 ? null : { s: sl[kk].s, d: sl[kk].d, m: notes[j] }; });
+      if (base.some((x) => !x)) { toast('Cette ligne a trop de syllabes pour la place : raccourcis-la d’abord.'); return; }
+      const r0 = sp.getBoundingClientRect(); const bord = e.clientX > r0.right - 12;
+      tir = { sp, i, k, base, x0: e.clientX, y0: e.clientY, w: piste.clientWidth / 32, bord, bouge: false };
+      sp.setPointerCapture?.(e.pointerId); e.preventDefault();
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!tir) return; const dx = Math.round((e.clientX - tir.x0) / tir.w); const dy = Math.round((tir.y0 - e.clientY) / 10); if (!dx && !dy && !tir.bouge) return; tir.bouge = true;
+      const b = tir.base; const x = b[tir.k]; const avant = tir.k ? b[tir.k - 1].s + 1 : 0; const apres = b[tir.k + 1] ? b[tir.k + 1].s : 32;
+      const n = tir.bord ? { s: x.s, d: Math.max(1, Math.min(32 - x.s, x.d + dx)), m: x.m } : { s: Math.max(avant, Math.min(apres - 1, x.s + dx)), d: x.d, m: x.m + dy };
+      tir.n = n; tir.sp.style.left = `${(n.s / 32) * 100}%`; tir.sp.style.width = `${(Math.min(n.d, 32 - n.s) / 32) * 100}%`; tir.sp.querySelector('small').textContent = nomNote(n.m); tir.sp.classList.add('tire-en-cours');
+    });
+    const finTir = () => {
+      if (!tir) return; const T = tir; tir = null; if (!T.bouge || !T.n) return;
+      const syl = T.base.map((x) => ({ ...x })); syl[T.k] = T.n; if (T.bord && syl[T.k + 1] && syl[T.k].s + syl[T.k].d > syl[T.k + 1].s) syl[T.k + 1] = { ...syl[T.k + 1] }; // une note tenue peut chevaucher la suivante : on garde l'ordre
+      syl.forEach((x, j) => { const nx = syl[j + 1] ? syl[j + 1].s : 32; if (!(T.bord && j === T.k)) x.d = Math.max(1, Math.min(x.d, nx - x.s)); });
+      const L = lignes[T.i]; L.perso = { txt: txtDe(L), syl }; L.garde = true; sauver(); rendre();
+    };
+    el.addEventListener('pointerup', finTir); el.addEventListener('pointercancel', () => { tir = null; rendre(); });
     el.addEventListener('click', async (e) => {
       const th = e.target.closest('[data-theme]');
       if (th) { const k = th.dataset.theme; st.themes = st.themes.includes(k) ? st.themes.filter((x) => x !== k) : [...st.themes, k]; st.theme = st.themes[0] || ''; el.querySelectorAll('[data-theme]').forEach((x) => { const on = st.themes.includes(x.dataset.theme); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.textContent = `${on ? '✓ ' : ''}${THEMES[x.dataset.theme].nom}`; }); sauver(); reecrire(); return; }
@@ -692,6 +758,9 @@ export default {
       if (m === 'pause') { arreter(); lignes.splice(+b.dataset.i, 0, { txt: '', garde: true, pause: true }); sauver(); rendre(); toast('Deux mesures de musique seule ajoutées : la ligne et ses mots descendent d’une place.'); return; }
       if (m === 'choeur') { const L = lignes[+b.dataset.i]; L.choeur = !L.choeur; b.classList.toggle('on', L.choeur); b.setAttribute('aria-pressed', L.choeur); sauver(); toast(L.choeur ? 'Les chœurs chanteront cette ligne.' : 'Plus de chœurs sur cette ligne.'); return; }
       if (m === 'boucle') { const i = +b.dataset.i; const jouait = !!lecture; arreter(); if (boucleSel.has(i)) boucleSel.delete(i); else boucleSel.add(i); majBoucle(); if (jouait && boucleSel.size) { const j = quellesJouer(); chanter(j.quelles, q('.mo-gestes [data-m=chanter]'), false); } return; }
+      if (m === 'version-oui') { if (versions) { versions.forEach(({ i, cap }) => { if (lignes[i] && txtDe(lignes[i]) === cap.txt) { lignes[i].perso = cap; lignes[i].garde = true; } }); toast(`Gardé : ta version de ${versions.length} ligne${versions.length > 1 ? 's' : ''}. Tu peux encore glisser chaque syllabe.`); } versions = null; q('.mo-version').hidden = true; sauver(); rendre(); return; }
+      if (m === 'version-non') { versions = null; q('.mo-version').hidden = true; return; }
+      if (m === 'perso-off') { const L = lignes[+b.dataset.i]; if (L) { delete L.perso; sauver(); rendre(); toast('Retour à la version de FLIP pour cette ligne.'); } return; }
       if (m === 'boucle-vider') { arreter(); boucleSel.clear(); majBoucle(); return; }
       if (m === 'haut' || m === 'bas') { const i = +b.dataset.i; const j = m === 'haut' ? i - 1 : i + 1; if (j < 0 || j >= lignes.length) return; arreter(); [lignes[i], lignes[j]] = [lignes[j], lignes[i]]; sauver(); rendre(); el.querySelector(`[data-m=${m}][data-i="${j}"]`)?.focus(); return; }
       if (m === 'ins-avant' || m === 'ins-apres') { arreter(); const j = +b.dataset.i + (m === 'ins-apres' ? 1 : 0); lignes.splice(j, 0, { txt: '', garde: true }); sauver(); rendre(); const t = el.querySelector(`.mo-txt[data-i="${j}"]`); t?.focus(); t?.scrollIntoView({ block: 'center' }); return; }

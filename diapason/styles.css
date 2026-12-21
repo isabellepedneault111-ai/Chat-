@@ -5638,3 +5638,13 @@ a.gd-item:hover, button.gd-item:hover { transform: translateY(-2px); border-colo
 .m-pont-voies.nommees { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); }
 .m-pont-voies.nommees .m-pont-v i { width: 18px; height: 64px; }
 .m-pont-v small { font-size: 10px; line-height: 1.15; text-align: center; color: color-mix(in srgb, currentColor 70%, transparent); }
+
+/* Ma version : syllabes qu'on glisse, notes tenues, hauteur visible */
+.pl-syl.tire { cursor: grab; touch-action: none; user-select: none; }
+.pl-syl.tire-en-cours { cursor: grabbing; outline: 2px solid #ffd166; z-index: 3; }
+.pl-syl .poignee { position: absolute; right: 0; top: 0; bottom: 0; width: 10px; cursor: ew-resize; background: linear-gradient(90deg, transparent, rgba(255, 209, 102, .55)); }
+.pl-syl.perso { background: rgba(94, 224, 138, .22); border-left-color: #5ee08a; }
+.mo-perso { font-size: .8rem; font-weight: 700; padding: 3px 9px; border-radius: 12px; background: #d9f7e3; color: #12502a; }
+.mo-version { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; background: rgba(94, 224, 138, .14); border: 1px solid #5ee08a; }
+.mo-version[hidden] { display: none; }
+.mo-version p { margin: 0 0 6px; }
