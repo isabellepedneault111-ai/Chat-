@@ -13,7 +13,8 @@ import { PLACEMENTS, syllabes, placer } from './placer.js';
 import { lireDerniere } from '../memoire-son.js';
 import { ouvrirFeuille } from '../feuille.js';
 import { THEMES, SCHEMAS, banque, ligne, partenaire, hasard, ecarte } from '../paroles-gen.js';
-import { PROGRESSIONS } from '../data.js';
+import { PROGRESSIONS, SECTION_KINDS } from '../data.js';
+import { songs } from './paroles.js';
 import { diagramme } from '../guitare.js';
 import { chordIntervals, chordName } from '../music.js';
 
@@ -140,15 +141,37 @@ export default {
     // Des lignes écrites avant le filtre (0.89) peuvent traîner en mémoire : celles qui contiennent un mot écarté
     // (et que la personne n'a pas tapé elle-même en mot-clé) sont vidées, puis réécrites.
     const salie = (txt) => { const cles = (st.cles || '').toLowerCase(); return String(txt || '').split(/[\s’',.;:!?]+/).some((w) => w && ecarte(w) && !cles.includes(w.toLowerCase())); };
+    const LIEN = { f: null }; // la chanson écrite liée : réappliquée chaque fois que les lignes sont rechargées
     let cle = ''; let lignes = []; let aRefaire = false; let avantRangement = false; let feuille = null; // feuille : le texte seul, avec ses temps
     function chargerLignes() {
       cle = cleDe(st.source); const f = parChanson[cle] || {};
       lignes = (f.lignes || []).flatMap((L) => (L.pause && L.txt ? [{ txt: '', garde: true, pause: true }, { ...L, pause: false }] : [L]));
       aRefaire = lignes.some((L) => salie(L.txt)); lignes = lignes.map((L) => (salie(L.txt) ? { txt: '', garde: false } : L));
       st.debut = f.debut || 1; st.cale = !!f.cale; avantRangement = !!f.avant && lignes.length > 0; feuille = f.feuille || null;
+      LIEN.f?.();
     }
     store.set('motsParChanson', parChanson); // le rangement à jour, tout de suite
     chargerLignes();
+    // Une chanson écrite (Écrire › Nos chansons) ouverte ici : ses sections deviennent les lignes, et tout ce qu'on change ici y retourne.
+    const hp0 = new URLSearchParams(location.hash.split('?')[1] || ''); const ecriteId = hp0.get('ecrite');
+    let ecrite = ecriteId ? songs.list().find((x) => x.id === ecriteId) || null : null; let improMode = false;
+    const nomSection = (id) => { const sec = ecrite?.data?.sections?.find((x) => x.id === id); const k = sec && SECTION_KINDS.find((x) => x.id === sec.kind); return k ? k.label : ''; };
+    function depuisEcrite() {
+      if (!ecrite) return; const anciens = lignes; const out = [];
+      (ecrite.data.sections || []).forEach((sec) => String(sec.text || '').split('\n').map((t) => t.trim()).filter(Boolean).forEach((t) => { const prev = anciens.find((L) => L.txt === t); out.push({ ...(prev || {}), txt: t, garde: true, pause: false, sec: sec.id }); }));
+      if (out.length) lignes = out; else if (!lignes.length) lignes = [0, 1, 2, 3].map(() => ({ txt: '', garde: true, sec: ecrite.data.sections?.[0]?.id }));
+    }
+    let pousseT = 0;
+    function pousserEcrite() {
+      if (!ecrite) return; clearTimeout(pousseT);
+      pousseT = setTimeout(async () => {
+        const secs = (ecrite.data.sections || []).map((x) => ({ ...x })); if (!secs.length) return; let cur = secs[0].id; const par = new Map(secs.map((x) => [x.id, []]));
+        lignes.forEach((L) => { if (L.sec && par.has(L.sec)) cur = L.sec; else L.sec = cur; if (L.txt && !L.pause) par.get(cur).push(L.txt); });
+        let change = false; secs.forEach((x) => { const t = par.get(x.id).join('\n'); if (t !== (x.text || '')) { x.text = t; change = true; } }); if (!change) return;
+        try { const r = await songs.save({ ...ecrite, data: { ...ecrite.data, sections: secs } }, ecrite.updatedAt); if (r?.entry) ecrite = { ...ecrite, ...r.entry, data: { ...ecrite.data, sections: secs } }; else if (r?.conflict) { ecrite = r.current; } } catch { /* hors ligne : au prochain changement */ }
+      }, 1500);
+    }
+    depuisEcrite(); LIEN.f = depuisEcrite;
     if (aCaler && lignes.length) aCaler = false; // cette chanson a déjà ses paroles : on ne touche à rien
     let graine = Date.now() % 100000; let lecture = null; let raf = 0;
     // Ta voix en direct pendant le chant : la hauteur entendue au micro, dessinée sur la mélodie proposée.
@@ -162,7 +185,7 @@ export default {
     const idDe = (k) => { let h = 0; for (const ch of `${espace.me}|${k}`) h = (h * 31 + ch.codePointAt(0)) >>> 0; return `mots-${String(espace.me || 'x').replace(/[^A-Za-z0-9]/g, '').slice(0, 12)}-${h.toString(36)}`; };
     const envois = new Map();
     const envoyer = (k) => { if (!espace.connected) return; clearTimeout(envois.get(k)); envois.set(k, setTimeout(() => { envois.delete(k); const f = parChanson[k]; if (!f) return; const la = espace.entries.find((e) => e.id === idDe(k)); if (la && (la.data?.at || 0) > (f.at || 0)) return; /* jamais par-dessus plus récent */ saveEntry({ id: idDe(k), type: 'motsgrille', title: k, data: { cle: k, ...f } }, { force: true }).catch(() => {}); }, 1500)); };
-    const sauver = () => { store.set('motsReglages', st); parChanson[cle] = { lignes, debut: st.debut || 1, cale: !!st.cale, at: Date.now(), ...(avantRangement ? { avant: true } : {}), ...(feuille ? { feuille } : {}) }; store.set('motsParChanson', parChanson); envoyer(cle); };
+    const sauver = () => { if (ecrite) pousserEcrite(); store.set('motsReglages', st); parChanson[cle] = { lignes, debut: st.debut || 1, cale: !!st.cale, at: Date.now(), ...(avantRangement ? { avant: true } : {}), ...(feuille ? { feuille } : {}) }; store.set('motsParChanson', parChanson); envoyer(cle); };
     // Ce qui arrive de l'espace (écrit sur un autre appareil) : plus récent que ce qu'on a ici → on le prend.
     function recevoir() {
       if (!espace.connected) return; let ici = false;
@@ -176,6 +199,7 @@ export default {
     // Changer de chanson : les lignes de l'autre restent rangées avec elle ; celles de la nouvelle reviennent.
     function changerDeChanson() { sauver(); chargerLignes(); const d = q('[data-m=debut]'); if (d) d.value = st.debut; arreter(); rendre(); }
     el.innerHTML = `
+      <div class="mo-lie" hidden></div>
       <div class="mod-head"><div>
         <p class="eyebrow">Ma voix · mots sur la grille</p>
         <h1>Des paroles sur ta chanson.</h1>
@@ -192,7 +216,7 @@ export default {
           <div class="mo-act"><button class="btn primary mo-gros" data-m="chanter">▶ Écouter</button><small>La musique, et une voix-guide qui chante tes lignes.</small></div>
           <div class="mo-act"><button class="btn mo-gros mo-rec" data-m="menreg">● M’enregistrer</button><small>La musique joue, tu chantes par-dessus. Ensuite : « Me réécouter ».</small><button class="btn mo-reecoute-h" data-m="reecoute" hidden>🎧 Me réécouter</button><button class="btn small mo-reecoute-h" data-m="reecoute" data-x="effacer" hidden onclick="event.stopPropagation();this.closest('.mo-vue,body').querySelector('[data-m=prise-effacer]')?.click()">🗑 Effacer ma prise</button></div>
           <div class="mo-act"><button class="btn mo-gros" data-m="generer">✨ D’autres lignes</button><small>FLIP propose des paroles qui riment et tombent sur les temps. « Garder » protège une ligne.</small></div>
-          <details class="mo-plus-act"><summary>Plus</summary><button class="btn" data-m="tout-effacer">🗑 Tout recommencer</button><button hidden data-m="prise-effacer" aria-label="Effacer ma prise"></button><button class="btn" data-m="caler">Caler les lignes sur la vraie chanson</button><button class="btn" data-m="texte">Le texte en grand</button></details>
+          <details class="mo-plus-act"><summary>Plus</summary><button class="btn" data-m="impro">🎙 Improviser des mots sur la toune</button><button class="btn" data-m="tout-effacer">🗑 Tout recommencer</button><button hidden data-m="prise-effacer" aria-label="Effacer ma prise"></button><button class="btn" data-m="caler">Caler les lignes sur la vraie chanson</button><button class="btn" data-m="texte">Le texte en grand</button></details>
           <div class="mo-version" hidden><p>🎯 J’ai capté ta façon de chanter sur <b></b> : tes notes, tes moments, tes notes tenues. La voix-guide les reprendra, et les autres lignes prendront ton style.</p><p class="ec-row"><button class="btn primary" data-m="version-oui">Garder ma version</button><button class="btn" data-m="version-non">Non merci</button></p></div>
           <p class="mo-boucle-barre" hidden>🔁 En boucle : <b></b> <small>(▶ Écouter ne rejoue que ça)</small> <button class="btn small" data-m="boucle-vider">✕ Toute la chanson</button></p>
           <span class="mo-info muted small"></span></div>
@@ -385,6 +409,7 @@ export default {
         return `<article class="panel mo-l ${boucleSel.has(i) ? 'en-boucle' : ''} ${L.garde ? 'garde' : ''} ${L.pause ? 'pause' : ''}" data-i="${i}">
           <details class="mo-l-outils"><summary aria-label="Plus d’outils pour la ligne ${i + 1}">⋯</summary><div class="mo-l-bouge">${L.pause ? '' : `<button class="btn small mo-silence" data-m="pause" data-i="${i}" title="Ajoute deux mesures de musique seule avant cette ligne (ses mots ne bougent pas)">🎵 silence avant</button>`}<button class="btn small mo-ins" data-m="ins-avant" data-i="${i}" title="Ajouter une ligne avant celle-ci" aria-label="Ajouter une ligne avant la ligne ${i + 1}">＋ avant</button><button class="btn small mo-ins" data-m="ins-apres" data-i="${i}" title="Ajouter une ligne après celle-ci" aria-label="Ajouter une ligne après la ligne ${i + 1}">＋ après</button><span class="mo-poignee" draggable="true" data-glisse="${i}" title="Glisse pour déplacer" aria-hidden="true">⠿</span><button class="btn small" data-m="haut" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Monter la ligne ${i + 1}">↑</button><button class="btn small" data-m="bas" data-i="${i}" ${i < lignes.length - 1 ? '' : 'disabled'} aria-label="Descendre la ligne ${i + 1}">↓</button><button class="btn small" data-m="enlever" data-i="${i}" aria-label="Enlever la ligne ${i + 1}">✕</button><button class="btn small mo-choeur ${L.choeur ? 'on' : ''}" data-m="choeur" data-i="${i}" aria-pressed="${!!L.choeur}" title="Les chœurs chantent cette ligne">🎤 chœurs</button></div>${L.pause ? '' : `<div class="mo-debit-choix"><label><span>Le rythme de cette ligne</span><select data-m="place-l" data-i="${i}"><option value="">Comme les réglages</option><option value="m1" ${L.place === 'm1' ? 'selected' : ''}>Une seule mesure : la 1re</option><option value="m2" ${L.place === 'm2' ? 'selected' : ''}>Une seule mesure : la 2e</option>${vraiOk() ? `<option value="chanson" ${L.place === 'chanson' ? 'selected' : ''}>Comme la chanson</option>` : ''}${PLACEMENTS.map((p) => `<option value="${p.id}" ${L.place === p.id ? 'selected' : ''}>${esc(p.nom)} · ${p.slots.length} syllabes</option>`).join('')}</select></label><label class="check"><input type="checkbox" data-place-suite="${i}"> et toutes les lignes suivantes</label></div>`}</details>
           <div class="mo-l-tete">
+            ${ecrite && L.sec && (i === 0 || lignes[i - 1]?.sec !== L.sec) && nomSection(L.sec) ? `<span class="mo-sec">${esc(nomSection(L.sec))}</span>` : ''}
             ${schema !== 'libre' ? `<span class="mo-lettre" title="Schéma de rimes">${lettre}</span>` : ''}
             ${L.pause ? '' : '<span class="mo-crayon" aria-hidden="true">✎</span>'}${L.pause ? `<p class="mo-pause-txt">🎵 Musique seule : deux mesures sans paroles</p><button class="btn mo-parler" data-m="parler" data-i="${i}">✕ Remettre des paroles</button>` : `<textarea class="mo-txt" data-i="${i}" rows="1" aria-label="Ligne ${i + 1}" placeholder="Écris ta ligne ici…">${esc(L.txt)}</textarea>`}
             ${L.pause ? '' : `<span class="mo-n ${pl.trop ? 'neg' : ''}" ${pl.serre ? 'data-bulle="Plus de syllabes que de places : elles sont serrées. Glisse-les, ou choisis un rythme plus serré (⋯)."' : ''}>${syl.length}/${pl.serre ? slots(i).length : sl.length}</span>`}
@@ -560,7 +585,7 @@ export default {
       el.querySelectorAll('[data-m=chanter]').forEach((b) => { b.textContent = b.dataset.lbl || '▶ Écouter'; b.classList.remove('joue'); }); el.querySelectorAll('[data-m=menreg]').forEach((b) => { b.textContent = '● M’enregistrer'; b.classList.remove('joue'); });
       el.querySelectorAll('[data-m=une]').forEach((x) => { x.textContent = '▶'; });
       el.querySelectorAll('.pl-syl.dit').forEach((x) => x.classList.remove('dit'));
-      const lb = q('.mo-lecteur'); if (lb) { lb.hidden = true; lb.innerHTML = ''; } cleBarre = ''; document.body.classList.remove('mo-lit', 'mo-voix');
+      const lb = q('.mo-lecteur'); if (lb) { lb.hidden = true; lb.innerHTML = ''; } cleBarre = ''; document.body.classList.remove('mo-lit', 'mo-voix'); improMode = false;
     }
     let cleBarre = ''; let principal = null;
     const guideOn = () => !!store.get('motsChoeursV2', true);
@@ -592,7 +617,7 @@ export default {
     function motsAllumes(F, ks) {
       const idx = []; let w = -1; F.syl.forEach((sy, n) => { if (!n || sy.mot !== F.syl[n - 1].mot) w++; idx.push(w); });
       const mots = lignes[F.i].txt.split(/\s+/).filter(Boolean);
-      if (mots.length !== w + 1) return F.syl.map((sy) => `<span class="${sy.k === ks ? 'on' : sy.k < ks ? 'dit' : ''}">${esc(sy.txt)}</span>`).join('');
+      if (mots.length !== w + 1) return F.syl.map((sy, n) => `${n && sy.mot !== F.syl[n - 1].mot ? ' ' : ''}<span class="${sy.k === ks ? 'on' : sy.k < ks ? 'dit' : ''}">${esc(sy.txt)}</span>`).join('');
       const ici = ks >= 0 ? idx[ks] : -1;
       return mots.map((m, n) => `<span class="${n === ici ? 'on' : n < ici ? 'dit' : ''}">${esc(m)}</span>`).join(' ');
     }
@@ -628,6 +653,12 @@ export default {
       // Les boutons (🎤, ■) sont posés une fois et ne sont plus jamais redessinés : un doigt qui touche ■ pendant que
       // les syllabes défilent tombe toujours sur un vrai bouton (avant, il était remplacé sous le doigt, et rien ne se passait).
       if (!lb.querySelector('.mo-lb-stop')) lb.innerHTML = '<div class="mo-lb-acc"></div><div class="mo-lb-mil"></div><button class="mo-lb-mic" data-m="micdirect" aria-label="Voir ma voix en direct (micro)" data-bulle="Montre ta hauteur sur la mélodie. Ça n’enregistre pas : pour t’enregistrer, c’est « ● M’enregistrer ».">〰 Voir ma voix</button><span class="mo-mic-etat" aria-live="off"></span><button class="mo-lb-guide" data-m="guide-bascule" aria-pressed="true" data-bulle="La voix qui chante tes lignes. Touche pour la couper ou la remettre, même en pleine écoute.">🗣 Voix-guide : oui</button><button class="mo-lb-stop" data-m="stop" aria-label="Arrêter">■</button>';
+      if (improMode && !lb.querySelector('.mo-lb-impro')) {
+        lb.insertAdjacentHTML('beforeend', '<div class="mo-lb-impro"><input type="text" enterkeyhint="done" placeholder="Tape ce qui te vient… Entrée : sur la ligne qui joue" aria-label="Des mots pour la ligne qui joue"><span class="muted small">ligne <b></b></span></div>');
+        const inp = lb.querySelector('.mo-lb-impro input'); setTimeout(() => inp.focus(), 50);
+        inp.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const v = inp.value.trim(); const k = lecture?.iCourant; if (!v || k == null || !lignes[k]) return; lignes[k].txt = v; lignes[k].garde = true; lignes[k].pause = false; inp.value = ''; sauver(); rendre(); toast(`Ligne ${k + 1} : « ${v} »`); });
+      }
+      { const nb = lb.querySelector('.mo-lb-impro b'); if (nb && lecture?.iCourant != null) nb.textContent = String(lecture.iCourant + 1); }
       lb.querySelector('.mo-lb-acc').innerHTML = `${cur ? `<b>${esc(nomAcc(cur.c))}</b>${diagramme(cur.c.r, cur.c.q, { taille: 64 })}` : `<b class="mo-lb-compte">${compte || ''}</b>`}${suiv ? `<small>puis ${esc(nomAcc(suiv.c))}</small>` : ''}`;
       lb.querySelector('.mo-lb-mil').innerHTML = `<p class="mo-lb-mots">${enIntro ? '<span class="dit">🎵 Musique seule… les paroles arrivent</span>' : lignes[F.i]?.pause ? '<span class="dit">🎵 Musique seule</span>' : motsAllumes(F, ks)}</p>${enIntro || lignes[F.i]?.pause ? '' : roulette(F, ks)}`;
       { const gb = lb.querySelector('.mo-lb-guide'); const on = guideOn(); if (gb.getAttribute('aria-pressed') !== String(on)) { gb.classList.toggle('on', on); gb.setAttribute('aria-pressed', String(on)); gb.textContent = on ? '🗣 Voix-guide : oui' : '🗣 Voix-guide : non'; } }
@@ -715,6 +746,7 @@ export default {
         if (!lecture) return; const t = c.currentTime;
         if (t > fin + 0.3) { arreter(); return; }
         let j = frise.findIndex((F) => t < F.fin); if (j < 0) j = frise.length - 1; const i = quelles[Math.max(0, Math.min(quelles.length - 1, j))]; const Fj = frise[Math.max(0, j)];
+        lecture.iCourant = i;
         if (i !== lecture.vue && t >= t1 - 0.3) { lecture.vue = i; el.querySelector(`.mo-l[data-i="${i}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
         el.querySelectorAll('.mo-l').forEach((a) => { const on = t >= t1 && +a.dataset.i === i; a.classList.toggle('chante', on); const h = a.querySelector('.pl-tete'); h.style.opacity = on ? 1 : 0; if (on) h.style.left = `${Math.min(100, ((t - Fj.debut) / (Fj.fin - Fj.debut)) * 100)}%`; });
         majBarre(t, t0, t1, noire, frise, Math.max(0, Math.min(frise.length - 1, j)), tIntro);
@@ -810,6 +842,7 @@ export default {
       if (m === 'version-oui') { if (versions) { versions.forEach(({ i, cap }) => { if (lignes[i] && txtDe(lignes[i]) === cap.txt) { lignes[i].perso = cap; lignes[i].garde = true; } }); toast(`Gardé : ta version de ${versions.length} ligne${versions.length > 1 ? 's' : ''}. Tu peux encore glisser chaque syllabe.`); } versions = null; q('.mo-version').hidden = true; sauver(); rendre(); return; }
       if (m === 'version-non') { versions = null; q('.mo-version').hidden = true; return; }
       if (m === 'perso-off') { const L = lignes[+b.dataset.i]; if (L) { delete L.perso; sauver(); rendre(); toast('Retour à la version de FLIP pour cette ligne.'); } return; }
+      if (m === 'impro') { arreter(); if (lignes.filter((L) => !L.pause).length < 4) while (lignes.filter((L) => !L.pause).length < 4) lignes.push({ txt: '', garde: true, sec: lignes[lignes.length - 1]?.sec || ecrite?.data?.sections?.[0]?.id }); sauver(); rendre(); const tous = lignes.map((_, j) => j).filter((j) => !lignes[j].pause); const qs = [...tous, ...tous, ...tous, ...tous]; await chanter(qs, q('.mo-gestes [data-m=chanter]'), true); improMode = true; return; }
       if (m === 'dici') { const i = +b.dataset.i; arreter(); const qs = lignes.map((_, j) => j).filter((j) => j >= i && (lignes[j].txt || lignes[j].pause)); if (!qs.length) return; await chanter(qs, q('.mo-gestes [data-m=chanter]'), false); return; }
       if (m === 'prise-effacer') { arreter(); derniere = null; el.querySelectorAll('[data-m=reecoute]').forEach((x) => { x.hidden = true; }); versions = null; const v = q('.mo-version'); if (v) v.hidden = true; toast('Ta prise est effacée. Tu peux recommencer.'); return; }
       if (m === 'tout-effacer') { if (!confirm(`Tout recommencer pour « ${nomDeCle(cle)} » ?\n\nLes lignes de cette chanson sont effacées (4 lignes vides pour repartir), ta prise aussi.`)) return; arreter(); derniere = null; el.querySelectorAll('[data-m=reecoute]').forEach((x) => { x.hidden = true; }); boucleSel.clear(); lignes = [0, 1, 2, 3].map(() => ({ txt: '', garde: true })); feuille = null; sauver(); rendre(); majBoucle(); toast('C’est reparti : 4 lignes vides. Écris, ou « ✨ D’autres lignes ».'); q('.mo-txt')?.focus(); return; }
@@ -866,7 +899,15 @@ export default {
     loadLexique().then(async () => { if (aRefaire) await generer(); else rendre(); }); rendre();
     setTimeout(() => prechargerSons(['voix', 'piano']), 400);
     recevoir(); const offEsp = onEspace((t) => { if (t === 'entries') recevoir(); });
-    majSous(); chargerPiece().then(async () => { rendre(); await remplirSiVide(); if (texteDemande) ouvrirTexte(); });
+    majSous(); chargerPiece().then(async () => { rendre(); await remplirSiVide(); if (texteDemande || hp0.get('texte')) ouvrirTexte(); });
+    // Le bandeau « lié à » : on sait d'où vient le texte, et on y retourne d'un geste.
+    function majLie() {
+      const b = q('.mo-lie'); if (!b) return; b.hidden = !ecrite; if (!ecrite) return;
+      const impro = hp0.get('impro'); const chante = hp0.get('chanter');
+      b.innerHTML = `🔗 <span><b>« ${esc(ecrite.title || 'Sans titre')} »</b> : le même texte que dans Écrire. Ce que tu changes ici y retourne.</span>${impro ? '<button class="btn primary" data-m="impro">🎙 Lancer l’impro : la toune tourne, tu tapes ce qui vient</button>' : ''}${chante ? '<button class="btn primary" data-m="menreg">● M’enregistrer</button>' : ''}<a href="#/paroles/${esc(ecrite.id)}">← Retour au texte</a>`;
+    }
+    majLie();
+    if (ecriteId && !ecrite) { const offL = onEspace((t) => { if (t !== 'entries' || ecrite) return; ecrite = songs.list().find((x) => x.id === ecriteId) || null; if (ecrite) { depuisEcrite(); rendre(); majLie(); offL?.(); } }); }
     return () => { arreter(); offPitch?.(); if (micOuvert) stopMic(); offEsp?.(); for (const [k, t] of envois) { clearTimeout(t); const f = parChanson[k]; if (f && espace.connected) saveEntry({ id: idDe(k), type: 'motsgrille', title: k, data: { cle: k, ...f } }, { force: true }).catch(() => {}); } };
   },
 };

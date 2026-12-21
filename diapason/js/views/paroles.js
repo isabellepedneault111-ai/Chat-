@@ -7,7 +7,7 @@ import { jeter } from '../corbeille.js';
 import { SECTION_KINDS } from '../data.js';
 
 const LOCAL = 'parolesLocal';
-const blankSong = () => ({
+export const blankSong = () => ({
   id: uid(),
   title: '',
   data: {
@@ -19,7 +19,7 @@ const blankSong = () => ({
 });
 
 // Où vivent les chansons : l'espace du duo si on est connecté, sinon ce navigateur.
-const songs = {
+export const songs = {
   list() {
     if (espace.connected) return espace.entries.filter((e) => e.type === 'paroles');
     return store.get(LOCAL, []);
@@ -78,7 +78,7 @@ export default {
             <h1>Écrire pour être chanté</h1>
             <p class="muted">${espace.connected ? `Partagé avec votre duo dans <b>${esc(espace.meta.name)}</b>.` : 'Sur cet appareil seulement. <a href="#/carnet">Créez votre espace</a> pour écrire à deux.'}</p>
           </div>
-          <div class="actions"><a class="btn" href="#/jeux">Le grimoire : un rituel avant d’écrire</a><button class="btn primary" data-p="new">Nouvelle chanson</button></div>
+          <div class="actions"><a class="btn" href="#/jeux">Le grimoire : un rituel avant d’écrire</a><button class="btn" data-p="new-musique" title="Une nouvelle chanson qui part de la musique : la toune tourne, tu improvises, les mots s’accrochent aux lignes">🎵 Partir d’une musique</button><button class="btn primary" data-p="new">Nouvelle chanson</button></div>
         </div>
         <div class="paroles-grid">
           <aside class="song-list panel">
@@ -114,6 +114,14 @@ export default {
             <button class="btn small ghost" data-p="delete">Supprimer</button>
           </div>
         </div>
+        <nav class="pa-portes" aria-label="Cette chanson, par où tu veux">
+          <a class="pa-porte on" href="#/paroles/${song.id}" aria-current="page"><b>✍ Écrire</b><small>le texte, les rimes, les mots</small></a>
+          <a class="pa-porte" href="#/mots?ecrite=${song.id}"><b>🎵 Sur la musique</b><small>chaque ligne sur la toune, la voix-guide</small></a>
+          <a class="pa-porte" href="#/mots?ecrite=${song.id}&impro=1"><b>🎙 Improviser</b><small>la toune tourne, les mots viennent</small></a>
+          <a class="pa-porte" href="#/mots?ecrite=${song.id}&chanter=1"><b>🎤 Chanter</b><small>m’enregistrer, ma version</small></a>
+          <a class="pa-porte" href="#/mots?ecrite=${song.id}&texte=1"><b>📜 En grand</b><small>le texte seul, sur la musique</small></a>
+        </nav>
+        <p class="pa-portes-aide muted small">Le même texte partout : ce que tu changes sur la musique revient ici, et l’inverse. Commence par où tu veux.</p>
         ${song.data.sections.map((s, i) => sectionHTML(s, i)).join('')}
         <div class="add-sections">${SECTION_KINDS.map((k) => `<button class="btn small" data-add="${k.id}">+ ${k.label}</button>`).join('')}</div>`;
       song.data.sections.forEach((s) => analyse(s.id));
@@ -345,8 +353,10 @@ export default {
         ta.dispatchEvent(new Event('input', { bubbles: true }));
         return;
       }
+      const porte = e.target.closest('.pa-porte:not(.on)'); if (porte && dirty) { e.preventDefault(); clearTimeout(saveTimer); await doSave(); location.hash = porte.getAttribute('href'); return; }
       const a = e.target.closest('[data-p]')?.dataset.p;
       if (a === 'save-now') { clearTimeout(saveTimer); etatSauve('enCours', '… j’enregistre'); await doSave(); toast(`Enregistré : « ${song?.title || 'Sans titre'} » est dans « Nos chansons »${espace.connected ? ', pour vous deux' : ''}.`); return; }
+      if (a === 'new-musique') { song = blankSong(); song.title = 'Sans titre (sur la musique)'; base = 0; await doSave(); location.hash = `#/mots?ecrite=${song.id}&impro=1`; return; }
       if (a === 'new') {
         song = blankSong();
         base = 0;

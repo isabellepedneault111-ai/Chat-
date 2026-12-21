@@ -61,6 +61,8 @@ export function nouveautesHTML() {
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
   { v: '1.66', quand: '2026-12-21', titre: 'L’orchestre joue ta toune', items: [
+    ['✍ Une chanson, par où tu veux', ['Dans Écrire, chaque chanson a ses portes : ✍ Écrire, 🎵 Sur la musique, 🎙 Improviser, 🎤 Chanter, 📜 En grand. C’est le même texte partout : un couplet écrit ici arrive sur la musique avec son nom, et une ligne changée sur la musique revient dans le texte.']],
+    ['🎙 Partir de la musique', ['« 🎵 Partir d’une musique » crée une chanson qui commence par la toune : elle tourne en boucle, tu tapes ce qui te vient, et Entrée accroche les mots à la ligne qui joue.']],
     ['🎻 La cathédrale, comme tu la voyais', ['Toute ta chanson (Projet 1, Joy Walk…) jouée par un orchestre : les contrebasses à la basse, les cordes et la harpe aux accords, et la mélodie que L’oreille entend dans la chanson aux bois, puis aux violons. Les cors, les cuivres, le chœur et les timbales entrent quand ça doit s’ouvrir.']],
     ['On joue avec, en direct', ['Le plan de l’orchestre : chaque famille s’allume quand elle joue ; touche-la pour la couper ou la remettre. « Intime ↔ Épique » fait entrer ou sortir les musiciens. « La vraie toune ↔ L’orchestre seul » mélange les deux. ⬇ WAV garde la version que tu entends.']],
   ] },
