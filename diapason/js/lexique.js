@@ -45,6 +45,19 @@ export function loadLexique() {
 }
 // Vrai si le lexique est chargé.
 export const lexiqueReady = () => !!words;
+// La famille d'un mot : même racine + une terminaison courante (« rêve » → rêver, rêveur, rêverie ; « mer » → mers, pas « merci »).
+const SUFF = /^(s|x|e|es|er|ers|é|ée|és|ées|ant|ante|ants|eur|euse|eurs|euses|ie|ies|age|ages|ement|eux|ure|ures|ette|eau|eaux|on|ons|oir|ion|ions|ité|eux|euse|al|ale|aux|if|ive|ier|ière|ir|ise|iste)$/;
+export function famille(w, max = 6) {
+  if (!words) return [];
+  const k = String(w).toLowerCase().trim(); if (!k || /\s/.test(k)) return [];
+  const racines = new Set([k, k.replace(/(ement|ment|euse|eur|ée|er|ir|re|é|e|s|x)$/, ''), k.replace(/(s|x)$/, '')].filter((r) => r.length >= 3));
+  const out = [];
+  for (const [m, i] of words) {
+    if (m === k || i.rank > 12000 || /[\s-]/.test(m) || !/^(NOM|ADJ|VER)/.test(i.cat)) continue;
+    for (const r of racines) if (m.startsWith(r) && SUFF.test(m.slice(r.length))) { out.push([m, i.rank]); break; }
+  }
+  return out.sort((x, y) => x[1] - y[1]).map((x) => x[0]).filter((m, j, l) => !l.slice(0, j).some((n) => n.replace(/[sx]$/, '') === m.replace(/[sx]$/, ''))).slice(0, max);
+}
 
 // La rime « suffisante » : la dernière voyelle prononcée et ce qui suit.
 function lastVowel(phon) {
@@ -75,10 +88,19 @@ function guessParts(w) {
 function guessMute(w) { return /[^aeiouyéè]e(s|nt)?$/i.test(w) && w.length > 2; }
 
 // Syllabes d'un mot : { parts, mute } — mute = la dernière syllabe est un e muet.
+// Un bout final sans voyelle (« s », « ds », « nt ») se colle au précédent : « at·tend·s » → « at·tends ».
+function souder(parts) {
+  const out = [];
+  for (const p of parts) {
+    if (out.length && !/[aeiouyàâäéèêëîïôöùûüœæ]/i.test(p)) out[out.length - 1] += p;
+    else out.push(p);
+  }
+  return out;
+}
 export function wordSyll(w) {
   const i = info(w);
-  if (i) return { parts: i.parts, mute: i.parts.length > i.nb, known: true };
-  const parts = guessParts(w);
+  if (i) { const parts = souder(i.parts); return { parts, mute: parts.length > i.nb, known: true }; }
+  const parts = souder(guessParts(w));
   return { parts, mute: guessMute(w) && parts.length > 1, known: false };
 }
 

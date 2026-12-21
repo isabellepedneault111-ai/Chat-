@@ -3,7 +3,7 @@
 // le lexique (syllabes, rimes, nature des mots) et le dictionnaire de synonymes de l'app. FLIP essaie des
 // centaines de phrases par ligne et garde celles qui tombent le mieux sur les temps (le même calcul que « Placer »)
 // et qui riment selon le schéma choisi. Ce sont des brouillons à retravailler, pas des paroles finies.
-import { info, rimeOf, rimesClassees, synonymesParSens, ecarte } from './lexique.js';
+import { info, rimeOf, rimesClassees, synonymesParSens, ecarte, famille } from './lexique.js';
 export { ecarte };
 import { syllabes, placer } from './views/placer.js';
 
@@ -154,6 +154,26 @@ export async function banque(theme, motsCles) {
     else if (cat.startsWith('VER') && /er$/.test(k)) { const v = k.replace(/er$/, 'e'); vt.push(v); cles.push({ k: v, sorte: 'vt' }); }
     else if (cat.startsWith('VER') && !genreConnu(k)) { phrases.push(k); cles.push({ k, sorte: 'p' }); } // « partir », « courir » : un verbe à l'infinitif, gardé tel quel
     else { const nom = { w: k, g: genre(k), cle: true }; n.push(nom); cles.push({ k, sorte: 'n', nom }); }
+    // Le champ lexical, ouvert : la famille du mot (rêve → rêver, rêveur) et des synonymes de tous ses sens.
+    // Un mot de la famille « compte » pour le mot-clé : pas besoin de répéter le mot exact.
+    const fam = [];
+    for (const w of famille(k, 5)) {
+      if (ecarte(w)) continue; const c = info(w)?.cat || '';
+      if (c.startsWith('ADJ')) a.push(w);
+      else if (c.startsWith('VER') && /er$/.test(w)) vt.push(w.replace(/er$/, 'e'));
+      else if (c.startsWith('NOM') && genreConnu(w)) n.push({ w, g: genre(w) });
+      else continue;
+      fam.push(w.replace(/er$/, ''));
+    }
+    try {
+      const s2 = await synonymesParSens(k);
+      (s2?.sens || []).flatMap((x) => x.mots || []).filter((w) => !/\s/.test(w) && info(w)?.rank < 9000 && !ecarte(w)).slice(0, 6).forEach((w) => {
+        const c = info(w)?.cat || '';
+        if (c.startsWith('ADJ')) a.push(w); else if (genreConnu(w)) n.push({ w, g: genre(w) }); else return;
+        fam.push(w);
+      });
+    } catch { /* hors ligne */ }
+    if (cles.length && cles.at(-1).k.startsWith(k.replace(/er$/, ''))) cles.at(-1).fam = fam;
     // Quelques synonymes du même sens, pour ne pas répéter le mot-clé à chaque ligne.
     try {
       const s = await synonymesParSens(k);
@@ -188,7 +208,7 @@ export function ligne({ b, r, slots, pers, rime = null, tete = false, finAEviter
   const finsRime = rime ? nomsQuiRiment(b, rime.cle, rime.mot) : tete && b.familles.length ? b.familles : null;
   const nomAuHasard = (rr) => {
     const manque = clesManquantes.filter((c) => c.sorte === 'n');
-    if (manque.length && rr() < 0.35) return rr.pick(manque).nom;
+    if (manque.length && rr() < 0.2) return rr.pick(manque).nom;
     return rr.pick(b.n);
   };
   const lieux = b.n.filter((x) => estLieu(x.w));
@@ -218,7 +238,7 @@ export function ligne({ b, r, slots, pers, rime = null, tete = false, finAEviter
     if (derniers.some((w) => ecarte(w) && !b.cles.some((c) => w.toLowerCase().includes(c.k)) && !b.phrases.some((ph) => ph.includes(w.toLowerCase())))) continue;
     const pleins = derniers.map((w) => w.toLowerCase().replace(/s$/, '')).filter((w) => w.length > 3);
     if (new Set(pleins).size < pleins.length) note -= 90;
-    for (const c of clesManquantes) if (s.toLowerCase().includes(c.k)) note += 14;
+    for (const c of clesManquantes) { const t = s.toLowerCase(); if (t.includes(c.k)) note += 8; else if ((c.fam || []).some((f) => t.includes(f))) note += 6; }
     if (!best || note > best.note) best = { txt: s, note, syl: syl.length, place: pl.note, fin: finMot };
   }
   return best;

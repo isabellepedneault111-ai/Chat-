@@ -193,13 +193,14 @@ export default {
           <div class="mo-act"><button class="btn mo-gros mo-rec" data-m="menreg">● M’enregistrer</button><small>La musique joue, tu chantes par-dessus. Ensuite : « Me réécouter ».</small><button class="btn mo-reecoute-h" data-m="reecoute" hidden>🎧 Me réécouter</button></div>
           <div class="mo-act"><button class="btn mo-gros" data-m="generer">✨ D’autres lignes</button><small>FLIP propose des paroles qui riment et tombent sur les temps. « Garder » protège une ligne.</small></div>
           <details class="mo-plus-act"><summary>Plus</summary><button class="btn" data-m="caler">Caler les lignes sur la vraie chanson</button><button class="btn" data-m="texte">Le texte en grand</button></details>
+          <p class="mo-boucle-barre" hidden>🔁 En boucle : <b></b> <small>(▶ Écouter ne rejoue que ça)</small> <button class="btn small" data-m="boucle-vider">✕ Toute la chanson</button></p>
           <span class="mo-info muted small"></span></div>
       </section>
       <details class="panel mo-reg" ${lignes.length ? '' : 'open'}>
         <summary class="mo-reg-bouton">⚙ Réglages <small>thème · mots-clés · rythme · rimes · voix-guide</small></summary>
         <h3 class="mo-bloc-t">1 · De quoi ça parle</h3>
         <div class="mo-themes" role="group" aria-label="Thèmes (un ou plusieurs)">${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="mo-th ${st.themes.includes(k) ? 'on' : ''}" data-theme="${k}" aria-pressed="${st.themes.includes(k)}">${st.themes.includes(k) ? '✓ ' : ''}${esc(t.nom)}</button>`).join('')}<span class="muted small mo-th-aide" hidden>Coche-en un ou plusieurs : leurs mots se mélangent.</span></div>
-        <label class="field mo-cles"><span data-bulle="Séparés par des virgules ; une expression entière marche aussi.">Mes mots-clés, à moi</span>
+        <label class="field mo-cles"><span data-bulle="Des pistes, pas des obligations : FLIP en glisse quelques-uns, avec leur famille (rêve → rêver, rêveur) et des mots du même champ lexical. Séparés par des virgules ; une expression entière marche aussi.">Mes mots-clés, à moi <small class="muted">(des pistes : pas tous obligés)</small></span>
           <input type="text" data-m="cles" value="${esc(st.cles)}" placeholder="lac, fanal, on se retrouve à minuit"></label>
         <h3 class="mo-bloc-t">2 · Comment ça sonne</h3>
         <div class="mo-choix">
@@ -213,7 +214,7 @@ export default {
         </div>
         <div class="mo-sous" ${chanson ? '' : 'hidden'}><label class="mo-vraie"><input type="checkbox" data-m="vraie" checked> Sous les paroles : la vraie chanson${chanson ? ` (« ${esc(String(chanson.nom).slice(0, 40))} »)` : ''}</label><label class="mo-vraie"><input type="checkbox" data-m="piano" ${store.get('oreilleGrille', null)?.propose ? 'checked' : ''}> + les accords au piano</label></div>
         <label class="mo-vraie mo-guide"><input type="checkbox" data-m="miclive" ${store.get('motsMicLive', false) ? 'checked' : ''}> <span data-bulle="Le micro dessine ta hauteur sur la mélodie : vert quand c’est juste. Des écouteurs aident.">🎤 Ma voix en direct pendant le chant</span></label>
-        <label class="mo-vraie mo-guide"><input type="checkbox" data-m="guide"> <span data-bulle="Une voix chante la note de chaque syllabe, pour que tu entendes la mélodie. Décoche pour n’avoir que la musique.">🎤 La voix-guide chante mes lignes</span></label>
+        <label class="mo-vraie mo-guide"><input type="checkbox" data-m="guide"> <span data-bulle="Une voix chante la note de chaque syllabe, pour que tu entendes la mélodie. Décoche pour n’avoir que la musique.">🗣 La voix-guide chante mes lignes</span></label>
 
       <div class="ec-row mo-reg-fin"><button class="btn primary" data-m="generer" data-fermer="1">↻ Écrire les lignes avec ces réglages</button></div>
       </details>
@@ -325,7 +326,7 @@ export default {
         const cases = [...Array(32)].map((_, s) => `<i class="${s % 4 === 0 ? 'b' : ''} ${s % 16 === 0 ? 'm' : ''} ${sl.some((x) => x.s === s && x.f) ? 'f' : ''}"></i>`).join('');
         const blocs = syl.map((s, k) => { const kk = pl.pos[k]; if (kk < 0) return ''; const x = sl[kk]; return `<span class="pl-syl ${s.accent === 2 ? 'a2' : s.accent ? 'a1' : ''} ${x.f ? 'sur-f' : ''}" data-k="${k}" style="left:${(x.s / 32) * 100}%;width:${(x.d / 32) * 100}%"><b>${esc(s.txt)}</b><small>${nomNote(notes[k])}</small></span>`; }).join('');
         const lettre = 'ABCDEFGH'[schema === 'AABB' ? Math.floor((kP(i) % 4) / 2) + 2 * Math.floor(kP(i) / 4) : schema === 'ABAB' ? (kP(i) % 2) + 2 * Math.floor(kP(i) / 4) : schema === 'ABCB' ? [0, 1, 2, 1][kP(i) % 4] + 3 * Math.floor(kP(i) / 4) : 0] || '';
-        return `<article class="panel mo-l ${L.garde ? 'garde' : ''} ${L.pause ? 'pause' : ''}" data-i="${i}">
+        return `<article class="panel mo-l ${boucleSel.has(i) ? 'en-boucle' : ''} ${L.garde ? 'garde' : ''} ${L.pause ? 'pause' : ''}" data-i="${i}">
           <details class="mo-l-outils"><summary aria-label="Plus d’outils pour la ligne ${i + 1}">⋯</summary><div class="mo-l-bouge">${L.pause ? '' : `<button class="btn small mo-silence" data-m="pause" data-i="${i}" title="Ajoute deux mesures de musique seule avant cette ligne (ses mots ne bougent pas)">🎵 silence avant</button>`}<button class="btn small mo-ins" data-m="ins-avant" data-i="${i}" title="Ajouter une ligne avant celle-ci" aria-label="Ajouter une ligne avant la ligne ${i + 1}">＋ avant</button><button class="btn small mo-ins" data-m="ins-apres" data-i="${i}" title="Ajouter une ligne après celle-ci" aria-label="Ajouter une ligne après la ligne ${i + 1}">＋ après</button><span class="mo-poignee" draggable="true" data-glisse="${i}" title="Glisse pour déplacer" aria-hidden="true">⠿</span><button class="btn small" data-m="haut" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Monter la ligne ${i + 1}">↑</button><button class="btn small" data-m="bas" data-i="${i}" ${i < lignes.length - 1 ? '' : 'disabled'} aria-label="Descendre la ligne ${i + 1}">↓</button><button class="btn small" data-m="enlever" data-i="${i}" aria-label="Enlever la ligne ${i + 1}">✕</button><button class="btn small mo-choeur ${L.choeur ? 'on' : ''}" data-m="choeur" data-i="${i}" aria-pressed="${!!L.choeur}" title="Les chœurs chantent cette ligne">🎤 chœurs</button></div></details>
           <div class="mo-l-tete">
             ${schema !== 'libre' ? `<span class="mo-lettre" title="Schéma de rimes">${lettre}</span>` : ''}
@@ -335,14 +336,14 @@ export default {
             ${L.pause ? '' : `<button class="btn small mo-taire" data-m="taire" data-i="${i}" data-bulle="Ces deux mesures deviennent de la musique seule. Ton texte est gardé : « Remettre des paroles » le ramène.">🔇 Silence ici</button>`}
             ${L.pause ? '' : `<label class="mo-garde" data-bulle="Protège cette ligne : « ✨ D’autres lignes » ne la remplacera pas."><input type="checkbox" data-garde="${i}" ${L.garde ? 'checked' : ''}> 📌 Garder</label>`}
             ${L.pause ? '' : `<button class="btn small" data-m="autre" data-i="${i}" title="Une autre ligne à cette place">↻ Une autre</button>`}
-            <button class="btn small" data-m="boucle" data-i="${i}" title="Rejoue ces deux mesures en boucle pendant que tu écris">🔁</button>
+            <button class="btn small mo-b-boucle ${boucleSel.has(i) ? 'on' : ''}" data-m="boucle" data-i="${i}" aria-label="Mettre la ligne ${i + 1} dans la boucle" aria-pressed="${boucleSel.has(i)}" data-bulle="Ajoute cette ligne à la boucle. Choisis-en une ou plusieurs, puis ▶ Écouter : seules ces lignes rejouent, en boucle.">🔁</button>
             <button class="btn small" data-m="une" data-i="${i}" aria-label="Écouter la ligne ${i + 1}" title="Écouter cette ligne">▶</button>
           </div>
           <div class="mo-accs">${first}${acc}</div>
           <div class="mo-piste pos-${st.pos || 'milieu'} ${vraiOk() ? 'avec-onde' : ''}">${vraiOk() ? `<canvas class="mo-onde" data-i="${i}" height="72" aria-label="L’onde de la chanson sous cette ligne"></canvas>` : ''}<div class="pl-piste"><div class="pl-cases">${cases}</div>${blocs}<div class="pl-tete"></div></div></div>
         </article>`;
       }).join('');
-      requestAnimationFrame(dessinerOndes);
+      requestAnimationFrame(dessinerOndes); majBoucle();
       rendreRanger();
     }
 
@@ -452,7 +453,7 @@ export default {
         const p = partL(i);
         const rime = p != null && lignes[p]?.txt ? { cle: rimeOf(lignes[p].txt), mot: lignes[p].txt.split(/[\s’']/).at(-1).toLowerCase() } : null;
         const vus = lignes.map((x) => x.txt.toLowerCase());
-        const manquantes = b.cles.filter((c) => !vus.some((t) => t.includes(c.k)));
+        const manquantes = b.cles.filter((c) => !vus.some((t) => t.includes(c.k) || (c.fam || []).some((f) => t.includes(f))));
         const tete = lignes.some((_, j) => partL(j) === i);
         const res = ligne({ b, r, slots: slots(i), pers: st.pers, rime, tete, finAEviter: fins, dejaVus, clesManquantes: manquantes });
         if (res) { L.txt = res.txt; compter(res.txt); fins.push(res.fin); }
@@ -471,11 +472,34 @@ export default {
       el.querySelectorAll('.mo-l.karaoke').forEach((x) => { x.classList.remove('karaoke'); x.querySelector('.mo-kara')?.remove(); });
       el.querySelectorAll('.mo-l.chante').forEach((x) => x.classList.remove('chante'));
       el.querySelectorAll('[data-m=chanter]').forEach((b) => { b.textContent = b.dataset.lbl || '▶ Écouter'; b.classList.remove('joue'); }); el.querySelectorAll('[data-m=menreg]').forEach((b) => { b.textContent = '● M’enregistrer'; b.classList.remove('joue'); });
-      el.querySelectorAll('[data-m=une]').forEach((x) => { x.textContent = '▶'; }); el.querySelectorAll('[data-m=boucle]').forEach((x) => { x.textContent = '🔁'; });
+      el.querySelectorAll('[data-m=une]').forEach((x) => { x.textContent = '▶'; });
       el.querySelectorAll('.pl-syl.dit').forEach((x) => x.classList.remove('dit'));
       const lb = q('.mo-lecteur'); if (lb) { lb.hidden = true; lb.innerHTML = ''; } cleBarre = ''; document.body.classList.remove('mo-lit');
     }
     let cleBarre = ''; let principal = null;
+    const guideOn = () => !!store.get('motsChoeursV2', true);
+    function regGuide(on) {
+      store.set('motsChoeursV2', on); const cb = q('[data-m=guide]'); if (cb) cb.checked = on;
+      if (lecture?.gGuide) lecture.gGuide.gain.setTargetAtTime(on ? 1 : 0, lecture.gGuide.context.currentTime, 0.02);
+      el.querySelectorAll('[data-m=guide-bascule]').forEach((b) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '🗣 Voix-guide : oui' : '🗣 Voix-guide : non'; });
+    }
+    // La boucle : les lignes choisies avec 🔁 ; ▶ Écouter ne rejoue alors qu'elles, en boucle.
+    const boucleSel = new Set();
+    function quellesJouer() {
+      if (!boucleSel.size) return { quelles: lignes.map((_, i) => i).filter((i) => lignes[i].txt || lignes[i].pause), intro: true };
+      const sel = [...boucleSel].filter((i) => i < lignes.length).sort((a, b) => a - b); const out = [];
+      while (out.length < 48) out.push(...sel);
+      return { quelles: out, intro: false };
+    }
+    function majBoucle() {
+      const sel = [...boucleSel].filter((i) => i < lignes.length).sort((a, b) => a - b);
+      el.querySelectorAll('.mo-l').forEach((a) => { const on = boucleSel.has(+a.dataset.i); a.classList.toggle('en-boucle', on); const bb = a.querySelector('[data-m=boucle]'); if (bb) { bb.classList.toggle('on', on); bb.setAttribute('aria-pressed', String(on)); } });
+      const lbl = sel.length ? '▶ Écouter la boucle' : '▶ Écouter';
+      el.querySelectorAll('[data-m=chanter]').forEach((b) => { b.dataset.lbl = lbl; if (!b.classList.contains('joue')) b.textContent = lbl; });
+      const bar = q('.mo-boucle-barre'); if (!bar) return;
+      bar.hidden = !sel.length;
+      if (sel.length) { const n = sel.map((i) => i + 1); bar.querySelector('b').textContent = n.length === 1 ? `ligne ${n[0]}` : `lignes ${n.join(', ')}`; }
+    }
     // La barre du bas, pendant que ça chante : l'accord qui joue (en gros, avec sa position à la guitare), le suivant,
     // la ligne en cours avec la syllabe chantée allumée, et un gros ■ Stop.
     // La ligne telle qu'écrite (avec ses « j’ », « l’ »), le mot chanté allumé : on compte les mots d'après les syllabes.
@@ -517,10 +541,11 @@ export default {
       cleBarre = cle;
       // Les boutons (🎤, ■) sont posés une fois et ne sont plus jamais redessinés : un doigt qui touche ■ pendant que
       // les syllabes défilent tombe toujours sur un vrai bouton (avant, il était remplacé sous le doigt, et rien ne se passait).
-      if (!lb.querySelector('.mo-lb-stop')) lb.innerHTML = '<div class="mo-lb-acc"></div><div class="mo-lb-mil"></div><button class="mo-lb-mic" data-m="micdirect" aria-label="Voir ma voix en direct (micro)">🎤</button><span class="mo-mic-etat" aria-live="off"></span><button class="mo-lb-stop" data-m="stop" aria-label="Arrêter">■</button>';
+      if (!lb.querySelector('.mo-lb-stop')) lb.innerHTML = '<div class="mo-lb-acc"></div><div class="mo-lb-mil"></div><button class="mo-lb-mic" data-m="micdirect" aria-label="Voir ma voix en direct (micro)" data-bulle="Montre ta hauteur sur la mélodie. Ça n’enregistre pas : pour t’enregistrer, c’est « ● M’enregistrer ».">〰 Voir ma voix</button><span class="mo-mic-etat" aria-live="off"></span><button class="mo-lb-guide" data-m="guide-bascule" aria-pressed="true" data-bulle="La voix qui chante tes lignes. Touche pour la couper ou la remettre, même en pleine écoute.">🗣 Voix-guide : oui</button><button class="mo-lb-stop" data-m="stop" aria-label="Arrêter">■</button>';
       lb.querySelector('.mo-lb-acc').innerHTML = `${cur ? `<b>${esc(nomAcc(cur.c))}</b>${diagramme(cur.c.r, cur.c.q, { taille: 64 })}` : `<b class="mo-lb-compte">${compte || ''}</b>`}${suiv ? `<small>puis ${esc(nomAcc(suiv.c))}</small>` : ''}`;
       lb.querySelector('.mo-lb-mil').innerHTML = `<p class="mo-lb-mots">${enIntro ? '<span class="dit">🎵 Musique seule… les paroles arrivent</span>' : lignes[F.i]?.pause ? '<span class="dit">🎵 Musique seule</span>' : motsAllumes(F, ks)}</p>${enIntro || lignes[F.i]?.pause ? '' : roulette(F, ks)}`;
-      { const mb = lb.querySelector('.mo-lb-mic'); mb.textContent = '🎤'; mb.classList.toggle('on', micLive); mb.setAttribute('aria-pressed', String(micLive)); mb.setAttribute('aria-label', micLive ? 'Fermer le micro' : 'Voir ma voix en direct (micro)'); }
+      { const gb = lb.querySelector('.mo-lb-guide'); const on = guideOn(); if (gb.getAttribute('aria-pressed') !== String(on)) { gb.classList.toggle('on', on); gb.setAttribute('aria-pressed', String(on)); gb.textContent = on ? '🗣 Voix-guide : oui' : '🗣 Voix-guide : non'; } }
+      { const mb = lb.querySelector('.mo-lb-mic'); mb.textContent = '〰 Voir ma voix'; mb.classList.toggle('on', micLive); mb.setAttribute('aria-pressed', String(micLive)); mb.setAttribute('aria-label', micLive ? 'Fermer le micro' : 'Voir ma voix en direct (micro)'); }
       dessinerVoix(lb, F, t);
       el.querySelectorAll('.pl-syl.dit').forEach((x) => x.classList.remove('dit'));
       const sp = el.querySelector(`.mo-l[data-i="${F.i}"] .pl-syl[data-k="${ks}"]`); if (sp) sp.classList.add('dit');
@@ -563,6 +588,7 @@ export default {
       const mesDe = (i) => { if (!suit) return mes; const m = mDe(i, 0, g.mesures.length); const L = (tMes(m + 2) - tMes(m)) / 2; return L > mes * 0.5 && L < mes * 2 ? L : mes; };
       let cur = t1;
       const bus = c.createGain(); bus.connect(out());
+      const gGuide = c.createGain(); gGuide.gain.value = guideOn() ? 1 : 0; gGuide.connect(bus); // la voix-guide : un robinet qu'on ferme en pleine écoute
       if (reecoute) { const sv = c.createBufferSource(); sv.buffer = reecoute.buf; const gv = c.createGain(); gv.gain.value = 1.1; sv.connect(gv).connect(bus); const at = t0 + reecoute.decal; sv.start(Math.max(c.currentTime, at), Math.max(0, c.currentTime - at)); src.push(sv); } // tout passe par ici : « Arrêter » coupe aussi les notes déjà prévues
       for (let k = 0; k < 4; k++) try { drums.hat?.(t0 + k * noire, k ? 0.35 : 0.6); } catch { /* pas de métronome */ }
       // L'intro : la musique seule, de la mesure 1 jusqu'aux paroles.
@@ -593,10 +619,10 @@ export default {
           const base = 48 + ch.r; accordSon('piano', iv.map((v) => base + v), { when: debut + (h * 4 + t) * noire, dur: dur * noire * 0.95, vel: 0.45, dest: bus });
           if (!joue('piano', 36 + ch.r, { when: debut + (h * 4 + t) * noire, dur: dur * noire * 0.95, vel: 0.5, dest: bus })) iv.forEach((v) => notePiano(base + v, { when: debut + (h * 4 + t) * noire, dur: dur * noire * 0.95, vel: 0.5, dest: bus }));
         }
-        if (q('[data-m=guide]')?.checked || lignes[i]?.choeur) syl.forEach((s, k) => { const kk = pl.pos[k]; if (kk < 0) return; const x = sl[kk]; if (!joue('voix', notes[k], { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: s.accent ? 0.95 : 0.75, dest: bus })) notePiano(notes[k] + 12, { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: 0.8, dest: bus }); });
+        { const dv = lignes[i]?.choeur ? bus : gGuide; syl.forEach((s, k) => { const kk = pl.pos[k]; if (kk < 0) return; const x = sl[kk]; if (!joue('voix', notes[k], { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: s.accent ? 0.95 : 0.75, dest: dv })) notePiano(notes[k] + 12, { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: 0.8, dest: dv }); }); }
       });
       const fin = cur;
-      lecture = { src, bus, stop: false };
+      lecture = { src, bus, gGuide, stop: false };
       if (bouton) { bouton.textContent = '■ Arrêter'; bouton.classList.add('joue'); }
       const tick = () => {
         if (!lecture) return; const t = c.currentTime;
@@ -627,20 +653,22 @@ export default {
       if (m === 'texte') { ouvrirTexte(); return; }
       if (m === 'menreg') { if (b.textContent.startsWith('■')) { arreter(); return; } micLive = true; store.set('motsMicLive', true); const c = q('[data-m=miclive]'); if (c) c.checked = true;
         if (!(await ouvrirMic())) { toast('Le micro n’est pas ouvert : autorise-le, puis réessaie.'); return; }
-        if (!lignes.length) await generer(); const ch = q('.mo-gestes [data-m=chanter]'); await chanter(lignes.map((_, i) => i).filter((i) => lignes[i].txt || lignes[i].pause), ch, true); el.querySelectorAll('[data-m=menreg]').forEach((x) => { x.textContent = '■ Arrêter'; }); return; }
+        if (!lignes.length) await generer(); const ch = q('.mo-gestes [data-m=chanter]'); const j = quellesJouer(); await chanter(j.quelles, ch, j.intro); el.querySelectorAll('[data-m=menreg]').forEach((x) => { x.textContent = '■ Arrêter'; }); return; }
       if (m === 'reecoute') { if (!derniere) return; arreter(); const d = derniere; await chanter(d.quelles, q('.mo-gestes [data-m=chanter]'), d.avecIntro, d); return; }
       if (m === 'ouvrir-reg') { const r = q('.mo-reg'); if (r) { r.open = true; r.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
       if (m === 'ranger') { rangerAilleurs(); return; }
       if (m === 'garder-ici') { avantRangement = false; if (parChanson[cle]) delete parChanson[cle].avant; sauver(); rendreRanger(); return; }
       if (m === 'autre') { arreter(); await generer(+b.dataset.i); return; }
-      if (m === 'chanter') { if (b.textContent.startsWith('■')) { arreter(); return; } if (!lignes.length) await generer(); chanter(lignes.map((_, i) => i).filter((i) => lignes[i].txt || lignes[i].pause), b, true); return; }
+      if (m === 'chanter') { if (b.textContent.startsWith('■')) { arreter(); return; } if (!lignes.length) await generer(); const j = quellesJouer(); chanter(j.quelles, b, j.intro); return; }
       if (m === 'stop') { arreter(); return; }
+      if (m === 'guide-bascule') { regGuide(!guideOn()); return; }
       if (m === 'micdirect') { micLive = !micLive; store.set('motsMicLive', micLive); if (micLive) { if (await ouvrirMic()) toast('🎤 Ta voix s’affiche sur la mélodie. Avec des écouteurs, c’est plus juste (le micro n’entend que toi).'); } else if (micOuvert) { stopMic(); micOuvert = false; } cleBarre = ''; return; }
       if (m === 'taire') { arreter(); const L = lignes[+b.dataset.i]; lignes[+b.dataset.i] = { txt: '', garde: true, pause: true, avant: L.txt || '' }; sauver(); rendre(); return; }
       if (m === 'parler') { arreter(); const L = lignes[+b.dataset.i]; lignes[+b.dataset.i] = { txt: L.avant || '', garde: !!L.avant }; sauver(); rendre(); return; }
       if (m === 'pause') { arreter(); lignes.splice(+b.dataset.i, 0, { txt: '', garde: true, pause: true }); sauver(); rendre(); toast('Deux mesures de musique seule ajoutées : la ligne et ses mots descendent d’une place.'); return; }
       if (m === 'choeur') { const L = lignes[+b.dataset.i]; L.choeur = !L.choeur; b.classList.toggle('on', L.choeur); b.setAttribute('aria-pressed', L.choeur); sauver(); toast(L.choeur ? 'Les chœurs chanteront cette ligne.' : 'Plus de chœurs sur cette ligne.'); return; }
-      if (m === 'boucle') { if (b.textContent === '■') { arreter(); return; } const i = +b.dataset.i; await chanter(Array(24).fill(i), null); b.textContent = '■'; el.querySelector(`.mo-txt[data-i="${i}"]`)?.focus(); return; }
+      if (m === 'boucle') { const i = +b.dataset.i; const jouait = !!lecture; arreter(); if (boucleSel.has(i)) boucleSel.delete(i); else boucleSel.add(i); majBoucle(); if (jouait && boucleSel.size) { const j = quellesJouer(); chanter(j.quelles, q('.mo-gestes [data-m=chanter]'), false); } return; }
+      if (m === 'boucle-vider') { arreter(); boucleSel.clear(); majBoucle(); return; }
       if (m === 'haut' || m === 'bas') { const i = +b.dataset.i; const j = m === 'haut' ? i - 1 : i + 1; if (j < 0 || j >= lignes.length) return; arreter(); [lignes[i], lignes[j]] = [lignes[j], lignes[i]]; sauver(); rendre(); el.querySelector(`[data-m=${m}][data-i="${j}"]`)?.focus(); return; }
       if (m === 'ins-avant' || m === 'ins-apres') { arreter(); const j = +b.dataset.i + (m === 'ins-apres' ? 1 : 0); lignes.splice(j, 0, { txt: '', garde: true }); sauver(); rendre(); const t = el.querySelector(`.mo-txt[data-i="${j}"]`); t?.focus(); t?.scrollIntoView({ block: 'center' }); return; }
       if (m === 'enlever') { arreter(); lignes.splice(+b.dataset.i, 1); sauver(); rendre(); return; }
@@ -655,7 +683,7 @@ export default {
     el.addEventListener('pointerdown', (e) => { if (e.target.closest('.mo-lb-stop') && lecture) { e.preventDefault(); arreter(); } });
     el.addEventListener('change', (e) => {
       const k = e.target.dataset.m;
-      if (e.target.dataset.m === 'guide') { store.set('motsChoeursV2', e.target.checked); return; }
+      if (e.target.dataset.m === 'guide') { regGuide(e.target.checked); return; }
       if (e.target.dataset.m === 'miclive') { micLive = e.target.checked; store.set('motsMicLive', micLive); if (micLive) ouvrirMic(); else if (micOuvert) { stopMic(); micOuvert = false; } return; }
       if (e.target.dataset.garde != null) { lignes[+e.target.dataset.garde].garde = e.target.checked; e.target.closest('.mo-l').classList.toggle('garde', e.target.checked); sauver(); return; }
       if (k === 'dest') { const i = q('[data-m=destnom]'); if (i) { i.hidden = e.target.value !== '__nom'; if (!i.hidden) i.focus(); } return; }

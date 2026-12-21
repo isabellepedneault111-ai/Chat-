@@ -48,8 +48,24 @@ export function aideMicro(err) {
 
 if (md?.getUserMedia && !md.__flip) {
   const original = md.getUserMedia.bind(md);
+  // Sur un ordi, le micro « par défaut » est parfois le cellulaire d'à côté (Continuity sur Mac, un téléphone en Bluetooth).
+  // Si on n'a pas demandé de micro précis, on prend d'abord celui de l'appareil en cours.
+  const telephone = /iphone|ipad|android|galaxy|pixel|continuity|t[ée]l[ée]phone|phone/i;
+  const local = /int[ée]gr|built-?in|internal|interne|macbook|imac|realtek|array|ordinateur/i;
+  const surOrdi = !iOS && !/Android|Mobi/i.test(navigator.userAgent);
+  async function preferLocal(flux, c) {
+    if (!surOrdi || !flux || (c?.audio && typeof c.audio === 'object' && c.audio.deviceId)) return flux;
+    const t = flux.getAudioTracks()[0]; if (!t || !telephone.test(t.label || '')) return flux;
+    try {
+      const ins = (await md.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications' && !telephone.test(d.label));
+      const d = ins.find((x) => local.test(x.label)) || ins[0]; if (!d) return flux;
+      const base = c?.audio && typeof c.audio === 'object' ? c.audio : {};
+      const f2 = await original({ ...c, audio: { ...base, deviceId: { exact: d.deviceId } } });
+      flux.getTracks().forEach((x) => x.stop()); return f2;
+    } catch { return flux; }
+  }
   md.getUserMedia = async (c) => {
-    try { return await original(c); } catch (err) {
+    try { return await preferLocal(await original(c), c); } catch (err) {
       // Une demande précise (un micro donné, des réglages) qui échoue : on redemande « un micro », tout simplement.
       if (c?.audio && typeof c.audio === 'object' && !['NotAllowedError', 'SecurityError'].includes(err?.name)) {
         try { return await original({ audio: true }); } catch (err2) { if (c?.audio) aideMicro(err2); throw err2; }

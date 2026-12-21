@@ -60,6 +60,13 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.64', quand: '2026-12-21', titre: 'La boucle, sur plusieurs lignes', items: [
+    ['🔁 Ma boucle', ['Dans Mots sur la grille, 🔁 sur une ligne la met dans la boucle (elle s’encadre en jaune). Choisis-en autant que tu veux, puis ▶ Écouter la boucle : seules ces lignes rejouent, en boucle. « ✕ Toute la chanson » revient à tout.']],
+    ['Mots-clés : des pistes', ['FLIP n’essaie plus de tous les caser. Il prend aussi leur famille (rêve → rêver, rêveur) et des mots du même champ lexical.']],
+    ['Plus clair', ['Les syllabes : « at·tends », plus « at·tend·s ». Le 🎤 du lecteur devient « 〰 Voir ma voix » : il montre ta justesse, il n’enregistre pas. Pour t’enregistrer : ● M’enregistrer.']],
+    ['🗣 Voix-guide : oui / non', ['Pendant l’écoute, un bouton dans le lecteur coupe ou remet la voix qui chante tes lignes, tout de suite.']],
+    ['Le micro de l’ordi d’abord', ['Sur un ordinateur, si le micro par défaut est ton cellulaire d’à côté, FLIP prend celui de l’ordinateur.']],
+  ] },
   { v: '1.63', quand: '2026-12-20', titre: 'Les silences, d’un geste', items: [
     ['Mots sur la grille, trois gestes', ['▶ Écouter (la musique et une voix-guide), ● M’enregistrer (tu chantes par-dessus, puis 🎧 Me réécouter), ✨ D’autres lignes. Le reste est dans « Plus ». L’accord principal n’est plus qu’un petit ★ dans la ligne d’info. Le Stop est gris : il ne ressemble plus à un REC. La barre flottante dit « ⚙ Réglages » en toutes lettres. La voix-guide chante maintenant tes lignes d’office (décochable dans les réglages). « ta maison », plus « ton maison ». 📌 Garder dit ce qu’il fait ; ⚙ Réglages est un vrai bouton.']],
     ['🔇 Silence ici', ['Sur chaque ligne de Mots sur la grille : ces deux mesures deviennent de la musique seule. Ton texte est gardé ; « ✕ Remettre des paroles », bien visible, le ramène.']],
