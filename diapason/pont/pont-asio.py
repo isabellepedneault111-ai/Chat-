@@ -158,7 +158,7 @@ async def principal(args):
     pont = Pont()
     pont.boucle = asyncio.get_running_loop()
     if args.test:
-        pont.liste = [{'i': 0, 'nom': f'Pont d’essai ({args.test} voies)', 'voies': args.test, 'hote': 'essai', 'sr': 48000},
+        pont.liste = [{'i': 0, 'nom': args.nom or f'Pont d’essai ({args.test} voies)', 'voies': args.test, 'hote': 'essai', 'sr': 48000},
                       {'i': 1, 'nom': f'Essai muet ({args.test} voies)', 'voies': args.test, 'hote': 'essai', 'sr': 48000}]
         pont.ouvrir(pont.liste[0], essai=True)
     else:
@@ -280,6 +280,7 @@ def main():
     p.add_argument('--appareil')
     p.add_argument('--port', type=int, default=8765)
     p.add_argument('--test', type=int, default=0)
+    p.add_argument('--nom', default='')  # nom affiché en mode essai (ex. « XONE:4D (essai) »)
     args = p.parse_args()
     if args.liste:
         for a in appareils():

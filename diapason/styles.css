@@ -5635,3 +5635,6 @@ a.gd-item:hover, button.gd-item:hover { transform: translateY(-2px); border-colo
   .mo-lb-mic { grid-column: 1; grid-row: 3; justify-self: start; }
   .mo-lb-guide { grid-column: 2 / -1; grid-row: 3; justify-self: end; }
 }
+.m-pont-voies.nommees { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); }
+.m-pont-voies.nommees .m-pont-v i { width: 18px; height: 64px; }
+.m-pont-v small { font-size: 10px; line-height: 1.15; text-align: center; color: color-mix(in srgb, currentColor 70%, transparent); }

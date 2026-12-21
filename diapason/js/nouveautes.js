@@ -67,6 +67,7 @@ export const VERSIONS = [
     ['🗣 Voix-guide : oui / non', ['Pendant l’écoute, un bouton dans le lecteur coupe ou remet la voix qui chante tes lignes, tout de suite.']],
     ['Les syllabes sur les bons temps', ['La syllabe forte de chaque mot tombe sur un temps, de préférence le 1 ou le 3 ; les petits mots (le, de, tu) évitent le premier temps ; un mot n’est plus éparpillé. « Comme la chanson » se cale sur les temps et les attaques nettes, plus sur un coup de cymbale isolé. La voix-guide tient chaque note jusqu’à la suivante.']],
     ['Une voix-guide qui chante pour vrai', ['Les lignes vont par deux, comme une question et sa réponse : la 1re monte et reste en suspens (tierce ou quinte de l’accord), la 2e redescend se poser sur l’accord. Le sommet tombe sur la syllabe forte ; entre les deux, on avance d’une note de la gamme à la fois, sans répéter trois fois la même.']],
+    ['Le pont : les vrais noms', ['Avec la Xone:4D, chaque témoin vert du pont porte le nom de son entrée : Micro · V1, FX2 · V2, FX1 · V3, Mix · V4, S/PDIF (gauche et droite).']],
     ['Le micro de l’ordi d’abord', ['Sur un ordinateur, si le micro par défaut est ton cellulaire d’à côté, FLIP prend celui de l’ordinateur.']],
   ] },
   { v: '1.63', quand: '2026-12-20', titre: 'Les silences, d’un geste', items: [

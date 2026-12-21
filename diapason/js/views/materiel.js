@@ -186,12 +186,15 @@ export default {
     rendre();
     // Le pont ASIO : toutes les voies de la console, même celles que le navigateur ne voit pas.
     const hotePont = el.querySelector('.m-pont'); let minPont = 0;
+    // Les vraies entrées de la Xone:4D (guide Allen & Heath) : 1/2 micro ou voie 1, 3/4 FX2 ou voie 2, 5/6 FX1 ou voie 3, 7/8 mix ou voie 4, 9/10 S/PDIF.
+    const XONE = ['Micro · V1 G', 'Micro · V1 D', 'FX2 · V2 G', 'FX2 · V2 D', 'FX1 · V3 G', 'FX1 · V3 D', 'Mix · V4 G', 'Mix · V4 D', 'S/PDIF G', 'S/PDIF D'];
+    const nomsVoies = () => (/xone/i.test(pont.nom || '') && pont.voies >= 10 ? XONE : null);
     function rendrePont() {
       clearInterval(minPont);
       if (pont.etat === 'ouvert') {
         hotePont.innerHTML = `<h2>Le pont ASIO · branché</h2>
           <p><b>${pont.nom.replace(/[&<>]/g, '')}</b> · ${pont.voies} voies, chacune devenue une entrée du studio (actives d’office : décoche celles qui ne jouent pas).</p>
-          <div class="m-pont-voies">${Array.from({ length: pont.voies }, (_, v) => `<span class="m-pont-v"><i style="--n:0"></i><b>${v + 1}</b></span>`).join('')}</div>
+          <div class="m-pont-voies ${nomsVoies() ? 'nommees' : ''}">${Array.from({ length: pont.voies }, (_, v) => `<span class="m-pont-v"><i style="--n:0"></i><b>${v + 1}</b>${nomsVoies() ? `<small>${nomsVoies()[v] || ''}</small>` : ''}</span>`).join('')}</div>
           ${!pontAJour() ? `<div class="m-pont-err"><p><b>Ce pont est une ancienne version${pont.version ? ` (${pont.version})` : ''} : il faut la ${PONT_VERSION}.</b></p><ol>
             <li>Ferme <b>toutes</b> les fenêtres noires du pont.</li>
             <li>Efface les anciens « lancer-le-pont.bat » de tes Téléchargements.</li>
