@@ -63,6 +63,7 @@ export const VERSIONS = [
   { v: '1.65', quand: '2026-12-21', titre: 'Ta version à toi', items: [
     ['🎯 Chante, FLIP retient', ['Dans Mots sur la grille, avec le micro (● M’enregistrer) : à la fin, « Garder ma version » prend tes notes, tes moments et tes notes tenues, syllabe par syllabe. La voix-guide chante ensuite ta version.']],
     ['Les autres lignes prennent ton style', ['Ton registre, les notes de l’accord où tu aimes te poser, ta façon de finir une phrase : les lignes que tu n’as pas chantées s’en inspirent.']],
+    ['Écrire : on voit que c’est enregistré', ['Un badge vert « ✓ Enregistré tout seul » dit où est ta chanson (dans « Nos chansons », pour vous deux), et « 💾 Enregistrer maintenant » le confirme. Les synonymes viennent du dictionnaire de l’app : « seul » → isolé, solitaire, esseulé…']],
     ['Glisse les syllabes', ['Sur la piste de chaque ligne : glisse une syllabe de côté pour changer son moment, tire son bord droit pour la tenir plus longtemps, monte-la ou descends-la pour changer sa note. Plus c’est aigu, plus la syllabe est haute. « ↺ Version FLIP » revient en arrière.']],
   ] },
   { v: '1.64', quand: '2026-12-21', titre: 'La boucle, sur plusieurs lignes', items: [

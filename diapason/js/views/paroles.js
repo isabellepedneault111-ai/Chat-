@@ -1,7 +1,7 @@
 // Atelier de paroles : sections, syllabes chantées par ligne, rimes, synonymes, passages incertains et trous.
 import { espace, onEspace, saveEntry, deleteEntry, uid } from '../espace.js';
 import { store, toast } from '../ui.js';
-import { loadLexique, lineSyll, rhymes, synonyms, rimeOf, wordSyll } from '../lexique.js';
+import { loadLexique, lineSyll, rhymes, synonyms, synonymesParSens, rimeOf, wordSyll } from '../lexique.js';
 import { esc, ago, espaceGate } from './carnet.js';
 import { jeter } from '../corbeille.js';
 import { SECTION_KINDS } from '../data.js';
@@ -107,7 +107,8 @@ export default {
         <div class="panel song-head">
           <input class="title-input" data-p="title" placeholder="Titre de la chanson" value="${esc(song.title)}" aria-label="Titre">
           <div class="row">
-            <span class="save-state muted small">${espace.connected ? 'Enregistré pour vous deux' : 'Enregistré sur cet appareil'}</span>
+            <span class="save-state pa-sauve" data-etat="ok">${sauveTxt()}</span>
+            <button class="btn small" data-p="save-now">💾 Enregistrer maintenant</button>
             <span class="spacer"></span>
             <button class="btn small" data-p="speak">Lire à voix haute</button>
             <button class="btn small ghost" data-p="delete">Supprimer</button>
@@ -178,12 +179,14 @@ export default {
       el.querySelector(`[data-sec="${id}"] .sec-label`).textContent = `${kindLabel(song, s)}${total ? ` · ${total} ligne${total > 1 ? 's' : ''}` : ''}${holes ? ` · ${holes} trou${holes > 1 ? 's' : ''}` : ''}${doubts ? ` · ${doubts} à revoir` : ''}`;
     }
 
+    // Où est ma chanson? On le dit en clair, en gros, à chaque sauvegarde.
+    function sauveTxt() { return espace.connected ? '✓ Enregistré tout seul · pour vous deux, dans « Nos chansons »' : '✓ Enregistré tout seul · sur cet appareil, dans « Nos chansons »'; }
+    function etatSauve(etat, txt) { const st = el.querySelector('.save-state'); if (st) { st.dataset.etat = etat; st.textContent = txt; } }
     // Prévoit une sauvegarde automatique un instant après la dernière frappe.
     function scheduleSave() {
       clearTimeout(saveTimer);
       dirty = true;
-      const st = el.querySelector('.save-state');
-      if (st) st.textContent = 'Modification…';
+      etatSauve('enCours', '… j’enregistre');
       saveTimer = setTimeout(doSave, 1200);
     }
     // Sauvegarde la chanson dans l’espace partagé (et signale si l’autre l’a modifiée entre-temps).
@@ -205,12 +208,11 @@ export default {
         base = r.entry.updatedAt;
         dirty = false;
         if (!song.createdAt) song.createdAt = r.entry.createdAt;
-        const st = el.querySelector('.save-state');
-        if (st) st.textContent = espace.connected ? 'Enregistré pour vous deux' : 'Enregistré sur cet appareil';
+        etatSauve('ok', sauveTxt());
         refreshList();
+        const li = el.querySelector('.song-link.active'); if (li) { li.classList.remove('vient'); void li.offsetWidth; li.classList.add('vient'); }
       } catch (err) {
-        const st = el.querySelector('.save-state');
-        if (st) st.textContent = 'Hors ligne : on réessaie…';
+        etatSauve('erreur', '⚠ Pas encore enregistré (hors ligne) : je réessaie…');
         saveTimer = setTimeout(doSave, 5000);
       }
     }
@@ -242,10 +244,14 @@ export default {
           <h4>Rimes suffisantes</h4><div class="chips-w">${chips(r.suffisantes.slice(0, 50)) || '<span class="muted small">—</span>'}</div>
           <details><summary>Assonances (même voyelle)</summary><div class="chips-w">${chips(r.assonances)}</div></details>`
           : '<p class="muted small">Mot absent du lexique : les rimes ne sont pas disponibles, mais les syllabes sont estimées.</p>'}
-        <h4>Synonymes</h4><div class="chips-w syn"><span class="muted small">Wiktionnaire…</span></div>`;
+        <h4>Synonymes</h4><div class="syn"><span class="muted small">Je cherche…</span></div>`;
+      // D'abord le dictionnaire des synonymes gardé dans l'app (hors ligne), classé par sens ; le Wiktionnaire en dernier recours.
+      let res = null; try { res = await synonymesParSens(w); } catch { res = null; }
+      const sens = (res?.sens || []).filter((x) => x.mots?.length);
+      const box = el.querySelector('.syn'); if (!box || word !== w) return;
+      if (sens.length) { box.innerHTML = sens.slice(0, 8).map((x) => `${x.nature && sens.length > 1 ? `<p class="muted small syn-sens">${esc(x.nature)}</p>` : ''}<div class="chips-w">${chips(x.mots.slice(0, 18))}</div>`).join(''); return; }
       const syn = await synonyms(w);
-      const box = el.querySelector('.syn');
-      if (box && word === w) box.innerHTML = syn == null ? '<span class="muted small">Wiktionnaire inaccessible pour l’instant.</span>' : syn.length ? chips(syn) : '<span class="muted small">Aucun synonyme répertorié.</span>';
+      if (word === w) box.innerHTML = syn == null ? '<span class="muted small">Pas de synonyme dans le dictionnaire, et le Wiktionnaire ne répond pas pour l’instant.</span>' : syn.length ? `<div class="chips-w">${chips(syn)}</div>` : '<span class="muted small">Aucun synonyme répertorié pour ce mot.</span>';
     }
 
     // Insère un mot là où était le curseur dans les paroles (ou le copie s’il n’y a pas de champ ouvert).
@@ -340,6 +346,7 @@ export default {
         return;
       }
       const a = e.target.closest('[data-p]')?.dataset.p;
+      if (a === 'save-now') { clearTimeout(saveTimer); etatSauve('enCours', '… j’enregistre'); await doSave(); toast(`Enregistré : « ${song?.title || 'Sans titre'} » est dans « Nos chansons »${espace.connected ? ', pour vous deux' : ''}.`); return; }
       if (a === 'new') {
         song = blankSong();
         base = 0;

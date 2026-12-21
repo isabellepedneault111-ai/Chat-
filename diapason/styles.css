@@ -5648,3 +5648,11 @@ a.gd-item:hover, button.gd-item:hover { transform: translateY(-2px); border-colo
 .mo-version { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; background: rgba(94, 224, 138, .14); border: 1px solid #5ee08a; }
 .mo-version[hidden] { display: none; }
 .mo-version p { margin: 0 0 6px; }
+
+/* Écrire : on voit que c'est enregistré, et où */
+.pa-sauve { display: inline-block; font-weight: 700; font-size: .92rem; padding: 6px 12px; border-radius: 16px; background: #dff5e6; color: #14532d; }
+.pa-sauve[data-etat="enCours"] { background: #fff1c9; color: #6b4b00; }
+.pa-sauve[data-etat="erreur"] { background: #ffe0dc; color: #8a1c10; }
+.song-link.vient { animation: pa-vient 1.2s ease; }
+@keyframes pa-vient { 0% { background: #c9f2d6; } 100% { background: transparent; } }
+.syn-sens { margin: 8px 0 2px; text-transform: capitalize; }
