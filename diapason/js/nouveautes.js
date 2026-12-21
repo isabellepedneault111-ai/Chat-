@@ -60,6 +60,10 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.67', quand: '2026-12-21', titre: 'Dans les enceintes de l’autre', items: [
+    ['🔊 Jouer dans les enceintes de Frog', ['Mon studio › « Jouer dans les enceintes » : sur ton cellulaire, « Envoyer mon son » ; sur l’ordi branché à la Xone, « Recevoir le son ». Tout ce que FLIP joue chez toi (le kit, le séquenceur, le clavier, l’orchestre, et ta voix si tu coches) sort par ses enceintes, en direct.']],
+    ['On voit si on peut jouer serré', ['Une pastille, en bas, sur toutes les pages : branché, vers qui, et le délai mesuré. Dans la même pièce (même wifi), on joue serré. Sur l’ordi qui reçoit, on choisit la sortie (la Xone).']],
+  ] },
   { v: '1.66', quand: '2026-12-21', titre: 'L’orchestre joue ta toune', items: [
     ['✍ Une chanson, par où tu veux', ['Dans Écrire, chaque chanson a ses portes : ✍ Écrire, 🎵 Sur la musique, 🎙 Improviser, 🎤 Chanter, 📜 En grand. C’est le même texte partout : un couplet écrit ici arrive sur la musique avec son nom, et une ligne changée sur la musique revient dans le texte.']],
     ['🎙 Partir de la musique', ['« 🎵 Partir d’une musique » crée une chanson qui commence par la toune : elle tourne en boucle, tu tapes ce qui te vient, et Entrée accroche les mots à la ligne qui joue.']],

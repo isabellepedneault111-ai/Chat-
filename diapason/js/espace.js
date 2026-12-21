@@ -112,7 +112,7 @@ async function refresh(force) {
   const { data } = await api(`/${espace.id}/entries`);
   const before = new Set(espace.entries.map((e) => `${e.id}:${e.updatedAt}`));
   // Ce qui vient de l'autre et compte pour une personne : pas les profils, les traces, ni ce qui part à la corbeille.
-  const fresh = data.entries.filter((e) => !before.has(`${e.id}:${e.updatedAt}`) && e.editedBy !== espace.me && !['profil', 'trace', 'parcours', 'motsgrille'].includes(e.type) && !(e.type === 'chantier' && e.data?.kind === 'idees') && !e.data?.corbeille)
+  const fresh = data.entries.filter((e) => !before.has(`${e.id}:${e.updatedAt}`) && e.editedBy !== espace.me && !['profil', 'trace', 'parcours', 'motsgrille', 'liaison'].includes(e.type) && !(e.type === 'chantier' && e.data?.kind === 'idees') && !e.data?.corbeille)
     .map((e) => ({ ...e, _nouveau: !espace.entries.some((x) => x.id === e.id) }));
   espace.entries = [...data.entries.filter((e) => !e.data?.corbeille), ...(espace.demoEntries || [])];
   espace.trash = data.entries.filter((e) => e.data?.corbeille);
@@ -147,6 +147,8 @@ function startPolling() {
   };
   timer = setTimeout(tick, 2500);
 }
+// Garder la vérification rapide (2,5 s) : la liaison son attend la réponse de l'autre appareil.
+export const garderVif = () => { lastChange = Date.now(); };
 // Arrête la vérification régulière.
 function stopPolling() { clearTimeout(timer); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && espace.id) { lastChange = Date.now(); startPolling(); } });
@@ -174,7 +176,7 @@ export async function saveEntry(entry, { baseUpdatedAt, force } = {}) {
     body: JSON.stringify({ entry: { ...entry, author: entry.author || espace.me, editedBy: espace.me }, baseUpdatedAt, force }),
   });
   if (status === 409) return { conflict: true, current: data.current };
-  if (!espace.entries.some((e) => e.id === id) && !['profil', 'trace', 'evaluation', 'parcours', 'semaine'].includes(entry.type)) coucou(); // quelque chose de nouveau : un coucou à l'autre (une fois par jour)
+  if (!espace.entries.some((e) => e.id === id) && !['profil', 'trace', 'evaluation', 'parcours', 'semaine', 'liaison'].includes(entry.type)) coucou(); // quelque chose de nouveau : un coucou à l'autre (une fois par jour)
   espace.entries = espace.entries.filter((e) => e.id !== id);
   espace.trash = espace.trash.filter((e) => e.id !== id);
   if (data.entry.data?.corbeille) espace.trash.unshift(data.entry); else espace.entries.unshift(data.entry);

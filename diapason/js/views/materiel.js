@@ -9,6 +9,7 @@ import { inventaire, appareils, proposes, garder, ignorer, ignores, retablir, re
 import { pieceSVG, dessin, COULEURS, TEINTES, teinteG, MEUBLES, SOLS, MURS, piece, reglerPiece, ajouterMeuble, reglerMeuble, retirerMeuble, studioActuel, pos, ficheDe, reglerFiche, couleurDePhoto, restaurerDepuisProfil, photosDuStudio } from '../piece.js';
 import { espace, profileOf, saveProfile, uploadImage, audioURL } from '../espace.js';
 import { MEMBERS } from '../duo.js';
+import { liaison, onLiaison, envoyer, recevoir, arreterLiaison, changerSortie, toucherPourEntendre } from '../liaison.js';
 
 const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -67,6 +68,7 @@ export default {
           <span class="muted small">Cette photo sert de calque : glisse tes appareils et tes meubles par-dessus, à leur vraie place.</span>
         </div>
       </section>
+      <section class="panel m-liaison" aria-live="polite"></section>
       <section class="panel m-pont" aria-live="polite"></section>
       <div class="m-meubles-l" aria-label="Mes meubles : touche-en un pour le choisir, même s’il est caché sous un appareil"></div>
       <div class="m-wrap">
@@ -319,6 +321,30 @@ export default {
       if (e.target.dataset.p === 'opacite') { const o = +e.target.value / 100; q('.m-photo').style.opacity = o; clearTimeout(e.target._t); e.target._t = setTimeout(() => reglerPiece({ photoOpacite: o }), 200); }
       if (e.target.dataset.mk === 'taille' && choix?.t === 'a') cartes.querySelector(`[data-k="${CSS.escape(choix.k)}"]`)?.style.setProperty('--t', +e.target.value / 100);
     });
+    // Jouer dans les enceintes de l'autre : ce téléphone envoie tout le son de FLIP ; l'ordi branché aux enceintes le reçoit.
+    const hoteLi = el.querySelector('.m-liaison'); let sorties = [];
+    async function listerSorties() { try { sorties = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audiooutput' && d.deviceId !== 'default'); } catch { sorties = []; } }
+    function rendreLiaison() {
+      if (!hoteLi) return; const L = liaison; const autre = (espace.meta?.members || ['Zaza', 'Frog']).find((m) => m !== espace.me) || 'l’autre';
+      const etat = L.etat === 'branche' ? `<p class="m-li-ok">🔊 Branché${L.role === 'envoi' ? ` : tout ce que FLIP joue ici sort chez ${esc(L.chez || autre)}` : ` : le son de ${esc(L.de || autre)} sort ici`}.${L.delai != null ? ` Délai : <b>${L.delai} ms</b> ${L.delai < 40 ? '(on peut jouer serré)' : L.delai < 90 ? '(correct pour jouer ensemble)' : '(à distance : mieux pour des textures que pour un groove serré)'}` : ''}</p>` : L.etat === 'attend' ? `<p class="m-li-att">${L.role === 'envoi' ? `… j’attends l’appareil de ${esc(autre)}. Sur son ordi : Mon studio › « Recevoir le son ».` : `… j’attends le son. Sur le cellulaire : Mon studio › « Envoyer mon son ».`}</p>` : L.etat === 'rate' ? '<p class="m-li-err">⚠ La liaison n’a pas pris. Dans la même pièce, mettez les deux appareils sur le même wifi, puis réessayez. À distance, certains réseaux bloquent : essayez un autre wifi ou les données cellulaires.</p>' : '';
+      hoteLi.innerHTML = `<h2>🔊 Jouer dans les enceintes de ${esc(autre)}</h2>
+        <p class="muted">Ce que FLIP joue sur ton cellulaire (le kit, le séquenceur, le clavier, l’orchestre… et ta voix si tu veux) sort par les enceintes de l’ordi de ${esc(autre)}, en direct. Ouvre FLIP sur les deux appareils.</p>
+        ${L.role ? `${etat}<p class="ec-row">${L.besoinToucher ? '<button class="btn primary" data-li2="son">▶ Toucher pour entendre</button>' : ''}${L.role === 'reception' && sorties.length ? `<label class="m-sel"><span>Sortie</span><select data-li2="sortie"><option value="">Sortie par défaut</option>${sorties.map((d) => `<option value="${esc(d.deviceId)}" ${L.sortie === d.deviceId ? 'selected' : ''}>${esc(d.label || 'Sortie')}</option>`).join('')}</select></label>` : ''}<button class="btn" data-li2="stop">✕ Couper la liaison</button></p>`
+        : `<div class="m-li-choix"><div><h3>📱 J’envoie mon son</h3><p class="small muted">Sur l’appareil où tu joues (ton cellulaire).</p><label class="check"><input type="checkbox" data-li2="voix"> avec ma voix (micro) — des écouteurs, pour ne pas reprendre les enceintes</label><button class="btn primary" data-li2="envoyer">Envoyer mon son</button></div>
+           <div><h3>🔊 Je reçois</h3><p class="small muted">Sur l’ordi branché aux enceintes (la Xone). Choisis la sortie ensuite.</p><button class="btn primary" data-li2="recevoir">Recevoir le son</button></div></div>
+           <p class="small muted">Dans la même pièce (même wifi) : quelques millisecondes, on joue serré. À distance : le délai d’Internet, affiché une fois branché. Avec un fil, c’est aussi possible : sortie casque du cellulaire → une voie libre de la Xone (mini-jack vers 2 RCA).</p>`}`;
+    }
+    const offLi = onLiaison(rendreLiaison); rendreLiaison();
+    hoteLi?.addEventListener('click', async (e) => {
+      const a = e.target.closest('[data-li2]')?.dataset.li2; if (!a || a === 'voix' || a === 'sortie') return;
+      try {
+        if (a === 'envoyer') await envoyer({ voix: !!hoteLi.querySelector('[data-li2=voix]')?.checked });
+        if (a === 'recevoir') { await recevoir({}); await listerSorties(); rendreLiaison(); }
+        if (a === 'stop') arreterLiaison();
+        if (a === 'son') toucherPourEntendre();
+      } catch (err) { toast(err.message || 'La liaison n’a pas démarré.'); }
+    });
+    hoteLi?.addEventListener('change', (e) => { if (e.target.dataset.li2 === 'sortie') changerSortie(e.target.value); });
     el.addEventListener('click', async (e) => {
       const rem = e.target.closest('[data-remettre]'); if (rem) { retablir(rem.dataset.remettre); rem.replaceWith('remis ✓'); return; }
       const pre = e.target.closest('[data-prendre]'); if (pre) { garder(pre.dataset.prendre); regler(pre.dataset.prendre, { actif: true }); pre.replaceWith('pris ✓'); return; }
@@ -361,6 +387,6 @@ export default {
     });
     q('.m-ajout').addEventListener('submit', (e) => { e.preventDefault(); const fo = e.target; const k = ajouter(fo.nom.value, fo.sorte.value, fo.lie.value); fo.reset(); fo.hidden = true; choix = { t: 'a', k }; rendre(); });
     q('.m-ajout [name=nom]').addEventListener('input', (e) => { const s = e.target.form.sorte; import('../materiel.js').then((m) => { s.value = m.deviner(e.target.value); }); });
-    return () => { off1(); off2(); offPont(); clearInterval(minPont); cancelAnimationFrame(raf); ro.disconnect(); clearTimeout(minuterie); };
+    return () => { offLi(); off1(); off2(); offPont(); clearInterval(minPont); cancelAnimationFrame(raf); ro.disconnect(); clearTimeout(minuterie); };
   },
 };

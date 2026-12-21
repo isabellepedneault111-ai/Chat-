@@ -5715,3 +5715,14 @@ body.mo-voix .mo-lecteur .mo-roll { display: block; height: 80px; }
 .mo-sec { display: inline-block; font: 800 .75rem var(--mono, monospace); letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 8px; background: #1b1915; color: #fbe7a1; margin-right: 6px; }
 .mo-lb-impro { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; }
 .mo-lb-impro input { flex: 1; font: 600 1.1rem var(--display); padding: 10px 12px; border-radius: 10px; border: 2px solid #ffd166; background: #fffaf0; color: #1b1915; }
+
+/* Jouer dans les enceintes de l'autre */
+.m-li-choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 8px 0; }
+.m-li-choix > div { padding: 12px; border-radius: 12px; border: 1px solid #d9cfbd; background: #fffaf0; display: grid; gap: 6px; align-content: start; }
+.m-li-choix h3 { margin: 0; }
+.m-li-ok { padding: 10px 12px; border-radius: 10px; background: #dff5e6; color: #14532d; } .m-li-att { padding: 10px 12px; border-radius: 10px; background: #fff1c9; color: #6b4b00; } .m-li-err { padding: 10px 12px; border-radius: 10px; background: #ffe0dc; color: #8a1c10; }
+.liaison-pastille { position: fixed; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 80; display: flex; gap: 6px; align-items: center; padding: 6px; border-radius: 22px; background: #1b1915; color: #fbe7a1; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); font-weight: 700; }
+.liaison-pastille button { border: 0; border-radius: 16px; padding: 6px 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.liaison-pastille [data-li=stop] { background: #3a332a; }
+.liaison-pastille[data-etat="branche"] .li-etat { color: #9df0b8; }
+body.mo-lit .liaison-pastille { bottom: auto; top: 70px; }
