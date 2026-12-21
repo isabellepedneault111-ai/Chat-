@@ -5656,3 +5656,37 @@ a.gd-item:hover, button.gd-item:hover { transform: translateY(-2px); border-colo
 .song-link.vient { animation: pa-vient 1.2s ease; }
 @keyframes pa-vient { 0% { background: #c9f2d6; } 100% { background: transparent; } }
 .syn-sens { margin: 8px 0 2px; text-transform: capitalize; }
+
+/* La piste de Mots sur la grille, en piano-roll lisible */
+.mo-piste .pl-piste { height: 104px; overflow: hidden; }
+.mo-piste .pl-syl.tire { height: 12px; bottom: auto; padding: 0; background: none; border: 0; overflow: visible; display: block; border-radius: 0; }
+.mo-piste .pl-syl .barre { position: absolute; inset: 0; border-radius: 6px; background: #8fb7ff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+.mo-piste .pl-syl.a2 .barre { background: #ffd166; } .mo-piste .pl-syl.a2:not(.sur-f) .barre { background: #ff8a5c; }
+.mo-piste .pl-syl.perso .barre { background: #5ee08a; }
+.mo-piste .pl-syl b { position: absolute; left: 0; bottom: 15px; font: 700 14px/1 var(--display); color: #fff; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); pointer-events: none; }
+.mo-piste .pl-syl.etiq-bas b { bottom: auto; top: 15px; }
+.mo-piste .pl-syl.a2 b { color: #ffe39a; }
+.mo-piste .pl-syl small { display: none; position: absolute; left: 0; top: -34px; font: 700 12px/1 var(--mono, monospace); background: #111; color: #ffd166; padding: 3px 6px; border-radius: 6px; white-space: nowrap; }
+.mo-piste .pl-syl:hover small, .mo-piste .pl-syl.tire-en-cours small { display: block; }
+.mo-piste .pl-syl.dit .barre { background: #fff; box-shadow: 0 0 12px #fff; } .mo-piste .pl-syl.dit b { color: #ffd166; }
+.mo-piste .pl-syl .poignee { width: 12px; border-radius: 0 6px 6px 0; }
+@media (max-width: 640px) { .mo-piste .pl-syl b { font-size: 12px; } }
+.mo-piste .pl-syl.etiq-petite b { font-size: 10px; letter-spacing: -.02em; }
+
+.mo-debit { font-size: .8rem; font-weight: 700; padding: 3px 9px; border-radius: 12px; background: #fde7c4; color: #6b3d00; }
+.mo-debit-choix { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 14px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(0, 0, 0, .15); }
+.mo-debit-choix label > span { display: block; font-size: .8rem; font-weight: 700; margin-bottom: 2px; }
+
+/* Le lecteur pendant le chant : une barre compacte en bas ; la ligne chantée reste visible au-dessus (elle défile toute seule). */
+body.mo-lit .view-mots, body.mo-lit main { padding-bottom: 46vh; }
+.mo-l { scroll-margin-top: 80px; }
+.mo-lecteur { bottom: 10px; max-height: 34vh; padding: 8px 12px; gap: 8px 12px; overflow: hidden; }
+.mo-lecteur .mo-roll { display: none; }
+body.mo-voix .mo-lecteur .mo-roll { display: block; height: 80px; }
+.mo-lecteur .mo-lb-acc .gt-diag { width: 44px; height: auto; }
+.mo-lecteur .mo-lb-acc > b { font-size: 1.6rem; }
+.mo-lb-mots { font-size: 1.15rem; margin: 0; }
+.mo-dici { font-weight: 700; }
+@media (max-width: 640px) { .mo-lecteur .mo-lb-acc .gt-diag { display: none; } .mo-lb-mots { font-size: 1rem; } body.mo-lit .view-mots, body.mo-lit main { padding-bottom: 52vh; } }
+.mo-piste .pl-syl .poignee.pg-debut { left: 0; right: auto; width: 10px; border-radius: 6px 0 0 6px; background: linear-gradient(270deg, transparent, rgba(255, 209, 102, .55)); }
+.mo-piste .pl-syl.tire:hover .barre { box-shadow: 0 0 0 2px #ffd166; }

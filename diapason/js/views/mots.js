@@ -190,9 +190,9 @@ export default {
         </div>
         <div class="mo-gestes mo-actions">
           <div class="mo-act"><button class="btn primary mo-gros" data-m="chanter">▶ Écouter</button><small>La musique, et une voix-guide qui chante tes lignes.</small></div>
-          <div class="mo-act"><button class="btn mo-gros mo-rec" data-m="menreg">● M’enregistrer</button><small>La musique joue, tu chantes par-dessus. Ensuite : « Me réécouter ».</small><button class="btn mo-reecoute-h" data-m="reecoute" hidden>🎧 Me réécouter</button></div>
+          <div class="mo-act"><button class="btn mo-gros mo-rec" data-m="menreg">● M’enregistrer</button><small>La musique joue, tu chantes par-dessus. Ensuite : « Me réécouter ».</small><button class="btn mo-reecoute-h" data-m="reecoute" hidden>🎧 Me réécouter</button><button class="btn small mo-reecoute-h" data-m="reecoute" data-x="effacer" hidden onclick="event.stopPropagation();this.closest('.mo-vue,body').querySelector('[data-m=prise-effacer]')?.click()">🗑 Effacer ma prise</button></div>
           <div class="mo-act"><button class="btn mo-gros" data-m="generer">✨ D’autres lignes</button><small>FLIP propose des paroles qui riment et tombent sur les temps. « Garder » protège une ligne.</small></div>
-          <details class="mo-plus-act"><summary>Plus</summary><button class="btn" data-m="caler">Caler les lignes sur la vraie chanson</button><button class="btn" data-m="texte">Le texte en grand</button></details>
+          <details class="mo-plus-act"><summary>Plus</summary><button class="btn" data-m="tout-effacer">🗑 Tout recommencer</button><button hidden data-m="prise-effacer" aria-label="Effacer ma prise"></button><button class="btn" data-m="caler">Caler les lignes sur la vraie chanson</button><button class="btn" data-m="texte">Le texte en grand</button></details>
           <div class="mo-version" hidden><p>🎯 J’ai capté ta façon de chanter sur <b></b> : tes notes, tes moments, tes notes tenues. La voix-guide les reprendra, et les autres lignes prendront ton style.</p><p class="ec-row"><button class="btn primary" data-m="version-oui">Garder ma version</button><button class="btn" data-m="version-non">Non merci</button></p></div>
           <p class="mo-boucle-barre" hidden>🔁 En boucle : <b></b> <small>(▶ Écouter ne rejoue que ça)</small> <button class="btn small" data-m="boucle-vider">✕ Toute la chanson</button></p>
           <span class="mo-info muted small"></span></div>
@@ -287,7 +287,9 @@ export default {
       const sl = q8.map((p, n) => ({ s: p, d: Math.max(1, (q8[n + 1] ?? 32) - p), f: p % 4 === 0 }));
       const res = sl.length >= 3 ? sl : null; cacheAttaques.set(k, res); return res;
     }
-    const slots = (i = 0) => (st.place === 'chanson' && vraiOk() && attaques(i)) || PLACEMENTS.find((p) => p.id === (st.place === 'chanson' ? 'croches' : st.place)).slots;
+    // Le rythme d'une ligne : le sien s'il a été choisi (un refrain plus serré, un pont plus lent), sinon celui des réglages.
+    const slots = (i = 0) => { const lp = lignes[i]?.place;
+      if (lp === 'm1' || lp === 'm2') { const C = PLACEMENTS.find((p) => p.id === 'croches').slots.filter((x) => (lp === 'm1' ? x.s < 16 : x.s >= 16 || x.s === 0)).map((x) => (lp === 'm2' && x.s === 0 ? { ...x, s: 16 } : x)); const u = [...new Map(C.map((x) => [x.s, x])).values()].sort((a, b) => a.s - b.s); return u.map((x, k) => ({ ...x, f: x.s % 4 === 0, d: Math.max(1, (u[k + 1]?.s ?? (lp === 'm1' ? 16 : 32)) - x.s) })); } if (lp === 'chanson' && vraiOk() && attaques(i)) return attaques(i); const P = lp && PLACEMENTS.find((p) => p.id === lp); if (P) return P.slots; return (st.place === 'chanson' && vraiOk() && attaques(i)) || PLACEMENTS.find((p) => p.id === (st.place === 'chanson' ? 'croches' : st.place)).slots; };
 
     // La mélodie d'une ligne, écrite comme une chanson : question → réponse.
     // · Les lignes vont par deux : la 1re « ouvre » (elle monte et finit sur la tierce ou la quinte de l'accord, en suspens),
@@ -344,7 +346,11 @@ export default {
     const analyse = (txt, i) => {
       const g = grille(); const syl = syllabes(txt); const L = lignes[i];
       if (persoOk(L, syl)) { const sl = L.perso.syl.map((x) => ({ s: x.s, d: x.d, f: x.s % 4 === 0 })); return { g, sl, syl, pl: { pos: syl.map((_, k) => k), trop: 0, libres: 0, aCote: [], petitsForts: [], note: 100, perso: true }, notes: L.perso.syl.map((x) => x.m), perso: true }; }
-      const sl = slots(i); const pl = placer(syl, sl); return { g, sl, syl, pl, notes: melodie(syl, pl, sl, g, i) };
+      let sl = slots(i); let pl = placer(syl, sl);
+      if (pl.trop > 0 && syl.length) { // plus de syllabes que de places : on les montre toutes, serrées, réparties sur les deux mesures (à toi de les glisser)
+        const n = syl.length; const pas0 = 32 / n; sl = syl.map((_, k) => { const a = Math.round(k * pas0); return { s: a, d: Math.max(1, Math.round((k + 1) * pas0) - a), f: a % 4 === 0 }; }); pl = { ...pl, pos: syl.map((_, k) => k), serre: true };
+      }
+      return { g, sl, syl, pl, notes: melodie(syl, pl, sl, g, i) };
     };
     if (location.hostname === 'localhost') { window.__motsAnalyse = analyse; window.__motsTest = { capter: (F) => capter(F), trace: (t) => { trace = t; }, proposer: (f) => proposerVersions(f), lignes: () => lignes }; } // pour les tests
 
@@ -367,28 +373,36 @@ export default {
         const cases8 = []; for (let h = 0; h < 2; h++) for (let t = 0; t < 4; t++) { const m = mDe(i, h, g.mesures.length); const c = g.mesures[m][t] || (!cases8.length ? accordA(g, m, t) : null); if (c) cases8.push({ c, de: h * 4 + t, n: 1 }); else if (cases8.length) cases8.at(-1).n++; }
         const acc = cases8.map(({ c, de, n }) => `<span class="mo-acc ${memeAccord(c, ap) ? 'princ' : ''}" style="grid-column:${de + 1} / span ${n}">${memeAccord(c, ap) ? '★ ' : ''}${esc(nomAcc(c))}</span>`).join(''); const first = '';
         const cases = [...Array(32)].map((_, s) => `<i class="${s % 4 === 0 ? 'b' : ''} ${s % 16 === 0 ? 'm' : ''} ${sl.some((x) => x.s === s && x.f) ? 'f' : ''}"></i>`).join('');
-        const nMin = Math.min(...notes), nMax = Math.max(...notes); const hautY = (m) => Math.round(3 + ((nMax - m) / Math.max(1, nMax - nMin)) * 25); // la hauteur se voit : plus c'est aigu, plus c'est haut
-        const blocs = syl.map((s, k) => { const kk = pl.pos[k]; if (kk < 0) return ''; const x = sl[kk]; return `<span class="pl-syl tire ${perso ? 'perso' : ''} ${s.accent === 2 ? 'a2' : s.accent ? 'a1' : ''} ${x.f ? 'sur-f' : ''}" data-k="${k}" data-i="${i}" title="Glisse pour déplacer · bord droit pour allonger · haut/bas pour la note" style="left:${(x.s / 32) * 100}%;width:${(x.d / 32) * 100}%;top:${hautY(notes[k])}px;bottom:auto;height:34px"><b>${esc(s.txt)}</b><small>${nomNote(notes[k])}</small><i class="poignee"></i></span>`; }).join('');
+        // La piste, façon piano-roll : une barre par syllabe (sa hauteur à l'écran = sa note, sa longueur = sa durée), la syllabe écrite au-dessus.
+        // Une syllabe qui continue un mot commence par un tiret (« at », « -ten », « -tion »). Le nom de la note : au survol, ou en glissant.
+        const nMin = Math.min(...notes), nMax = Math.max(...notes); const hautY = (m) => Math.round(34 + ((nMax - m) / Math.max(1, nMax - nMin)) * 40);
+        let finEtiq = -99; let rangee = 0;
+        const blocs = syl.map((s, k) => { const kk = pl.pos[k]; if (kk < 0) return ''; const x = sl[kk];
+          const suite = k > 0 && syl[k - 1].mot === s.mot; const lbl = (suite ? '-' : '') + s.txt; const larg = (lbl.length * 8.5 + 6) / 31; // en cases, pour une piste d'environ 1000 px
+          rangee = x.s < finEtiq ? 1 - rangee : 0; if (!rangee) finEtiq = x.s + larg; else finEtiq = Math.max(finEtiq, x.s + larg);
+          return `<span class="pl-syl tire ${perso ? 'perso' : ''} ${s.accent === 2 ? 'a2' : s.accent ? 'a1' : ''} ${x.f ? 'sur-f' : ''} ${rangee ? 'etiq-bas' : ''}" data-k="${k}" data-i="${i}" title="${esc(s.txt)} · ${nomNote(notes[k])} — glisse : moment · bord droit : durée · haut/bas : note" style="left:${(x.s / 32) * 100}%;width:${(x.d / 32) * 100}%;top:${hautY(notes[k])}px"><i class="barre"></i><b>${esc(lbl)}</b><small>${nomNote(notes[k])}</small><i class="poignee pg-debut"></i><i class="poignee"></i></span>`; }).join('');
         const lettre = 'ABCDEFGH'[schema === 'AABB' ? Math.floor((kP(i) % 4) / 2) + 2 * Math.floor(kP(i) / 4) : schema === 'ABAB' ? (kP(i) % 2) + 2 * Math.floor(kP(i) / 4) : schema === 'ABCB' ? [0, 1, 2, 1][kP(i) % 4] + 3 * Math.floor(kP(i) / 4) : 0] || '';
         return `<article class="panel mo-l ${boucleSel.has(i) ? 'en-boucle' : ''} ${L.garde ? 'garde' : ''} ${L.pause ? 'pause' : ''}" data-i="${i}">
-          <details class="mo-l-outils"><summary aria-label="Plus d’outils pour la ligne ${i + 1}">⋯</summary><div class="mo-l-bouge">${L.pause ? '' : `<button class="btn small mo-silence" data-m="pause" data-i="${i}" title="Ajoute deux mesures de musique seule avant cette ligne (ses mots ne bougent pas)">🎵 silence avant</button>`}<button class="btn small mo-ins" data-m="ins-avant" data-i="${i}" title="Ajouter une ligne avant celle-ci" aria-label="Ajouter une ligne avant la ligne ${i + 1}">＋ avant</button><button class="btn small mo-ins" data-m="ins-apres" data-i="${i}" title="Ajouter une ligne après celle-ci" aria-label="Ajouter une ligne après la ligne ${i + 1}">＋ après</button><span class="mo-poignee" draggable="true" data-glisse="${i}" title="Glisse pour déplacer" aria-hidden="true">⠿</span><button class="btn small" data-m="haut" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Monter la ligne ${i + 1}">↑</button><button class="btn small" data-m="bas" data-i="${i}" ${i < lignes.length - 1 ? '' : 'disabled'} aria-label="Descendre la ligne ${i + 1}">↓</button><button class="btn small" data-m="enlever" data-i="${i}" aria-label="Enlever la ligne ${i + 1}">✕</button><button class="btn small mo-choeur ${L.choeur ? 'on' : ''}" data-m="choeur" data-i="${i}" aria-pressed="${!!L.choeur}" title="Les chœurs chantent cette ligne">🎤 chœurs</button></div></details>
+          <details class="mo-l-outils"><summary aria-label="Plus d’outils pour la ligne ${i + 1}">⋯</summary><div class="mo-l-bouge">${L.pause ? '' : `<button class="btn small mo-silence" data-m="pause" data-i="${i}" title="Ajoute deux mesures de musique seule avant cette ligne (ses mots ne bougent pas)">🎵 silence avant</button>`}<button class="btn small mo-ins" data-m="ins-avant" data-i="${i}" title="Ajouter une ligne avant celle-ci" aria-label="Ajouter une ligne avant la ligne ${i + 1}">＋ avant</button><button class="btn small mo-ins" data-m="ins-apres" data-i="${i}" title="Ajouter une ligne après celle-ci" aria-label="Ajouter une ligne après la ligne ${i + 1}">＋ après</button><span class="mo-poignee" draggable="true" data-glisse="${i}" title="Glisse pour déplacer" aria-hidden="true">⠿</span><button class="btn small" data-m="haut" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Monter la ligne ${i + 1}">↑</button><button class="btn small" data-m="bas" data-i="${i}" ${i < lignes.length - 1 ? '' : 'disabled'} aria-label="Descendre la ligne ${i + 1}">↓</button><button class="btn small" data-m="enlever" data-i="${i}" aria-label="Enlever la ligne ${i + 1}">✕</button><button class="btn small mo-choeur ${L.choeur ? 'on' : ''}" data-m="choeur" data-i="${i}" aria-pressed="${!!L.choeur}" title="Les chœurs chantent cette ligne">🎤 chœurs</button></div>${L.pause ? '' : `<div class="mo-debit-choix"><label><span>Le rythme de cette ligne</span><select data-m="place-l" data-i="${i}"><option value="">Comme les réglages</option><option value="m1" ${L.place === 'm1' ? 'selected' : ''}>Une seule mesure : la 1re</option><option value="m2" ${L.place === 'm2' ? 'selected' : ''}>Une seule mesure : la 2e</option>${vraiOk() ? `<option value="chanson" ${L.place === 'chanson' ? 'selected' : ''}>Comme la chanson</option>` : ''}${PLACEMENTS.map((p) => `<option value="${p.id}" ${L.place === p.id ? 'selected' : ''}>${esc(p.nom)} · ${p.slots.length} syllabes</option>`).join('')}</select></label><label class="check"><input type="checkbox" data-place-suite="${i}"> et toutes les lignes suivantes</label></div>`}</details>
           <div class="mo-l-tete">
             ${schema !== 'libre' ? `<span class="mo-lettre" title="Schéma de rimes">${lettre}</span>` : ''}
             ${L.pause ? '' : '<span class="mo-crayon" aria-hidden="true">✎</span>'}${L.pause ? `<p class="mo-pause-txt">🎵 Musique seule : deux mesures sans paroles</p><button class="btn mo-parler" data-m="parler" data-i="${i}">✕ Remettre des paroles</button>` : `<textarea class="mo-txt" data-i="${i}" rows="1" aria-label="Ligne ${i + 1}" placeholder="Écris ta ligne ici…">${esc(L.txt)}</textarea>`}
-            ${L.pause ? '' : `<span class="mo-n ${pl.trop ? 'neg' : ''}">${syl.length}/${sl.length}</span>`}
+            ${L.pause ? '' : `<span class="mo-n ${pl.trop ? 'neg' : ''}" ${pl.serre ? 'data-bulle="Plus de syllabes que de places : elles sont serrées. Glisse-les, ou choisis un rythme plus serré (⋯)."' : ''}>${syl.length}/${pl.serre ? slots(i).length : sl.length}</span>`}
             ${rime === true ? '<span class="mo-rime pos">rime ✓</span>' : rime === false ? '<span class="mo-rime neg">ne rime pas</span>' : ''}
+            ${L.place && !L.pause ? `<span class="mo-debit" data-bulle="Cette ligne a son propre rythme (⋯ pour le changer).">⚡ ${esc((PLACEMENTS.find((p) => p.id === L.place) || { nom: L.place === 'm1' ? 'Mesure 1 seulement' : L.place === 'm2' ? 'Mesure 2 seulement' : 'Comme la chanson' }).nom)}</span>` : ''}
             ${perso ? `<span class="mo-perso" data-bulle="Tes notes, tes moments, tes notes tenues : la voix-guide chante ta version.">🎤 Ma version</span><button class="btn small" data-m="perso-off" data-i="${i}">↺ Version FLIP</button>` : ''}
             ${L.pause ? '' : `<button class="btn small mo-taire" data-m="taire" data-i="${i}" data-bulle="Ces deux mesures deviennent de la musique seule. Ton texte est gardé : « Remettre des paroles » le ramène.">🔇 Silence ici</button>`}
             ${L.pause ? '' : `<label class="mo-garde" data-bulle="Protège cette ligne : « ✨ D’autres lignes » ne la remplacera pas."><input type="checkbox" data-garde="${i}" ${L.garde ? 'checked' : ''}> 📌 Garder</label>`}
             ${L.pause ? '' : `<button class="btn small" data-m="autre" data-i="${i}" title="Une autre ligne à cette place">↻ Une autre</button>`}
             <button class="btn small mo-b-boucle ${boucleSel.has(i) ? 'on' : ''}" data-m="boucle" data-i="${i}" aria-label="Mettre la ligne ${i + 1} dans la boucle" aria-pressed="${boucleSel.has(i)}" data-bulle="Ajoute cette ligne à la boucle. Choisis-en une ou plusieurs, puis ▶ Écouter : seules ces lignes rejouent, en boucle.">🔁</button>
             <button class="btn small" data-m="une" data-i="${i}" aria-label="Écouter la ligne ${i + 1}" title="Écouter cette ligne">▶</button>
+            <button class="btn small mo-dici" data-m="dici" data-i="${i}" title="Tout jouer à partir de cette ligne (un décompte, puis on y va)">▶ d’ici</button>
           </div>
           <div class="mo-accs">${first}${acc}</div>
           <div class="mo-piste pos-${st.pos || 'milieu'} ${vraiOk() ? 'avec-onde' : ''}">${vraiOk() ? `<canvas class="mo-onde" data-i="${i}" height="72" aria-label="L’onde de la chanson sous cette ligne"></canvas>` : ''}<div class="pl-piste"><div class="pl-cases">${cases}</div>${blocs}<div class="pl-tete"></div></div></div>
         </article>`;
       }).join('');
-      requestAnimationFrame(dessinerOndes); majBoucle();
+      requestAnimationFrame(() => { dessinerOndes(); placerEtiquettes(); }); majBoucle();
       rendreRanger();
     }
 
@@ -500,7 +514,14 @@ export default {
         const vus = lignes.map((x) => x.txt.toLowerCase());
         const manquantes = b.cles.filter((c) => !vus.some((t) => t.includes(c.k) || (c.fam || []).some((f) => t.includes(f))));
         const tete = lignes.some((_, j) => partL(j) === i);
-        const res = ligne({ b, r, slots: slots(i), pers: st.pers, rime, tete, finAEviter: fins, dejaVus, clesManquantes: manquantes });
+        const sl = slots(i); let res;
+        if (sl.length >= 16) {
+          // Un débit serré (16 à 21 syllabes) : deux morceaux de phrase enchaînés, la rime reste au bout.
+          const mi = Math.floor(sl.length / 2); const a = ligne({ b, r, slots: sl.slice(0, mi), pers: st.pers, rime: null, tete: false, finAEviter: fins, dejaVus, clesManquantes: manquantes });
+          if (a) compter(a.txt);
+          const z = ligne({ b, r, slots: sl.slice(mi).map((x) => ({ ...x, s: x.s - sl[mi].s })), pers: st.pers, rime, tete, finAEviter: fins, dejaVus, clesManquantes: manquantes });
+          res = a && z ? { txt: `${a.txt}, ${z.txt.replace(/^je /, 'et je ').replace(/^tu /, 'et tu ')}`, fin: z.fin } : (z || a);
+        } else res = ligne({ b, r, slots: sl, pers: st.pers, rime, tete, finAEviter: fins, dejaVus, clesManquantes: manquantes });
         if (res) { L.txt = res.txt; compter(res.txt); fins.push(res.fin); }
         // Une ligne refaite peut casser la rime de sa partenaire suivante : on la refait aussi, si elle n'est pas gardée.
         if (seule != null) { const suiv = lignes.findIndex((_, j) => j > i && partL(j) === i); if (suiv >= 0 && !lignes[suiv].garde) seule = suiv; }
@@ -539,7 +560,7 @@ export default {
       el.querySelectorAll('[data-m=chanter]').forEach((b) => { b.textContent = b.dataset.lbl || '▶ Écouter'; b.classList.remove('joue'); }); el.querySelectorAll('[data-m=menreg]').forEach((b) => { b.textContent = '● M’enregistrer'; b.classList.remove('joue'); });
       el.querySelectorAll('[data-m=une]').forEach((x) => { x.textContent = '▶'; });
       el.querySelectorAll('.pl-syl.dit').forEach((x) => x.classList.remove('dit'));
-      const lb = q('.mo-lecteur'); if (lb) { lb.hidden = true; lb.innerHTML = ''; } cleBarre = ''; document.body.classList.remove('mo-lit');
+      const lb = q('.mo-lecteur'); if (lb) { lb.hidden = true; lb.innerHTML = ''; } cleBarre = ''; document.body.classList.remove('mo-lit', 'mo-voix');
     }
     let cleBarre = ''; let principal = null;
     const guideOn = () => !!store.get('motsChoeursV2', true);
@@ -610,6 +631,7 @@ export default {
       lb.querySelector('.mo-lb-acc').innerHTML = `${cur ? `<b>${esc(nomAcc(cur.c))}</b>${diagramme(cur.c.r, cur.c.q, { taille: 64 })}` : `<b class="mo-lb-compte">${compte || ''}</b>`}${suiv ? `<small>puis ${esc(nomAcc(suiv.c))}</small>` : ''}`;
       lb.querySelector('.mo-lb-mil').innerHTML = `<p class="mo-lb-mots">${enIntro ? '<span class="dit">🎵 Musique seule… les paroles arrivent</span>' : lignes[F.i]?.pause ? '<span class="dit">🎵 Musique seule</span>' : motsAllumes(F, ks)}</p>${enIntro || lignes[F.i]?.pause ? '' : roulette(F, ks)}`;
       { const gb = lb.querySelector('.mo-lb-guide'); const on = guideOn(); if (gb.getAttribute('aria-pressed') !== String(on)) { gb.classList.toggle('on', on); gb.setAttribute('aria-pressed', String(on)); gb.textContent = on ? '🗣 Voix-guide : oui' : '🗣 Voix-guide : non'; } }
+      document.body.classList.toggle('mo-voix', !!micLive);
       { const mb = lb.querySelector('.mo-lb-mic'); mb.textContent = '〰 Voir ma voix'; mb.classList.toggle('on', micLive); mb.setAttribute('aria-pressed', String(micLive)); mb.setAttribute('aria-label', micLive ? 'Fermer le micro' : 'Voir ma voix en direct (micro)'); }
       dessinerVoix(lb, F, t);
       el.querySelectorAll('.pl-syl.dit').forEach((x) => x.classList.remove('dit'));
@@ -693,6 +715,7 @@ export default {
         if (!lecture) return; const t = c.currentTime;
         if (t > fin + 0.3) { arreter(); return; }
         let j = frise.findIndex((F) => t < F.fin); if (j < 0) j = frise.length - 1; const i = quelles[Math.max(0, Math.min(quelles.length - 1, j))]; const Fj = frise[Math.max(0, j)];
+        if (i !== lecture.vue && t >= t1 - 0.3) { lecture.vue = i; el.querySelector(`.mo-l[data-i="${i}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
         el.querySelectorAll('.mo-l').forEach((a) => { const on = t >= t1 && +a.dataset.i === i; a.classList.toggle('chante', on); const h = a.querySelector('.pl-tete'); h.style.opacity = on ? 1 : 0; if (on) h.style.left = `${Math.min(100, ((t - Fj.debut) / (Fj.fin - Fj.debut)) * 100)}%`; });
         majBarre(t, t0, t1, noire, frise, Math.max(0, Math.min(frise.length - 1, j)), tIntro);
         raf = requestAnimationFrame(tick);
@@ -708,28 +731,54 @@ export default {
       const depuisGrille = () => lignes.map((L, i) => (L.pause || !L.txt ? { txt: '' } : { txt: L.txt, t: null, ta: vraie ? Math.max(0, tMes(mDe(i, 0, M))) : null })).filter((l, i, a) => l.txt || (i > 0 && a[i - 1].txt));
       ouvrirFeuille({ titre: nomDeCle(cle), depart: feuille || { lignes: depuisGrille(), propre: false }, chanson: vraie, reprendre: depuisGrille, enregistrer: (f) => { feuille = f; sauver(); } });
     }
+    // Les syllabes écrites sur la piste ne se marchent pas dessus : au-dessus de la barre, sinon en dessous, sinon en plus petit.
+    function placerEtiquettes() {
+      el.querySelectorAll('.mo-piste .pl-piste').forEach((pi) => {
+        const fins = [-1e9, -1e9];
+        [...pi.querySelectorAll('.pl-syl')].sort((a, b) => a.offsetLeft - b.offsetLeft).forEach((sp) => {
+          const b = sp.querySelector('b'); if (!b) return; sp.classList.remove('etiq-bas', 'etiq-petite'); const x = sp.offsetLeft; const w = b.offsetWidth + 4;
+          if (x >= fins[0]) { fins[0] = x + w; return; }
+          if (x >= fins[1]) { sp.classList.add('etiq-bas'); fins[1] = x + w; return; }
+          sp.classList.add(fins[0] <= fins[1] ? 'etiq-petite' : 'etiq-bas', 'etiq-petite'); const w2 = b.offsetWidth + 3; if (sp.classList.contains('etiq-bas')) fins[1] = x + w2; else fins[0] = x + w2;
+        });
+      });
+    }
+    window.addEventListener('resize', () => requestAnimationFrame(placerEtiquettes));
     // Glisser une syllabe : de côté = son moment ; le bord droit = sa durée (une note tenue) ; vers le haut ou le bas = sa note.
     // La première retouche fait de la ligne « ta version » : la voix-guide la chante telle quelle.
     let tir = null;
+    // Range les syllabes après une retouche : elles gardent leur ordre ; celle qu'on bouge pousse ses voisines au lieu de bloquer.
+    function pousser(base, k, n) {
+      const v = base.map((x) => ({ ...x })); v[k] = { ...n };
+      for (let j = k + 1; j < v.length; j++) { const min = v[j - 1].s + 1; if (v[j].s < min) v[j].s = min; }
+      for (let j = k - 1; j >= 0; j--) { const max = v[j + 1].s - 1; if (v[j].s > max) v[j].s = max; }
+      const decal = Math.min(0, v[0].s); const trop = Math.max(0, v[v.length - 1].s - 31); v.forEach((x) => { x.s = x.s - decal - trop; });
+      v.forEach((x, j) => { const nx = v[j + 1] ? v[j + 1].s : 32; if (j !== k) x.d = Math.max(1, Math.min(x.d, nx - x.s)); else x.d = Math.max(1, Math.min(x.d, 32 - x.s)); });
+      return v;
+    }
     el.addEventListener('pointerdown', (e) => {
       const sp = e.target.closest('.pl-syl.tire'); if (!sp) return; const piste = sp.closest('.pl-piste'); if (!piste) return;
       const i = +sp.dataset.i; const k = +sp.dataset.k; const L = lignes[i]; if (!L || L.pause) return;
       const { sl, syl, pl, notes } = analyse(txtDe(L), i); const base = syl.map((_, j) => { const kk = pl.pos[j]; return kk < 0 ? null : { s: sl[kk].s, d: sl[kk].d, m: notes[j] }; });
-      if (base.some((x) => !x)) { toast('Cette ligne a trop de syllabes pour la place : raccourcis-la d’abord.'); return; }
-      const r0 = sp.getBoundingClientRect(); const bord = e.clientX > r0.right - 12;
-      tir = { sp, i, k, base, x0: e.clientX, y0: e.clientY, w: piste.clientWidth / 32, bord, bouge: false };
+      if (base.some((x) => !x)) return;
+      const r0 = sp.getBoundingClientRect(); const mode = e.clientX > r0.right - 12 ? 'fin' : e.clientX < r0.left + 10 && r0.width > 24 ? 'debut' : 'tout';
+      tir = { sp, piste, i, k, base, x0: e.clientX, y0: e.clientY, w: piste.clientWidth / 32, mode, bouge: false };
       sp.setPointerCapture?.(e.pointerId); e.preventDefault();
     });
     el.addEventListener('pointermove', (e) => {
       if (!tir) return; const dx = Math.round((e.clientX - tir.x0) / tir.w); const dy = Math.round((tir.y0 - e.clientY) / 10); if (!dx && !dy && !tir.bouge) return; tir.bouge = true;
-      const b = tir.base; const x = b[tir.k]; const avant = tir.k ? b[tir.k - 1].s + 1 : 0; const apres = b[tir.k + 1] ? b[tir.k + 1].s : 32;
-      const n = tir.bord ? { s: x.s, d: Math.max(1, Math.min(32 - x.s, x.d + dx)), m: x.m } : { s: Math.max(avant, Math.min(apres - 1, x.s + dx)), d: x.d, m: x.m + dy };
-      tir.n = n; tir.sp.style.left = `${(n.s / 32) * 100}%`; tir.sp.style.width = `${(Math.min(n.d, 32 - n.s) / 32) * 100}%`; tir.sp.querySelector('small').textContent = nomNote(n.m); tir.sp.classList.add('tire-en-cours');
+      const x = tir.base[tir.k]; let n;
+      if (tir.mode === 'fin') n = { s: x.s, d: Math.max(1, Math.min(32 - x.s, x.d + dx)), m: x.m };
+      else if (tir.mode === 'debut') { const s2 = Math.max(0, Math.min(x.s + x.d - 1, x.s + dx)); n = { s: s2, d: x.s + x.d - s2, m: x.m }; }
+      else n = { s: Math.max(0, Math.min(31, x.s + dx)), d: x.d, m: x.m + dy };
+      const v = pousser(tir.base, tir.k, n); if (tir.mode === 'fin') { for (let j = tir.k + 1; j < v.length; j++) { const min = j === tir.k + 1 ? Math.min(31, v[tir.k].s + v[tir.k].d) : v[j - 1].s + 1; if (v[j].s < min) v[j].s = Math.min(31 - (v.length - 1 - j), min); } }
+      tir.v = v;
+      tir.piste.querySelectorAll('.pl-syl').forEach((sp) => { const y = v[+sp.dataset.k]; if (!y) return; sp.style.left = `${(y.s / 32) * 100}%`; sp.style.width = `${(Math.min(y.d, 32 - y.s) / 32) * 100}%`; });
+      tir.sp.querySelector('small').textContent = nomNote(v[tir.k].m); tir.sp.classList.add('tire-en-cours');
     });
     const finTir = () => {
-      if (!tir) return; const T = tir; tir = null; if (!T.bouge || !T.n) return;
-      const syl = T.base.map((x) => ({ ...x })); syl[T.k] = T.n; if (T.bord && syl[T.k + 1] && syl[T.k].s + syl[T.k].d > syl[T.k + 1].s) syl[T.k + 1] = { ...syl[T.k + 1] }; // une note tenue peut chevaucher la suivante : on garde l'ordre
-      syl.forEach((x, j) => { const nx = syl[j + 1] ? syl[j + 1].s : 32; if (!(T.bord && j === T.k)) x.d = Math.max(1, Math.min(x.d, nx - x.s)); });
+      if (!tir) return; const T = tir; tir = null; if (!T.bouge || !T.v) return;
+      const syl = T.v.map((x, j) => { const nx = T.v[j + 1] ? T.v[j + 1].s : 32; return { s: x.s, d: Math.max(1, Math.min(x.d, nx - x.s, 32 - x.s)), m: x.m }; });
       const L = lignes[T.i]; L.perso = { txt: txtDe(L), syl }; L.garde = true; sauver(); rendre();
     };
     el.addEventListener('pointerup', finTir); el.addEventListener('pointercancel', () => { tir = null; rendre(); });
@@ -761,6 +810,9 @@ export default {
       if (m === 'version-oui') { if (versions) { versions.forEach(({ i, cap }) => { if (lignes[i] && txtDe(lignes[i]) === cap.txt) { lignes[i].perso = cap; lignes[i].garde = true; } }); toast(`Gardé : ta version de ${versions.length} ligne${versions.length > 1 ? 's' : ''}. Tu peux encore glisser chaque syllabe.`); } versions = null; q('.mo-version').hidden = true; sauver(); rendre(); return; }
       if (m === 'version-non') { versions = null; q('.mo-version').hidden = true; return; }
       if (m === 'perso-off') { const L = lignes[+b.dataset.i]; if (L) { delete L.perso; sauver(); rendre(); toast('Retour à la version de FLIP pour cette ligne.'); } return; }
+      if (m === 'dici') { const i = +b.dataset.i; arreter(); const qs = lignes.map((_, j) => j).filter((j) => j >= i && (lignes[j].txt || lignes[j].pause)); if (!qs.length) return; await chanter(qs, q('.mo-gestes [data-m=chanter]'), false); return; }
+      if (m === 'prise-effacer') { arreter(); derniere = null; el.querySelectorAll('[data-m=reecoute]').forEach((x) => { x.hidden = true; }); versions = null; const v = q('.mo-version'); if (v) v.hidden = true; toast('Ta prise est effacée. Tu peux recommencer.'); return; }
+      if (m === 'tout-effacer') { if (!confirm(`Tout recommencer pour « ${nomDeCle(cle)} » ?\n\nLes lignes de cette chanson sont effacées (4 lignes vides pour repartir), ta prise aussi.`)) return; arreter(); derniere = null; el.querySelectorAll('[data-m=reecoute]').forEach((x) => { x.hidden = true; }); boucleSel.clear(); lignes = [0, 1, 2, 3].map(() => ({ txt: '', garde: true })); feuille = null; sauver(); rendre(); majBoucle(); toast('C’est reparti : 4 lignes vides. Écris, ou « ✨ D’autres lignes ».'); q('.mo-txt')?.focus(); return; }
       if (m === 'boucle-vider') { arreter(); boucleSel.clear(); majBoucle(); return; }
       if (m === 'haut' || m === 'bas') { const i = +b.dataset.i; const j = m === 'haut' ? i - 1 : i + 1; if (j < 0 || j >= lignes.length) return; arreter(); [lignes[i], lignes[j]] = [lignes[j], lignes[i]]; sauver(); rendre(); el.querySelector(`[data-m=${m}][data-i="${j}"]`)?.focus(); return; }
       if (m === 'ins-avant' || m === 'ins-apres') { arreter(); const j = +b.dataset.i + (m === 'ins-apres' ? 1 : 0); lignes.splice(j, 0, { txt: '', garde: true }); sauver(); rendre(); const t = el.querySelector(`.mo-txt[data-i="${j}"]`); t?.focus(); t?.scrollIntoView({ block: 'center' }); return; }
@@ -774,9 +826,17 @@ export default {
       if (m === 'journal') { if (!texte) return; try { await saveEntry({ type: 'texte', title: lignes[0].txt.slice(0, 80), body: texte, data: { journal: true, date: new Date().toISOString().slice(0, 10), invite: `Mots sur la grille · ${st.themes.map((k) => THEMES[k]?.nom).filter(Boolean).join(', ')}`, stage: 0 } }); toast('Dans le journal.'); } catch (err) { toast(err.message); } }
     });
     el.addEventListener('pointerdown', (e) => { if (e.target.closest('.mo-lb-stop') && lecture) { e.preventDefault(); arreter(); } });
-    el.addEventListener('change', (e) => {
+    el.addEventListener('change', async (e) => {
       const k = e.target.dataset.m;
       if (e.target.dataset.m === 'guide') { regGuide(e.target.checked); return; }
+      if (e.target.dataset.m === 'place-l') {
+        const i = +e.target.dataset.i; const v = e.target.value; const suite = q(`[data-place-suite="${i}"]`)?.checked; arreter();
+        const touchees = []; for (let j = i; j < (suite ? lignes.length : i + 1); j++) { const L = lignes[j]; if (!L || L.pause) continue; if (v) L.place = v; else delete L.place; touchees.push(j); }
+        sauver(); const gardees = touchees.filter((j) => lignes[j].garde && lignes[j].txt);
+        for (const j of touchees) if (!(lignes[j].garde && lignes[j].txt)) await generer(j); // de nouvelles lignes, à la bonne longueur
+        rendre(); const nom = v ? (PLACEMENTS.find((p) => p.id === v)?.nom || 'Comme la chanson') : 'le rythme des réglages';
+        toast(`${touchees.length > 1 ? `${touchees.length} lignes` : 'Cette ligne'} : ${nom}.${gardees.length ? ` ${gardees.length} ligne${gardees.length > 1 ? 's gardées n’ont' : ' gardée n’a'} pas été réécrite${gardees.length > 1 ? 's' : ''} (📌) : ajuste-la ou décoche « Garder ».` : ''}`); return;
+      }
       if (e.target.dataset.m === 'miclive') { micLive = e.target.checked; store.set('motsMicLive', micLive); if (micLive) ouvrirMic(); else if (micOuvert) { stopMic(); micOuvert = false; } return; }
       if (e.target.dataset.garde != null) { lignes[+e.target.dataset.garde].garde = e.target.checked; e.target.closest('.mo-l').classList.toggle('garde', e.target.checked); sauver(); return; }
       if (k === 'dest') { const i = q('[data-m=destnom]'); if (i) { i.hidden = e.target.value !== '__nom'; if (!i.hidden) i.focus(); } return; }
