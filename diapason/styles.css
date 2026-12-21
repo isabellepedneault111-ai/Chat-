@@ -5690,3 +5690,16 @@ body.mo-voix .mo-lecteur .mo-roll { display: block; height: 80px; }
 @media (max-width: 640px) { .mo-lecteur .mo-lb-acc .gt-diag { display: none; } .mo-lb-mots { font-size: 1rem; } body.mo-lit .view-mots, body.mo-lit main { padding-bottom: 52vh; } }
 .mo-piste .pl-syl .poignee.pg-debut { left: 0; right: auto; width: 10px; border-radius: 6px 0 0 6px; background: linear-gradient(270deg, transparent, rgba(255, 209, 102, .55)); }
 .mo-piste .pl-syl.tire:hover .barre { box-shadow: 0 0 0 2px #ffd166; }
+
+/* L'orchestre joue ta toune : le plan de l'orchestre, chaque famille s'allume quand elle joue */
+.ca-scene { width: 100%; max-width: 900px; height: auto; display: block; margin: 8px auto 12px; background: radial-gradient(ellipse at 50% 100%, #3b2a08, #120e06 75%); border-radius: 18px; }
+.ca-scene .arc { fill: none; stroke: rgba(255, 200, 87, .18); stroke-width: 2; }
+.ca-scene .chef { fill: #ffc857; opacity: .6; }
+.ca-pup { cursor: pointer; --vie: 0; }
+.ca-pup .disque { fill: #2a2112; stroke: #ffc857; stroke-width: 3; transition: fill .2s; }
+.ca-pup .halo { fill: #ffc857; opacity: calc(var(--vie) * .55); }
+.ca-pup text { fill: #fff3d0; font: 700 17px var(--display, serif); pointer-events: none; }
+.ca-pup:hover .disque, .ca-pup:focus-visible .disque { fill: #4a3816; }
+.ca-pup.off .disque { fill: #1a1712; stroke: #6d6350; stroke-dasharray: 6 6; }
+.ca-pup.off text { fill: #8f8673; text-decoration: line-through; }
+.ca-pup.off .halo { opacity: 0; }

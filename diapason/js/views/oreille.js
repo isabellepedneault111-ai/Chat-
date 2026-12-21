@@ -321,9 +321,11 @@ export default {
       return cumul.map((x) => (x / mes >= 0.34 ? 1 : 0));
     }
     // Les notes vraiment chantées (moment, durée, hauteur), pour les montrer sous les paroles.
+    // La ligne mélodique entendue, même sans chanteur (pour que l'orchestre de la cathédrale joue la mélodie d'une pièce instrumentale).
+    const melodieListe = (max = 1500) => (voix?.notes ? voix.notes.flatMap((b) => b.occ.map((t, k) => [Math.round(t * 100) / 100, Math.round((b.occD?.[k] || 0.2) * 100) / 100, b.m])).sort((x, y) => x[0] - y[0]).slice(0, max) : null);
     const notesListe = (max = 1500) => (voix?.voix && voix.notes ? voix.notes.flatMap((b) => b.occ.map((t, k) => [Math.round(t * 100) / 100, Math.round((b.occD?.[k] || 0.2) * 100) / 100, b.m])).sort((x, y) => x[0] - y[0]).slice(0, max) : null);
     function garderSon() {
-      const og = store.get('oreilleGrille', null); if (og) { og.chant = ouChante(); store.set('oreilleGrille', og); } if (blobCourant && res) garderDerniere({ blob: blobCourant, nom, t0: cadreG?.debutCale ?? 0, temps: cadreG?.temps ?? 60 / res.bpm, debuts: cadreG?.debuts || null, at: Date.now(), voix: notesListe() });
+      const og = store.get('oreilleGrille', null); if (og) { og.chant = ouChante(); store.set('oreilleGrille', og); } if (blobCourant && res) garderDerniere({ blob: blobCourant, nom, t0: cadreG?.debutCale ?? 0, temps: cadreG?.temps ?? 60 / res.bpm, debuts: cadreG?.debuts || null, at: Date.now(), voix: notesListe(), melo: melodieListe() });
     }
     // Y a-t-il du souffle? On compare les passages les plus calmes aux plus forts (trames de 50 ms).
     function niveauBruit(b) {

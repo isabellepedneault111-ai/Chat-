@@ -14,10 +14,10 @@ import { onCC, onNotes, detecter, appareils, sortiesMidi, filet, instantane, fic
 import { createListener } from '../instrument.js';
 import { chordIntervals } from '../music.js';
 import { lireAccord } from './mots.js';
-import { HABITS, habiller as habillerChanson } from '../habiller.js';
+import { orchestrer, jouerOrchestre, chargerOrchestre, pourRendu } from '../orchestre.js';
 import { lireDerniere } from '../memoire-son.js';
 import { audioURL } from '../espace.js';
-import { wav, trouverAccords } from '../oreille.js';
+import { wav, trouverAccords, notesVoix } from '../oreille.js';
 
 const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Les clés toutes prêtes : [id, nombres affichés, nom, ce qu'on entend, nombres].
@@ -80,23 +80,18 @@ export default {
         <p class="muted">Des cordes, des cuivres, des bois, un chœur, une harpe : un orchestre entier qui joue tout seul, de 1 à 5 minutes, sur les accords que tu lui donnes.</p>
       </div></div>
       <nav class="ca-quoi" aria-label="À quoi elle sert">
-        <button class="ca-porte" data-ca="aller-habit"><b>🎻 Habiller ma chanson</b><span>un orchestre sur TES accords, où tu veux</span></button>
+        <button class="ca-porte" data-ca="aller-habit"><b>🎻 L’orchestre joue ta toune</b><span>Projet 1, Joy Walk… joués par un orchestre entier</span></button>
         <button class="ca-porte" data-ca="aller-frog"><b>🎹 Frog joue, l’orchestre suit</b><span>un accord tenu devient l’œuvre</span></button>
         <button class="ca-porte" data-ca="aller-nombres"><b>🔢 Composer avec des nombres</b><span>explorer sans savoir d’avance</span></button>
       </nav>
-      <section class="panel ca-habit">
-        <h2>🎻 Habiller ma chanson</h2>
-        <p class="muted">L’orchestre suit ta chanson : son tempo, ses accords mesure par mesure, et seulement le passage que tu choisis.</p>
-        <div class="ca-habit-r">
-          <label class="field"><span>La chanson</span><select data-ca="habiller-src"></select></label>
-          <label class="field ca-mes"><span>De la mesure</span><input type="number" min="1" data-ca="h-a" value="1" inputmode="numeric"></label>
-          <label class="field ca-mes"><span>à la mesure</span><input type="number" min="1" data-ca="h-b" value="8" inputmode="numeric"></label>
-          <span class="muted small ca-h-info"></span>
-        </div>
-        <div class="ca-habits" role="radiogroup" aria-label="L’habit">${HABITS.map((h, i) => `<button type="button" class="ca-hab ${i ? '' : 'on'}" data-habit="${h.id}" role="radio" aria-checked="${!i}">${esc(h.nom)}</button>`).join('')}</div>
-        <p class="ca-h-idee">${esc(HABITS[0].idee)}</p>
-        <label class="ca-dose"><span>La chanson</span><input type="range" min="0" max="100" value="55" data-ca="dose" aria-label="Le dosage : la chanson ou l’orchestre"><span>L’orchestre</span></label>
-        <div class="ca-row"><button class="btn primary" data-ca="h-jouer">▶ Écouter avec la chanson</button><button class="btn" data-ca="h-seul">▶ L’orchestre seul</button><button class="btn" data-ca="h-wav">⬇ L’orchestre (WAV)</button><span class="ca-h-etat muted small" aria-live="polite"></span></div>
+      <section class="panel ca-habit ca-orch">
+        <h2>🎻 L’orchestre joue ta toune</h2>
+        <p class="muted">Toute ta chanson, jouée par un orchestre : la basse, les accords, et <b>la mélodie que L’oreille a entendue</b>. Touche une famille pour la couper ou la remettre, pendant que ça joue.</p>
+        <div class="ca-habit-r"><label class="field"><span>La chanson</span><select data-ca="habiller-src"></select></label><span class="muted small ca-h-info"></span></div>
+        <svg class="ca-scene" viewBox="0 0 900 320" role="group" aria-label="Le plan de l’orchestre"><path d="M60 300 A390 290 0 0 1 840 300" class="arc"/><path d="M180 300 A270 190 0 0 1 720 300" class="arc"/><rect x="390" y="286" width="120" height="16" rx="8" class="chef"/><g class="ca-pup" data-fam="basses" tabindex="0" role="button" aria-pressed="true" aria-label="Basses : toucher pour couper ou remettre" transform="translate(745 250)"><circle class="halo" r="62"/><circle class="disque" r="44"/><text y="6" text-anchor="middle">Basses</text></g><g class="ca-pup" data-fam="cordes" tabindex="0" role="button" aria-pressed="true" aria-label="Cordes : toucher pour couper ou remettre" transform="translate(335 250)"><circle class="halo" r="62"/><circle class="disque" r="44"/><text y="6" text-anchor="middle">Cordes</text></g><g class="ca-pup" data-fam="harpe" tabindex="0" role="button" aria-pressed="true" aria-label="Harpe : toucher pour couper ou remettre" transform="translate(130 205)"><circle class="halo" r="62"/><circle class="disque" r="44"/><text y="6" text-anchor="middle">Harpe</text></g><g class="ca-pup" data-fam="bois" tabindex="0" role="button" aria-pressed="true" aria-label="Bois · mélodie : toucher pour couper ou remettre" transform="translate(540 205)"><circle class="halo" r="62"/><circle class="disque" r="44"/><text y="6" text-anchor="middle">Bois · mélodie</text></g><g class="ca-pup" data-fam="cuivres" tabindex="0" role="button" aria-pressed="true" aria-label="Cors et cuivres : toucher pour couper ou remettre" transform="translate(330 105)"><circle class="halo" r="62"/><circle class="disque" r="44"/><text y="6" text-anchor="middle">Cors et cuivres</text></g><g class="ca-pup" data-fam="choeur" tabindex="0" role="button" aria-pressed="true" aria-label="Chœur : toucher pour couper ou remettre" transform="translate(540 62)"><circle class="halo" r="62"/><circle class="disque" r="44"/><text y="6" text-anchor="middle">Chœur</text></g><g class="ca-pup" data-fam="percus" tabindex="0" role="button" aria-pressed="true" aria-label="Timbales : toucher pour couper ou remettre" transform="translate(770 110)"><circle class="halo" r="62"/><circle class="disque" r="44"/><text y="6" text-anchor="middle">Timbales</text></g></svg>
+        <label class="ca-dose"><span>Intime</span><input type="range" min="0" max="100" value="55" data-ca="epique" aria-label="Intime ou épique : combien de musiciens jouent"><span>Épique</span></label>
+        <label class="ca-dose"><span>La vraie toune</span><input type="range" min="0" max="100" value="70" data-ca="dose" aria-label="La vraie chanson ou l’orchestre seul"><span>L’orchestre seul</span></label>
+        <div class="ca-row"><button class="btn primary" data-ca="o-jouer">▶ Ma toune en orchestre</button><button class="btn" data-ca="o-wav">⬇ L’orchestre (WAV)</button><span class="ca-h-etat muted small" aria-live="polite"></span></div>
       </section>
       <h2 class="ca-plus-loin">🔢 Pour aller plus loin : composer avec des nombres</h2>
       <section class="nf-commande">
@@ -230,10 +225,9 @@ export default {
     el.addEventListener('click', (e) => {
       const a = e.target.closest('[data-ca]')?.dataset.ca;
       if (a === 'aller-habit') q('.ca-habit').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      if (a === 'h-jouer') jouerH(true, e.target.closest('[data-ca]'));
-      if (a === 'h-seul') jouerH(false, e.target.closest('[data-ca]'));
-      if (a === 'h-wav') wavH(e.target.closest('[data-ca]'));
-      const hb = e.target.closest('[data-habit]'); if (hb) { habitChoisi = hb.dataset.habit; el.querySelectorAll('[data-habit]').forEach((x) => { x.classList.toggle('on', x === hb); x.setAttribute('aria-checked', x === hb); }); q('.ca-h-idee').textContent = HABITS.find((h) => h.id === habitChoisi).idee; if (hLecture) { arreterH(); } }
+      if (a === 'o-jouer') jouerH(e.target.closest('[data-ca]'));
+      if (a === 'o-wav') wavH(e.target.closest('[data-ca]'));
+      const pup = e.target.closest('.ca-pup'); if (pup) { const f = pup.dataset.fam; famOn[f] = famOn[f] === false; majPlan(); hLecture?.regler({ familles: famOn, epique: epiqueV() }); }
       if (a === 'aller-frog') { q('.nf-plus').open = true; q('.nf-plus').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       if (a === 'aller-nombres') q('.nf-commande').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -414,41 +408,43 @@ export default {
       if (!jeu) return; batirDuJeu(); q('[data-ca=titre]').value = `${G.nom || 'Ma chanson'}, en cathédrale`; if (!lecteur) lancer();
     }
     // ---------- Habiller ma chanson : l'orchestre calé sur la chanson ----------
-    let habitChoisi = HABITS[0].id; let hLecture = null; const sonsH = new Map();
-    // La chanson choisie : sa grille, son tempo, son premier temps, et (si on l'a) son vrai son.
+    let hLecture = null; const sonsH = new Map(); const famOn = {}; let oeuvreO = null; let animO = 0; const allume = new Map();
+    // La chanson choisie : sa grille, son tempo, ses temps réels, sa mélodie entendue et (si on l'a) son vrai son.
     async function chansonH() {
       const v = q('[data-ca=habiller-src]').value; if (!v) return null;
       const pe = v !== 'oreille' && piecesG().find((e) => e.id === v);
-      if (pe) { const p = pe.data.piece; if (!sonsH.has(v)) sonsH.set(v, audioURL(pe.audio).then((u) => fetch(u)).then((r) => r.arrayBuffer()).then((b) => audio().decodeAudioData(b)).catch(() => null)); return { nom: pe.title, grille: p.grille, temps: p.temps || 60 / (p.bpm || 90), t0: p.t1 || 0, son: await sonsH.get(v) }; }
+      if (pe) { const p = pe.data.piece; if (!sonsH.has(v)) sonsH.set(v, audioURL(pe.audio).then((u) => fetch(u)).then((r) => r.arrayBuffer()).then((b) => audio().decodeAudioData(b)).then((buf) => ({ buf })).catch(() => null)); const S = await sonsH.get(v); return { nom: pe.title, grille: p.grille, temps: p.temps || 60 / (p.bpm || 90), t0: p.t1 || 0, debuts: p.debuts || null, voix: p.voix || null, son: S?.buf || null }; }
       const og = store.get('oreilleGrille', null); if (!og?.mesures?.length) return null;
-      if (!sonsH.has('oreille')) sonsH.set('oreille', lireDerniere().then(async (f) => (f?.blob ? audio().decodeAudioData(await f.blob.arrayBuffer()) : null)).catch(() => null));
-      return { nom: og.nom, grille: og.mesures, temps: og.temps || 60 / (og.bpm || 90), t0: og.t0 || 0, son: await sonsH.get('oreille') };
+      if (!sonsH.has('oreille')) sonsH.set('oreille', lireDerniere().then(async (f) => (f?.blob ? { buf: await audio().decodeAudioData(await f.blob.arrayBuffer()), debuts: f.debuts || null, voix: f.voix?.length ? f.voix : f.melo || null, t0: f.t0 } : null)).catch(() => null));
+      const S = await sonsH.get('oreille');
+      // Pas de mélodie gardée (pièce instrumentale, son chargé) : on écoute la ligne la plus présente, une fois.
+      if (S?.buf && !(S.voix?.length >= 8) && !S.melodieCherchee) { S.melodieCherchee = true; try { const v = await notesVoix(S.buf, () => {}, { force: true }); if (v?.notes) S.voix = v.notes.flatMap((b) => b.occ.map((t, k) => [t, b.occD?.[k] || 0.2, b.m])).sort((x, y) => x[0] - y[0]); } catch { /* on garde les accords */ } }
+      return { nom: og.nom, grille: og.mesures, temps: og.temps || 60 / (og.bpm || 90), t0: S?.t0 ?? og.t0 ?? 0, debuts: S?.debuts || null, voix: S?.voix || null, son: S?.buf || null };
     }
     async function majInfoH() {
       const C = await chansonH(); const info = q('.ca-h-info'); if (!C) { info.textContent = 'Passe d’abord une chanson dans L’oreille.'; return; }
-      const n = C.grille.length; q('[data-ca=h-a]').max = n; q('[data-ca=h-b]').max = n; if (+q('[data-ca=h-b]').value > n || q('[data-ca=h-b]').dataset.auto !== 'non') q('[data-ca=h-b]').value = Math.min(n, 8);
-      info.textContent = `${n} mesures · ${Math.round(60 / C.temps)} BPM${C.son ? '' : ' · (pas le son : seulement l’orchestre)'}`;
+      const n = C.grille.length; info.textContent = `${n} mesures · ${Math.round(60 / C.temps)} BPM · ${C.voix?.length >= 8 ? 'la mélodie entendue est là' : 'pas de mélodie entendue : la flûte suit les accords'}${C.son ? '' : ' · pas le son de la chanson sur cet appareil'}`;
     }
-    function arreterH() { if (hLecture) { hLecture.orch?.arreter(); try { hLecture.src?.stop(); } catch { /* déjà arrêtée */ } hLecture = null; } q('[data-ca=h-jouer]').textContent = '▶ Écouter avec la chanson'; q('[data-ca=h-seul]').textContent = '▶ L’orchestre seul'; }
-    async function jouerH(avecChanson, bouton) {
+    const epiqueV = () => +q('[data-ca=epique]').value / 100; const doseV = () => +q('[data-ca=dose]').value / 100;
+    function majPlan() { el.querySelectorAll('.ca-pup').forEach((g) => { const on = famOn[g.dataset.fam] !== false; g.classList.toggle('off', !on); g.setAttribute('aria-pressed', String(on)); }); }
+    function arreterH() { cancelAnimationFrame(animO); if (hLecture) { hLecture.arreter(); hLecture = null; } const b = q('[data-ca=o-jouer]'); if (b) b.textContent = '▶ Ma toune en orchestre'; el.querySelectorAll('.ca-pup').forEach((g) => g.style.removeProperty('--vie')); }
+    async function jouerH(bouton) {
       if (hLecture) { arreterH(); return; }
       if (lecteur) arreter();
-      const c = audio(); try { await c.resume(); } catch { /* iOS */ } bouton.textContent = '…';
-      const C = await chansonH(); if (!C) { toast('Passe d’abord une chanson dans L’oreille : ses accords viendront ici.'); arreterH(); return; }
-      await charger(); if (parti) return;
-      const dose = +q('[data-ca=dose]').value / 100; const a = Math.max(1, +q('[data-ca=h-a]').value || 1); const b = Math.max(a, +q('[data-ca=h-b]').value || a);
-      const oeuvre = habillerChanson({ grille: C.grille, temps: C.temps, a, b, habit: habitChoisi, niveau: avecChanson ? 0.35 + 0.9 * dose : 1 });
-      const orch = jouer(oeuvre, { depuis: 0 }); let src = null; hLecture = { orch, src: null };
-      try {
-      if (avecChanson && C.son) { src = c.createBufferSource(); src.buffer = C.son; const g = c.createGain(); g.gain.value = 1.15 * (1 - dose) + 0.1; src.connect(g).connect(out()); src.start(c.currentTime + 0.15, Math.max(0, C.t0 + oeuvre.debut), oeuvre.duree - 2); src.onended = () => { if (hLecture?.src === src) arreterH(); }; }
-      } catch (err) { console.error(err); src = null; }
-      hLecture = { orch, src }; bouton.textContent = '■ Arrêter';
-      q('.ca-h-etat').textContent = `${HABITS.find((h) => h.id === habitChoisi).nom}, mesures ${a} à ${b}${avecChanson && !C.son ? ' (le son de la chanson n’est pas sur cet appareil : repasse-la dans L’oreille)' : ''}.`;
-      setTimeout(() => { if (hLecture?.orch === orch) arreterH(); }, (oeuvre.duree + 0.5) * 1000);
+      const c = audio(); try { await c.resume(); } catch { /* iOS */ } bouton.textContent = '… l’orchestre s’installe';
+      const C = await chansonH(); if (!C) { toast('Passe d’abord une chanson dans L’oreille : ses accords et sa mélodie viendront ici.'); arreterH(); return; }
+      await chargerOrchestre(); if (parti) return;
+      oeuvreO = orchestrer({ grille: C.grille, temps: C.temps, debuts: C.debuts, t0: C.t0, voix: C.voix });
+      hLecture = jouerOrchestre(oeuvreO, { familles: famOn, epique: epiqueV(), dose: doseV(), chanson: C.son ? { buf: C.son, t0: C.t0 } : null, onNote: (n, quand) => { const l = allume.get(n.fam) || []; l.push([quand, quand + n.dur]); if (l.length > 60) l.splice(0, 30); allume.set(n.fam, l); } });
+      hLecture.onFin(() => { if (hLecture) arreterH(); });
+      bouton.textContent = '■ Arrêter';
+      q('.ca-h-etat').textContent = `« ${C.nom || 'ta chanson'} » · ${oeuvreO.melodieVraie ? 'la mélodie de la chanson aux bois' : 'les bois suivent les accords'}${C.son ? '' : ' · (le son de la chanson n’est pas sur cet appareil : l’orchestre seul)'}`;
+      const vivre = () => { const now = c.currentTime; el.querySelectorAll('.ca-pup').forEach((g) => { const l = allume.get(g.dataset.fam) || []; let v = 0; l.forEach(([a, z]) => { if (a > now) return; v = Math.max(v, now <= z ? 0.55 + 0.45 * Math.exp(-(now - a) / 0.25) : Math.max(0, 0.55 - (now - z) / 0.6)); }); g.style.setProperty('--vie', v.toFixed(2)); }); animO = requestAnimationFrame(vivre); };
+      animO = requestAnimationFrame(vivre);
     }
     async function wavH(b) {
       const C = await chansonH(); if (!C) return; b.disabled = true; const lab = b.textContent; b.textContent = 'Je calcule…';
-      try { await charger(); const a = Math.max(1, +q('[data-ca=h-a]').value || 1); const z = Math.max(a, +q('[data-ca=h-b]').value || a); const buf = await rendre(habillerChanson({ grille: C.grille, temps: C.temps, a, b: z, habit: habitChoisi, niveau: 1 })); const l = document.createElement('a'); l.href = URL.createObjectURL(wav(buf)); l.download = `${C.nom || 'Ma chanson'} · ${HABITS.find((h) => h.id === habitChoisi).nom} · mesures ${a}-${z}.wav`.replace(/[\\/:*?"<>|]+/g, ' '); document.body.append(l); l.click(); l.remove(); }
+      try { await chargerOrchestre(); const o = orchestrer({ grille: C.grille, temps: C.temps, debuts: C.debuts, t0: C.t0, voix: C.voix }); const buf = await rendre(pourRendu(o, { familles: famOn, epique: epiqueV() })); const l = document.createElement('a'); l.href = URL.createObjectURL(wav(buf)); l.download = `${(C.nom || 'ma-toune').replace(/[^\w-]+/g, '-')}-orchestre.wav`; l.click(); }
       catch (err) { toast(err.message || 'Le calcul n’a pas marché.'); }
       b.disabled = false; b.textContent = lab;
     }
@@ -474,7 +470,9 @@ export default {
     majTout();
     remplirHabiller(); majInfoH();
     const stopH = () => arreterH(); addEventListener('diapason:stop', stopH);
-    q('[data-ca=habiller-src]').addEventListener('change', majInfoH); q('[data-ca=h-b]').addEventListener('input', (e) => { e.target.dataset.auto = 'non'; });
+    q('[data-ca=habiller-src]').addEventListener('change', () => { arreterH(); majInfoH(); });
+    q('[data-ca=epique]').addEventListener('input', () => hLecture?.regler({ familles: famOn, epique: epiqueV() })); q('[data-ca=dose]').addEventListener('input', () => hLecture?.doser(doseV()));
+    el.addEventListener('keydown', (e) => { const pup = e.target.closest?.('.ca-pup'); if (pup && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pup.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
     const offLampe = brancherLampe(el);
     return () => { arreterH(); removeEventListener('diapason:stop', stopH); parti = true; offVif.forEach((f) => f?.()); lecteur?.arreter(); lecteur = null; anim?.(); offNotes?.(); ecouteAudio?.stop(); clearTimeout(attente); offLampe(); };
   },

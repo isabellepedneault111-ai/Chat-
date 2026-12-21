@@ -60,6 +60,10 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.66', quand: '2026-12-21', titre: 'L’orchestre joue ta toune', items: [
+    ['🎻 La cathédrale, comme tu la voyais', ['Toute ta chanson (Projet 1, Joy Walk…) jouée par un orchestre : les contrebasses à la basse, les cordes et la harpe aux accords, et la mélodie que L’oreille entend dans la chanson aux bois, puis aux violons. Les cors, les cuivres, le chœur et les timbales entrent quand ça doit s’ouvrir.']],
+    ['On joue avec, en direct', ['Le plan de l’orchestre : chaque famille s’allume quand elle joue ; touche-la pour la couper ou la remettre. « Intime ↔ Épique » fait entrer ou sortir les musiciens. « La vraie toune ↔ L’orchestre seul » mélange les deux. ⬇ WAV garde la version que tu entends.']],
+  ] },
   { v: '1.65', quand: '2026-12-21', titre: 'Ta version à toi', items: [
     ['🎯 Chante, FLIP retient', ['Dans Mots sur la grille, avec le micro (● M’enregistrer) : à la fin, « Garder ma version » prend tes notes, tes moments et tes notes tenues, syllabe par syllabe. La voix-guide chante ensuite ta version.']],
     ['Les autres lignes prennent ton style', ['Ton registre, les notes de l’accord où tu aimes te poser, ta façon de finir une phrase : les lignes que tu n’as pas chantées s’en inspirent.']],

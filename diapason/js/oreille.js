@@ -264,7 +264,7 @@ export function diagnostic(res) {
 // ---------- Les notes d'une voix seule ----------
 // Hauteur par autocorrélation normalisée (comme un accordeur), note par note. Seulement si l'enregistrement est
 // surtout une voix seule : dans un mélange d'instruments, la mesure ne serait pas fiable, et on le dit.
-export async function notesVoix(buf, onStep = () => {}) {
+export async function notesVoix(buf, onStep = () => {}, { force = false } = {}) { // force : on garde la ligne la plus présente même dans un son chargé (pour l'orchestre)
   onStep('J’écoute les notes de la voix…'); await pause();
   const sr0 = buf.sampleRate; const k = Math.max(1, Math.floor(sr0 / 11025)); const sr = sr0 / k;
   const chs = [...Array(buf.numberOfChannels)].map((_, c) => buf.getChannelData(c));
@@ -289,7 +289,8 @@ export async function notesVoix(buf, onStep = () => {}) {
     fr.push(midi);
     if (fr.length % 200 === 0) await pause();
   }
-  if (actives < 40 || claires / actives < 0.45) return { voix: false };
+  if (!force && (actives < 40 || claires / actives < 0.45)) return { voix: false };
+  if (force && actives < 20) return { voix: false };
   // Des notes : au moins ~140 ms sur le même demi-ton.
   const notes = []; let cur = null;
   const fin = () => { if (cur && cur.v.length >= 6) { const cents = cur.v.map((m) => (m - cur.m) * 100); const mu = cents.reduce((s, v) => s + v, 0) / cents.length; notes.push({ m: cur.m, t: cur.t, d: (cur.v.length * hop) / sr, cents: mu, sd: Math.sqrt(cents.reduce((s, v) => s + (v - mu) ** 2, 0) / cents.length) }); } cur = null; };
