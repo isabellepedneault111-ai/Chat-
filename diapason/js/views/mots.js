@@ -422,6 +422,7 @@ export default {
             <button class="btn small mo-b-boucle ${boucleSel.has(i) ? 'on' : ''}" data-m="boucle" data-i="${i}" aria-label="Mettre la ligne ${i + 1} dans la boucle" aria-pressed="${boucleSel.has(i)}" data-bulle="Ajoute cette ligne à la boucle. Choisis-en une ou plusieurs, puis ▶ Écouter : seules ces lignes rejouent, en boucle.">🔁</button>
             <button class="btn small" data-m="une" data-i="${i}" aria-label="Écouter la ligne ${i + 1}" title="Écouter cette ligne">▶</button>
             <button class="btn small mo-dici" data-m="dici" data-i="${i}" title="Tout jouer à partir de cette ligne (un décompte, puis on y va)">▶ d’ici</button>
+            ${L.pause ? '' : `<button class="btn small mo-ajuster" data-m="ajuster" data-i="${i}" title="Ouvrir la ligne en grand : glisser les syllabes, changer les notes, tenir plus longtemps">✏️ Ajuster</button>`}
           </div>
           <div class="mo-accs">${first}${acc}</div>
           <div class="mo-piste pos-${st.pos || 'milieu'} ${vraiOk() ? 'avec-onde' : ''}">${vraiOk() ? `<canvas class="mo-onde" data-i="${i}" height="72" aria-label="L’onde de la chanson sous cette ligne"></canvas>` : ''}<div class="pl-piste"><div class="pl-cases">${cases}</div>${blocs}<div class="pl-tete"></div></div></div>
@@ -776,6 +777,58 @@ export default {
       });
     }
     window.addEventListener('resize', () => requestAnimationFrame(placerEtiquettes));
+    // ✏️ Ajuster une ligne en grand : un vrai piano-roll. Les notes en rangées (leur nom, petit, sur le côté), les syllabes en gros
+    // blocs qu'on glisse au doigt ; la ligne tourne en boucle pendant qu'on ajuste. Chaque retouche fait de la ligne « ta version ».
+    let edit = null;
+    function ouvrirEditeur(i) {
+      const L = lignes[i]; if (!L || L.pause || !txtDe(L)) { toast('Écris d’abord une ligne.'); return; }
+      const { sl, syl, pl, notes, g } = analyse(txtDe(L), i);
+      const base = syl.map((_, k) => { const kk = pl.pos[k]; return kk < 0 ? null : { s: sl[kk].s, d: sl[kk].d, m: notes[k] }; }); if (base.some((x) => !x)) return;
+      edit = { i, syl, v: base.map((x) => ({ ...x })), hist: [] };
+      let fen = document.querySelector('.mo-edit'); if (!fen) { fen = document.createElement('div'); fen.className = 'mo-edit'; fen.setAttribute('role', 'dialog'); fen.setAttribute('aria-modal', 'true'); document.body.append(fen); brancherEditeur(fen); }
+      const accs = []; for (let h = 0; h < 2; h++) for (let t = 0; t < 4; t++) { const m = mDe(i, h, g.mesures.length); const c = g.mesures[m][t]; if (c || (!h && !t)) accs.push({ de: h * 4 + t, nom: nomAcc(c || accordA(g, m, 0)) }); }
+      fen.innerHTML = `<div class="me-c"><div class="me-haut"><b class="me-titre">Ligne ${i + 1}</b><span class="me-txt">${esc(txtDe(L))}</span><span class="me-esp"></span>
+        <button class="btn" data-me="jouer">▶ En boucle</button><button class="btn" data-me="annuler" title="Défaire la dernière retouche">↶</button><button class="btn" data-me="flip" title="Revenir à la version de FLIP">↺ FLIP</button><button class="btn primary" data-me="fermer">✓ Fini</button></div>
+        <p class="me-aide muted small">Glisse un bloc : de côté = son moment ; en haut ou en bas = sa note. Tire son bord droit pour le tenir plus longtemps. Il pousse ses voisins au lieu de bloquer.</p>
+        <div class="me-scroll"><div class="me-grille"><div class="me-accs">${accs.map((a, k) => `<span style="left:${(a.de / 8) * 100}%;width:${(((accs[k + 1]?.de ?? 8) - a.de) / 8) * 100}%">${esc(a.nom)}</span>`).join('')}</div><div class="me-zone"></div><i class="me-tete"></i></div></div></div>`;
+      fen.hidden = false; document.body.classList.add('me-ouvert'); dessinerEditeur();
+    }
+    function dessinerEditeur() {
+      if (!edit) return; const fen = document.querySelector('.mo-edit'); const z = fen.querySelector('.me-zone');
+      const ms = edit.v.map((x) => x.m); const bas = Math.min(...ms) - 3; const haut = Math.max(...ms) + 3; edit.bas = bas; edit.haut = haut; const nR = haut - bas + 1; const RH = 26;
+      z.style.height = `${nR * RH}px`; edit.RH = RH;
+      let h = ''; for (let m = haut; m >= bas; m--) { const y = (haut - m) * RH; const noir = [1, 3, 6, 8, 10].includes(((m % 12) + 12) % 12); h += `<div class="me-rang ${noir ? 'noir' : ''}" style="top:${y}px;height:${RH}px"><span>${nomNote(m)}</span></div>`; }
+      for (let s = 0; s <= 32; s++) h += `<i class="me-trait ${s % 16 === 0 ? 'm' : s % 4 === 0 ? 't' : ''}" style="left:${(s / 32) * 100}%"></i>`;
+      h += edit.v.map((x, k) => { const sy = edit.syl[k]; const suite = k > 0 && edit.syl[k - 1].mot === sy.mot; return `<div class="me-bloc ${sy.accent === 2 ? 'fort' : ''}" data-k="${k}" style="left:${(x.s / 32) * 100}%;width:${(Math.min(x.d, 32 - x.s) / 32) * 100}%;top:${(haut - x.m) * RH + 2}px;height:${RH - 4}px"><b>${esc((suite ? '-' : '') + sy.txt)}</b><i class="me-bord"></i></div>`; }).join('');
+      z.innerHTML = h;
+    }
+    function garderEdit() { if (!edit) return; const L = lignes[edit.i]; L.perso = { txt: txtDe(L), syl: edit.v.map((x, j) => { const nx = edit.v[j + 1] ? edit.v[j + 1].s : 32; return { s: x.s, d: Math.max(1, Math.min(x.d, 32 - x.s)), m: x.m, ...(x.d > nx - x.s ? {} : {}) }; }) }; L.garde = true; sauver(); }
+    function fermerEditeur() { if (!edit) return; arreter(); garderEdit(); edit = null; const fen = document.querySelector('.mo-edit'); if (fen) fen.hidden = true; document.body.classList.remove('me-ouvert'); rendre(); }
+    function brancherEditeur(fen) {
+      let t = null;
+      fen.addEventListener('click', async (e) => {
+        const a = e.target.closest('[data-me]')?.dataset.me; if (!a || !edit) return;
+        if (a === 'fermer') fermerEditeur();
+        if (a === 'annuler') { const p = edit.hist.pop(); if (p) { edit.v = p; dessinerEditeur(); garderEdit(); } }
+        if (a === 'flip') { const L = lignes[edit.i]; delete L.perso; sauver(); const i = edit.i; edit = null; ouvrirEditeur(i); toast('La version de FLIP est revenue.'); }
+        if (a === 'jouer') { const b = e.target.closest('[data-me]'); if (lecture) { arreter(); b.textContent = '▶ En boucle'; return; } garderEdit(); await chanter(Array(16).fill(edit.i), null, false); b.textContent = '■ Arrêter'; teteEdit(); }
+      });
+      fen.addEventListener('pointerdown', (e) => {
+        const bl = e.target.closest('.me-bloc'); if (!bl || !edit) return; const z = fen.querySelector('.me-zone'); const k = +bl.dataset.k; const r0 = bl.getBoundingClientRect();
+        t = { k, x0: e.clientX, y0: e.clientY, w: z.clientWidth / 32, bord: e.clientX > r0.right - 16, debut: edit.v.map((x) => ({ ...x })), bouge: false };
+        bl.setPointerCapture?.(e.pointerId); bl.classList.add('pris'); e.preventDefault();
+      });
+      fen.addEventListener('pointermove', (e) => {
+        if (!t || !edit) return; const dx = Math.round((e.clientX - t.x0) / t.w); const dy = Math.round((t.y0 - e.clientY) / edit.RH); if (!dx && !dy && !t.bouge) return; t.bouge = true;
+        const x = t.debut[t.k]; const n = t.bord ? { s: x.s, d: Math.max(1, Math.min(32 - x.s, x.d + dx)), m: x.m } : { s: Math.max(0, Math.min(31, x.s + dx)), d: x.d, m: Math.max(edit.bas, Math.min(edit.haut, x.m + dy)) };
+        const v = pousser(t.debut, t.k, n); if (t.bord) { for (let j = t.k + 1; j < v.length; j++) { const min = j === t.k + 1 ? Math.min(31, v[t.k].s + v[t.k].d) : v[j - 1].s + 1; if (v[j].s < min) v[j].s = Math.min(31 - (v.length - 1 - j), min); } }
+        edit.v = v; fen.querySelectorAll('.me-bloc').forEach((b) => { const y = v[+b.dataset.k]; b.style.left = `${(y.s / 32) * 100}%`; b.style.width = `${(Math.min(y.d, 32 - y.s) / 32) * 100}%`; b.style.top = `${(edit.haut - y.m) * edit.RH + 2}px`; });
+      });
+      const fin = () => { if (!t || !edit) return; const T = t; t = null; fen.querySelectorAll('.me-bloc.pris').forEach((b) => b.classList.remove('pris')); if (!T.bouge) return; edit.hist.push(T.debut); if (edit.hist.length > 40) edit.hist.shift(); edit.v = edit.v.map((x, j) => { const nx = edit.v[j + 1] ? edit.v[j + 1].s : 32; return { ...x, d: Math.max(1, Math.min(x.d, nx - x.s, 32 - x.s)) }; }); garderEdit(); dessinerEditeur(); if (lecture) { arreter(); chanter(Array(16).fill(edit.i), null, false).then(teteEdit); } };
+      fen.addEventListener('pointerup', fin); fen.addEventListener('pointercancel', fin);
+      fen.addEventListener('keydown', (e) => { if (e.key === 'Escape') fermerEditeur(); });
+    }
+    function teteEdit() { const c = audio(); const tete = document.querySelector('.mo-edit .me-tete'); const pas = () => { if (!edit || !lecture?.frise) { if (tete) tete.style.opacity = 0; return; } const now = c.currentTime; const F = lecture.frise.find((f) => now >= f.debut && now < f.fin); if (tete) { tete.style.opacity = F ? 1 : 0; if (F) tete.style.left = `${((now - F.debut) / (F.fin - F.debut)) * 100}%`; } requestAnimationFrame(pas); }; requestAnimationFrame(pas); }
     // Glisser une syllabe : de côté = son moment ; le bord droit = sa durée (une note tenue) ; vers le haut ou le bas = sa note.
     // La première retouche fait de la ligne « ta version » : la voix-guide la chante telle quelle.
     let tir = null;
@@ -789,6 +842,7 @@ export default {
       return v;
     }
     el.addEventListener('pointerdown', (e) => {
+      const sp0 = e.target.closest('.mo-piste .pl-piste'); if (sp0 && sp0.clientWidth < 560) { const a = sp0.closest('.mo-l'); if (a) { e.preventDefault(); ouvrirEditeur(+a.dataset.i); } return; }
       const sp = e.target.closest('.pl-syl.tire'); if (!sp) return; const piste = sp.closest('.pl-piste'); if (!piste) return;
       const i = +sp.dataset.i; const k = +sp.dataset.k; const L = lignes[i]; if (!L || L.pause) return;
       const { sl, syl, pl, notes } = analyse(txtDe(L), i); const base = syl.map((_, j) => { const kk = pl.pos[j]; return kk < 0 ? null : { s: sl[kk].s, d: sl[kk].d, m: notes[j] }; });
@@ -843,6 +897,7 @@ export default {
       if (m === 'version-non') { versions = null; q('.mo-version').hidden = true; return; }
       if (m === 'perso-off') { const L = lignes[+b.dataset.i]; if (L) { delete L.perso; sauver(); rendre(); toast('Retour à la version de FLIP pour cette ligne.'); } return; }
       if (m === 'impro') { arreter(); if (lignes.filter((L) => !L.pause).length < 4) while (lignes.filter((L) => !L.pause).length < 4) lignes.push({ txt: '', garde: true, sec: lignes[lignes.length - 1]?.sec || ecrite?.data?.sections?.[0]?.id }); sauver(); rendre(); const tous = lignes.map((_, j) => j).filter((j) => !lignes[j].pause); const qs = [...tous, ...tous, ...tous, ...tous]; await chanter(qs, q('.mo-gestes [data-m=chanter]'), true); improMode = true; return; }
+      if (m === 'ajuster') { ouvrirEditeur(+b.dataset.i); return; }
       if (m === 'dici') { const i = +b.dataset.i; arreter(); const qs = lignes.map((_, j) => j).filter((j) => j >= i && (lignes[j].txt || lignes[j].pause)); if (!qs.length) return; await chanter(qs, q('.mo-gestes [data-m=chanter]'), false); return; }
       if (m === 'prise-effacer') { arreter(); derniere = null; el.querySelectorAll('[data-m=reecoute]').forEach((x) => { x.hidden = true; }); versions = null; const v = q('.mo-version'); if (v) v.hidden = true; toast('Ta prise est effacée. Tu peux recommencer.'); return; }
       if (m === 'tout-effacer') { if (!confirm(`Tout recommencer pour « ${nomDeCle(cle)} » ?\n\nLes lignes de cette chanson sont effacées (4 lignes vides pour repartir), ta prise aussi.`)) return; arreter(); derniere = null; el.querySelectorAll('[data-m=reecoute]').forEach((x) => { x.hidden = true; }); boucleSel.clear(); lignes = [0, 1, 2, 3].map(() => ({ txt: '', garde: true })); feuille = null; sauver(); rendre(); majBoucle(); toast('C’est reparti : 4 lignes vides. Écris, ou « ✨ D’autres lignes ».'); q('.mo-txt')?.focus(); return; }
@@ -908,6 +963,6 @@ export default {
     }
     majLie();
     if (ecriteId && !ecrite) { const offL = onEspace((t) => { if (t !== 'entries' || ecrite) return; ecrite = songs.list().find((x) => x.id === ecriteId) || null; if (ecrite) { depuisEcrite(); rendre(); majLie(); offL?.(); } }); }
-    return () => { arreter(); offPitch?.(); if (micOuvert) stopMic(); offEsp?.(); for (const [k, t] of envois) { clearTimeout(t); const f = parChanson[k]; if (f && espace.connected) saveEntry({ id: idDe(k), type: 'motsgrille', title: k, data: { cle: k, ...f } }, { force: true }).catch(() => {}); } };
+    return () => { if (edit) fermerEditeur(); document.querySelector('.mo-edit')?.remove(); arreter(); offPitch?.(); if (micOuvert) stopMic(); offEsp?.(); for (const [k, t] of envois) { clearTimeout(t); const f = parChanson[k]; if (f && espace.connected) saveEntry({ id: idDe(k), type: 'motsgrille', title: k, data: { cle: k, ...f } }, { force: true }).catch(() => {}); } };
   },
 };
