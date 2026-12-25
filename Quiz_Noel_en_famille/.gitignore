@@ -1,0 +1,5 @@
+node_modules/
+.netlify/
+deploy-*.zip
+# contenu familial (prénoms, vidéo) : seulement sur Netlify, ce dépôt est public
+site/
