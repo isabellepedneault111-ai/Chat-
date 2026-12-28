@@ -7,13 +7,13 @@ const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 // Une action : un lien (va), un bouton de la page à toucher (touche), ou un endroit de la page à montrer (voir).
 const PORTES = [
   { t: '● Enregistrer ce qu’on joue', d: 'Un clic, tout est gardé : chaque son sur sa piste. Un autre clic pour arrêter et écouter.', touche: '#enrBtn', rouge: true },
-  { t: 'Faire un beat et jammer', d: 'Un rythme, des accords qui tournent : on joue ou on chante par-dessus.', va: '#/studio?tab=beat' },
-  { t: 'Tripper avec l’image', d: 'Telidon : l’écran dessine la musique en direct. À projeter.', va: '#/telidon' },
-  { t: 'Jouer en cercle', d: 'Des jeux de rythme et de voix à plusieurs, même sans savoir jouer.', va: '#/cercle' },
-  { t: 'Écrire', d: 'Le journal : une phrase, un mot, une carte à piger pour partir.', va: '#/ecrire' },
+  { t: '🥁 Jammer', d: 'Le beat tourne : tu tapes les pads, tu joues ton clavier MIDI. Les notes sûres s’affichent.', va: '#/jammer' },
+  { t: '✍ Écrire une chanson', d: 'Tes paroles, avec rimes et synonymes. Puis : sur la musique, chanter, improviser.', va: '#/paroles' },
+  { t: '🎙 Chanter sur ma chanson', d: 'La grille, la voix-guide, le clavier et les repères. Et « Ma version » au micro.', va: '#/mots' },
+  { t: '🎧 Trouver les accords', d: 'Dépose une pièce, ou joue ton clavier : L’oreille nomme les accords et la tonalité.', va: '#/oreille' },
+  { t: '▣ Tripper avec l’image', d: 'Telidon : l’écran danse avec la musique, ton image dedans, en psychédélique.', va: '#/telidon' },
+  { t: '⇄ Envoyer un son à Frog', d: 'Un son, un mot, une idée : il les reçoit sur son appareil.', va: '#/relais' },
   { t: 'Nos idées', d: 'Tout ce qu’on a gardé (sons, textes, photos), et ce qu’on en fait.', va: '#/carnet' },
-  { t: 'Brancher le studio', d: 'La console, les claviers, le pont pour toutes les voies de la Xone.', va: '#/materiel' },
-  { t: 'Tester ma voix', d: 'Chanter une chanson connue dans 5 tons : ton type de voix.', va: '#/typevoix' },
 ];
 
 export function lanceurHTML() {

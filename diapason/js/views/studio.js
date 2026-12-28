@@ -172,6 +172,7 @@ export default {
     surJouer = true;
     const jammer = /^#\/jammer\b/.test(location.hash); // Jouer › 🥁 Jammer : la même page, ouverte sur le kit
     let tab = jammer ? 'kit' : (location.hash.match(/[?&]tab=(\w+)/) || [])[1] || store.get('studioTab', 'beat');
+    if (!jammer && tab === 'kit') { tab = 'beat'; if (/tab=kit/.test(location.hash)) { location.replace('#/jammer'); return () => {}; } } // le kit a sa page : Jouer › 🥁 Jammer
     if (!location.hash.includes('tab=') && ['cover', 'duo'].includes(tab) && !store.get('studioPlus', false)) tab = 'beat';
     el.innerHTML = `
       <div class="mod-head">
@@ -197,7 +198,6 @@ export default {
       <div class="panel grille-editeur" hidden></div>
       <div class="tabs" role="tablist">
         <button role="tab" data-tab="beat">Grille</button>
-        <button role="tab" data-tab="kit">🥁 Mon kit · jammer</button>
         <button role="tab" data-tab="chanson">Nos chansons</button>
         <button role="tab" data-tab="voix">Mes prises</button>
         <button role="tab" data-tab="cover">Pochette</button>

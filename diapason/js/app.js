@@ -115,13 +115,13 @@ initArrivee(); // les sons qui arrivent sur l'ordi (glissés, ouverts avec FLIP,
 // Quatre lieux, rangés par ce qu'on y fait : aujourd'hui, nos idées, écrire, jouer (la Session est à part).
 // Chaque lieu a sa barre de sous-onglets. La voix et les disques ne sont plus des lieux à eux : ce sont des
 // sous-onglets de Jouer, avec une petite rangée de pastilles pour leurs pages.
-const VOIX = ['accord', 'miroir', 'tessiture', 'gym', 'mots'];
+const VOIX = ['accord', 'miroir', 'tessiture', 'gym']; // (Mots sur la grille vit dans Écrire : pas de pastilles de voix là-bas)
 const PROJET = ['projet', 'depart', 'ames']; // notre projet, et ses deux sections : d'où chacun part, ce que ça donne à deux
 // Le grand ménage (1.57) : chaque lieu montre ses pages principales ; les autres sont rangées dans « Plus »,
 // chacune avec une ligne qui dit ce qu'on y fait. La page ouverte reste toujours visible dans la barre.
 const LIEUX = {
   home: { nom: 'Commencer', pages: [''], plus: [], aussi: ['nouvelles', 'depart', 'evolution', 'arbre', 'elan', 'guide'] },
-  studio: { nom: 'Jouer', pages: ['jammer', 'studio', 'labo', 'telidon', 'cercle', 'cathedrale', 'materiel'], plus: [], aussi: [] },
+  studio: { nom: 'Jouer', pages: ['jammer', 'studio', 'telidon', 'cathedrale', 'materiel'], plus: ['labo', 'cercle'], aussi: [] },
   ecrire: { nom: 'Écrire', pages: ['ecrire', 'paroles', 'mots', 'placer'], plus: ['jeux'], aussi: ['atelier'] },
   carnet: { nom: 'Retrouver', pages: ['carnet', 'chantier'], plus: ['coffre'], aussi: ['mur', 'corbeille', 'etincelles'] },
   apprendre: { nom: 'Apprendre', pages: ['accord', 'typevoix', 'oreille'], plus: ['lexique', 'evasion'], aussi: [...VOIX] },

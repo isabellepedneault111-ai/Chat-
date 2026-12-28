@@ -30,7 +30,7 @@ export default {
         <label class="btn primary">Choisir un fichier audio<input type="file" data-o="file" hidden></label>
         <button class="btn primary" data-o="direct">🎧 Écouter en direct</button>
         <button class="btn primary" data-o="midi-direct" data-bulle="Ton clavier MIDI, branché en USB : L’oreille voit chaque touche, nomme l’accord et la tonalité en direct, et garde le fil. Marche aussi pendant que tu joues dans GarageBand.">🎹 Mon clavier MIDI</button>
-        <button class="btn" data-o="micro">● Enregistrer mon clavier</button>
+        <button class="btn" data-o="micro" data-bulle="Enregistre une minute au micro (un clavier, une guitare, une voix), puis l’analyse comme un fichier.">● Enregistrer au micro</button>
         <label class="or-nettoie"><input type="checkbox" data-o="nettoie" ${store.get('oreilleNettoie', true) ? 'checked' : ''}> 🧹 sans le bruit</label>
         <span class="muted">ou</span>
         <select data-o="choix"><option value="">Une pièce ou un son de l’espace…</option>
@@ -816,7 +816,7 @@ export default {
         const morceaux = []; rec = new MediaRecorder(flux);
         rec.ondataavailable = (ev) => ev.data.size && morceaux.push(ev.data);
         rec.onstop = async () => {
-          flux.getTracks().forEach((t) => t.stop()); rec = null; b.textContent = '● Enregistrer mon clavier'; b.classList.remove('on');
+          flux.getTracks().forEach((t) => t.stop()); rec = null; b.textContent = '● Enregistrer au micro'; b.classList.remove('on');
           const ab = await new Blob(morceaux).arrayBuffer();
           if (!store.get('oreilleNettoie', true)) { await analyser(ab, 'Mon enregistrement'); return; }
           // Le bruit du cellulaire enlevé tout de suite ; l'original reste à un clic (« Le son d'origine »).

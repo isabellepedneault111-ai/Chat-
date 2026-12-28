@@ -60,6 +60,12 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.76', quand: '2026-12-28', titre: 'Le grand tour', items: [
+    ['Qu’est-ce qu’on fait ? (l’accueil)', ['Les huit portes de l’accueil sont à jour : ● Enregistrer · 🥁 Jammer · ✍ Écrire une chanson · 🎙 Chanter sur ma chanson · 🎧 Trouver les accords · ▣ Tripper avec l’image · ⇄ Envoyer un son à Frog · Nos idées.']],
+    ['Moins de doublons', ['Le kit n’est plus en double dans Le beat : il vit dans <b>Jouer › 🥁 Jammer</b>.', 'Mots sur la grille n’affiche plus les pastilles de la voix (Miroir, Gym vocal…) : il est dans Écrire, point.']],
+    ['Une barre Jouer qui tient', ['Jouer : Jammer · Le beat · Telidon · La cathédrale · Mon studio, et « Plus » pour le labo et le cercle. Plus rien de coupé au bout.']],
+    ['Petites clartés', ['Telidon dessine tout de suite en arrivant (plus d’écran noir).', 'L’oreille : « ● Enregistrer au micro » (au lieu de « mon clavier », qui se mêlait avec 🎹 Mon clavier MIDI).']],
+  ] },
   { v: '1.75', quand: '2026-12-28', titre: 'Plus loin que 1981', items: [
     ['🌀 Le rendu psychédélique', ['Telidon › <b>🌀 Le rendu</b> › « Psychédélique » : l’écran passe dans la carte graphique, qui le replie et le réinjecte en lui-même. Quatre effets : <b>tunnel infini</b> (chaque image retombe dans la précédente, en tournant), <b>fractale</b> (un mandala à six branches), <b>spirale sans fin</b> (l’image se répète en elle-même à l’infini), <b>liquide</b> (ça ondule, les couleurs se séparent).', '« Tout seul » change d’effet toutes les 16 basses fortes. La basse pousse tout : plus ça cogne, plus ça aspire.', 'Avec 🎥 « Ton image », tu entres dans le tunnel, la fractale, la spirale. Les mots quantiques et le conte passent dedans aussi. « Telidon 1981 » revient aux gros pixels.']],
     ['😌 Doux pour les yeux', ['Coché d’office (bloc 🎵 Le son) : les couleurs tournent toutes les 4 basses fortes au lieu de chacune, les basses éclairent moins fort, le mouvement « glitch » est mis de côté, et les mots quantiques changent lentement (une seconde et plus) et restent 7 secondes. Décoche pour le mode stroboscopique.']],

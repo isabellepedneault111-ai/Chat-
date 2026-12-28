@@ -663,7 +663,7 @@ export default {
       if (now - dernierTexte > 120) { dernierTexte = now; barre.style.width = `${Math.round(S.lvl * 100)}%`; lu.textContent = S.lvl > 0.02 ? `Volume ${Math.round(S.lvl * 100)} %` : 'Silence'; }
       raf = requestAnimationFrame(image);
     }
-    retracer(); majQuantBtn(); majCam(); majSuiv(); if (etat.rendu === 'trip') rendu('trip');
+    retracer(); eclair = 10; majQuantBtn(); majCam(); majSuiv(); // la première image apparaît tout de suite (pas d'écran noir à l'arrivée) if (etat.rendu === 'trip') rendu('trip');
     raf = requestAnimationFrame(image);
 
     // ---------- Les boutons ----------
