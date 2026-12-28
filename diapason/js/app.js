@@ -120,10 +120,10 @@ const PROJET = ['projet', 'depart', 'ames']; // notre projet, et ses deux sectio
 // chacune avec une ligne qui dit ce qu'on y fait. La page ouverte reste toujours visible dans la barre.
 const LIEUX = {
   home: { nom: 'Commencer', pages: [''], plus: [], aussi: ['nouvelles', 'depart', 'evolution', 'arbre', 'elan', 'guide'] },
-  studio: { nom: 'Jouer', pages: ['studio', 'telidon', 'cercle', 'cathedrale', 'materiel'], plus: [], aussi: [] },
+  studio: { nom: 'Jouer', pages: ['studio', 'labo', 'telidon', 'cercle', 'cathedrale', 'materiel'], plus: [], aussi: [] },
   ecrire: { nom: 'Écrire', pages: ['ecrire', 'paroles', 'mots', 'placer'], plus: ['jeux'], aussi: ['atelier'] },
   carnet: { nom: 'Retrouver', pages: ['carnet', 'chantier'], plus: ['coffre'], aussi: ['mur', 'corbeille', 'etincelles'] },
-  apprendre: { nom: 'Apprendre', pages: ['accord', 'typevoix', 'oreille', 'labo'], plus: ['lexique', 'evasion'], aussi: [...VOIX] },
+  apprendre: { nom: 'Apprendre', pages: ['accord', 'typevoix', 'oreille'], plus: ['lexique', 'evasion'], aussi: [...VOIX] },
   relier: { nom: 'Se relier', pages: ['relais', 'calendrier', 'projet', 'passage'], plus: ['bilan'], aussi: ['ames'] },
 };
 const DESC = { '': 'Ce qu’on fait aujourd’hui', projet: 'Notre cap, notre plan de six mois', calendrier: 'Proposer et voir nos rencontres', bilan: 'Où on est rendus, ce qui progresse', passage: 'Le rituel de la nouvelle lune', evasion: 'Découvrir l’app en jouant (escape room)',

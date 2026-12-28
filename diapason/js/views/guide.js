@@ -12,6 +12,7 @@ export const ENVIES = [
   ['Jouer', [
     ['●', 'Enregistrer', 'Le bouton rouge en haut : tout ce qui joue est gardé, chaque son sur sa piste. Un clic pour arrêter, puis écouter et garder.', null, 'rec prise enregistrement garder'],
     ['♪', 'Jouer (le beat)', 'Un rythme et des accords qui tournent ; on joue ou on chante par-dessus. « Prise sur la boucle » garde ta voix sur le beat.', '#/studio', 'beat batterie accords boucle tempo grille séquenceur'],
+    ['∿', 'Le labo', 'Le synthé du rythme : accélère un rythme jusqu’à ce qu’il devienne une note, et joue avec.', '#/labo', 'rythme note expérience'],
     ['▣', 'Telidon', 'L’écran dessine la musique en direct (formes, couleurs, mouvement). À projeter.', '#/telidon', 'image visuel projecteur vidéo mapping'],
     ['○', 'Le cercle', 'Des jeux de rythme et de voix à plusieurs, même sans savoir jouer.', '#/cercle', 'groupe classe percussion choeur jam'],
     ['✶', 'La cathédrale', 'Quelques accords deviennent tout un orchestre, qu’on transforme en changeant des nombres.', '#/cathedrale', 'orchestre accords arrangement'],
@@ -35,7 +36,6 @@ export const ENVIES = [
     ['♨', 'Gym vocal', 'Des échauffements par objectif (réveil, aigus, impro…), en 3 niveaux. Écouter, puis chanter.', '#/gym', 'échauffement exercices niveau'],
     ['◐', 'Quel type de voix?', 'Chanter une chanson connue dans 5 tons : ton type de voix.', '#/typevoix', 'soprano alto contralto ténor test'],
     ['◎', 'L’oreille', 'Dépose une pièce : son tempo, sa tonalité, ses accords. Puis jouer par-dessus.', '#/oreille', 'analyse accords tempo tonalité fichier'],
-    ['∿', 'Le labo', 'Accélérer un rythme jusqu’à ce qu’il devienne une note.', '#/labo', 'rythme note expérience'],
     ['Aa', 'Notre lexique', 'Chaque mot de l’app, expliqué.', '#/lexique', 'mots définitions aide'],
     ['🗝', 'L’évasion', 'Découvrir l’app en jouant.', '#/evasion', 'escape jeu découvrir'],
   ]],
