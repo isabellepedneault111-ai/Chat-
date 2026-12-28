@@ -649,7 +649,7 @@ export default {
                 <button class="btn primary" data-i="listen">● Écouter mon instrument</button>
                 <button class="btn" data-i="midi">Clavier MIDI</button>
               </div>
-              <p class="muted small inst-status">Joue des accords tenus, un à la fois. Guitare, piano, ukulélé : tout ce qui fait des accords.</p>
+              <p class="muted small inst-status">Joue des accords tenus, un à la fois. Guitare, piano, ukulélé : tout ce qui fait des accords.</p><p class="small"><a href="#/oreille">🎹 Au clavier MIDI, L’oreille montre plus : la tonalité, la gamme et le fil de tes accords →</a></p>
             </div>
             <div class="panel inst-ideas">
               <p class="tape">Pistes</p>

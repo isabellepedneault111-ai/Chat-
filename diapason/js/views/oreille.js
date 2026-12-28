@@ -9,6 +9,7 @@ import { garderDerniere } from '../memoire-son.js';
 import { surveiller, reprendre, arreter as arreterDossier, surEtat, dossierPossible, recoit, recevoirIci, envoyerAOrdi } from '../arrivee.js';
 import { bordsMusique, chromaDuSpectre, accordDuChroma, hauteurDirecte, diagnosticHarmonie, ecouter, boucler, rendreBoucle, corrigerNotes, changerAccordSon, plan, wav, copier, couper, coller, remplir, diagnostic, notesVoix, harmoniserVoix, reduireBruit, nomNote, trouverAccords, grilleMesures, grilleTexte, nomAccord, SORTES_ACCORD, NOTES_FR } from '../oreille.js';
 import { chargerGrille, poserFond } from './studio.js';
+import { estimateKey } from '../instrument.js';
 import { diagramme, nomSimple } from '../guitare.js';
 
 const PIECES = [['data/sons/frog-joywalk-complet.mp3', 'Joy Walk (Frog)'], ['data/sons/frog-visite.mp3', 'Projet 1, après la pause (Frog)']];
@@ -28,6 +29,7 @@ export default {
       <section class="panel or-src">
         <label class="btn primary">Choisir un fichier audio<input type="file" data-o="file" hidden></label>
         <button class="btn primary" data-o="direct">🎧 Écouter en direct</button>
+        <button class="btn primary" data-o="midi-direct" data-bulle="Ton clavier MIDI, branché en USB : L’oreille voit chaque touche, nomme l’accord et la tonalité en direct, et garde le fil. Marche aussi pendant que tu joues dans GarageBand.">🎹 Mon clavier MIDI</button>
         <button class="btn" data-o="micro">● Enregistrer mon clavier</button>
         <label class="or-nettoie"><input type="checkbox" data-o="nettoie" ${store.get('oreilleNettoie', true) ? 'checked' : ''}> 🧹 sans le bruit</label>
         <span class="muted">ou</span>
@@ -38,16 +40,20 @@ export default {
         <p class="or-etat muted small"></p>
         <details class="or-dicta"><summary>Un mémo du Dictaphone (iPhone)?</summary><ol><li>Dans <b>Dictaphone</b>, touche le mémo, puis <b>···</b> → <b>Partager</b> → <b>Enregistrer dans Fichiers</b>.</li><li>Ici, <b>Choisir un fichier audio</b> → <b>Choisir le fichier</b> → <b>Parcourir</b> → le mémo (.m4a ou .qta, les deux marchent).</li><li>Si Safari refuse de le décoder, un bouton <b>▶ Le lire avec le lecteur du téléphone</b> apparaît : il l’écoute en entier, en silence, puis l’analyse.</li></ol><p class="muted small">Sur un ordi : glisse le fichier du Dictaphone sur ce bouton, ou partage-le-toi par courriel ou AirDrop. Le mémo peut aussi aller au mur (Nos idées, bouton ♫) : il sera ensuite dans la liste ci-dessus.</p></details>
         <div class="or-dossier"></div>
-        <details class="or-dicta or-astuce-d"><summary>Des accords joués au clavier?</summary><p class="muted small or-astuce">Pour trouver les accords d’un bout joué au clavier : enregistre-le ici (micro) ou dépose le fichier. Un son clair, sans batterie, donne le meilleur résultat. Branché en MIDI, le studio les lit encore plus juste, en direct : <a href="#/studio?tab=instrument">Studio → Mon instrument</a>.</p></details>
+        <details class="or-dicta or-astuce-d"><summary>Des accords joués au clavier?</summary><p class="muted small or-astuce">Pour trouver les accords d’un bout joué au clavier : enregistre-le ici (micro) ou dépose le fichier. Un son clair, sans batterie, donne le meilleur résultat. Branché en MIDI, c’est encore plus juste, en direct : « 🎹 Mon clavier MIDI », juste au-dessus..</p></details>
       </section>
       <section class="panel or-direct" hidden>
         <div class="od-tete"><h2>En direct</h2><span class="od-niv" aria-hidden="true"><i></i></span><span class="od-duree mono">0:00</span>
           <button class="btn small primary" data-o="direct-analyser">Analyser ce que je viens de jouer</button><button class="btn small" data-o="direct-stop">■ Arrêter</button></div>
         <div class="od-grand"><div class="od-acc"><small>l’accord</small><b>—</b><span class="od-gt"></span></div>
           <div class="od-note"><small>la note la plus présente</small><b>—</b><div class="od-aig"><span class="od-zero"></span><i></i></div><span class="od-cents muted">joue ou chante une note tenue</span></div></div>
+        <div class="od-midi" hidden><p class="od-cle"></p>
+          <p class="row"><label class="check"><input type="checkbox" data-o="midi-son" ${store.get('oreilleMidiSon', true) ? 'checked' : ''}> 🔊 le son de FLIP</label> <span class="muted small">décoche si GarageBand joue déjà ton clavier : pas de son en double</span></p></div>
         <div class="od-kb"></div>
+        <div class="od-midi-act" hidden><button class="btn primary" data-o="midi-beat">↻ Ces accords en boucle dans le beat</button><button class="btn" data-o="midi-efface">↺ Recommencer le fil</button></div>
         <div class="od-fil-t"><b>Le fil</b> <span class="muted small">les accords dans l’ordre où ils ont sonné, avec leur durée</span></div><div class="od-fil"></div>
-        <p class="muted small">L’oreille écoute le micro sans rien envoyer nulle part. Un son clair (un clavier, une guitare, une voix) donne le meilleur résultat ; des écouteurs évitent qu’elle entende aussi ce que joue l’ordi. Tout est gardé : « Analyser » fait l’analyse complète de ce que tu viens de jouer (grille, parties, notes).</p>
+        <p class="muted small od-midi-aide" hidden>L’oreille lit les touches de ton clavier (rien ne part nulle part). Un accord compte quand tu le tiens un instant ; la tonalité apparaît après quelques secondes de jeu. Ton clavier peut jouer GarageBand en même temps.</p>
+        <p class="muted small od-micro-aide">L’oreille écoute le micro sans rien envoyer nulle part. Un son clair (un clavier, une guitare, une voix) donne le meilleur résultat ; des écouteurs évitent qu’elle entende aussi ce que joue l’ordi. Tout est gardé : « Analyser » fait l’analyse complète de ce que tu viens de jouer (grille, parties, notes).</p>
       </section>
       <section class="or-res" hidden>
         <h2 class="or-titre"></h2>
@@ -731,6 +737,77 @@ export default {
       };
       direct.raf = requestAnimationFrame(tour);
     }
+    // 🎹 L'oreille en direct, au clavier MIDI : chaque touche est vue exactement (pas besoin du micro). Les notes tenues
+    // font l'accord ; toutes les notes jouées, pondérées par leur durée, font la tonalité. Le clavier USB peut jouer
+    // GarageBand en même temps (le Mac partage le MIDI) : L'oreille regarde, GarageBand fait le son.
+    let mdir = null;
+    function midiStop() {
+      if (!mdir) return; const d = mdir; mdir = null; clearInterval(d.tic);
+      d.entrees.forEach((i) => i.removeEventListener('midimessage', d.recoit)); if (d.acces) d.acces.onstatechange = null;
+      const b = q('[data-o=midi-direct]'); if (b) { b.textContent = '🎹 Mon clavier MIDI'; b.classList.remove('on'); }
+      q('.od-midi').hidden = true; q('.od-midi-act').hidden = true; q('.od-midi-aide').hidden = true; q('.od-micro-aide').hidden = false; q('[data-o=direct-analyser]').hidden = false; q('.od-note small').textContent = 'la note la plus présente';
+      return d;
+    }
+    async function midiStart() {
+      if (mdir) { midiStop(); q('.or-direct').hidden = true; return; }
+      if (!navigator.requestMIDIAccess) { toast(/Safari/.test(navigator.userAgent) && !/Chrome|Edg|Firefox/.test(navigator.userAgent) ? 'Safari ne lit pas les claviers MIDI : ouvre FLIP dans Chrome sur ton Mac.' : 'Ce navigateur ne lit pas le MIDI : essaie Chrome.'); return; }
+      let acces; try { acces = await navigator.requestMIDIAccess(); } catch { toast('Accès au MIDI refusé : autorise-le dans la barre d’adresse.'); return; }
+      if (direct) directStop();
+      arrete(); audio().resume?.();
+      const box = q('.or-direct'); box.hidden = false; q('.od-tete h2').textContent = 'En direct · mon clavier';
+      q('.od-midi').hidden = false; q('.od-midi-act').hidden = false; q('.od-midi-aide').hidden = false; q('.od-micro-aide').hidden = true; q('[data-o=direct-analyser]').hidden = true; q('.od-note small').textContent = 'la dernière note';
+      q('.od-cents').textContent = 'au clavier, toujours juste'; q('.od-aig').hidden = true;
+      if (!box._kb) box._kb = keyboard(q('.od-kb'), { from: 48, to: 76 });
+      const b = q('[data-o=midi-direct]'); b.textContent = '■ Arrêter mon clavier'; b.classList.add('on');
+      if (store.get('oreilleMidiSon', true)) import('../midi-son.js').then((m) => !m.midiSonActif() && m.midiSon(true, { silencieux: true }));
+      const d = mdir = { acces, entrees: [], tenues: new Map(), poids: new Float64Array(12), fil: [], acc: null, t0: performance.now(), dern: 0, tic: 0, recoit: null };
+      d.recoit = (e) => {
+        const [st, n, v] = e.data; const cmd = st & 0xf0; const t = performance.now();
+        if (cmd === 0x90 && v > 0) { d.tenues.set(n, t); d.dern = n; q('.od-note b').textContent = nomNote(n); }
+        else if (cmd === 0x80 || (cmd === 0x90 && v === 0)) { const t0 = d.tenues.get(n); if (t0 != null) { d.poids[n % 12] += Math.min(4, (t - t0) / 1000) + 0.15; d.tenues.delete(n); } }
+        else return;
+        peindre();
+      };
+      const brancher = () => { d.entrees.forEach((i) => i.removeEventListener('midimessage', d.recoit)); d.entrees = [...acces.inputs.values()]; d.entrees.forEach((i) => i.addEventListener('midimessage', d.recoit)); q('.od-duree').textContent = d.entrees.length ? d.entrees.map((i) => i.name).join(', ') : 'branche ton clavier (USB)'; };
+      acces.onstatechange = () => mdir === d && brancher(); brancher();
+      q('.od-fil').innerHTML = '<span class="muted small">Joue un accord (3 notes ou plus) : il s’inscrit ici.</span>'; box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Un accord entre dans le fil s'il tient un sixième de seconde (pas au passage d'un arpège rapide).
+      let cand = ''; let candT = 0;
+      d.tic = setInterval(() => {
+        if (mdir !== d) return; const now = performance.now(); const sec = (now - d.t0) / 1000;
+        const notes = [...d.tenues.keys()]; let a = null;
+        if (notes.length >= 2) { const ch = new Array(12).fill(0); notes.forEach((m) => { ch[m % 12] += 1; }); ch[Math.min(...notes) % 12] += 0.6; a = accordDuChroma(ch); }
+        const nom = a?.nom || ''; if (nom !== cand) { cand = nom; candT = now; }
+        if (a && now - candT > 160 && nom !== (d.acc?.nom || '')) {
+          d.acc = a; const der = d.fil[d.fil.length - 1]; if (der && !der.fin) der.fin = sec; d.fil.push({ nom, r: a.r, q: a.q, t: sec, fin: null });
+          q('.od-acc b').innerHTML = joli(nom); q('.od-gt').textContent = `guitare : ${nomSimple(a.r, a.q)}`;
+          q('.od-fil').innerHTML = d.fil.slice(-16).map((x, i, l) => `<span class="od-f ${i === l.length - 1 ? 'ici' : ''}">${joli(x.nom)}<small>${x.fin ? `${(x.fin - x.t).toFixed(1).replace('.', ',')} s` : '…'}</small></span>`).join('');
+        }
+        if (!notes.length && d.acc) { const der = d.fil[d.fil.length - 1]; if (der && !der.fin) der.fin = sec; }
+        const cle = cleMidi(d); if (cle) q('.od-cle').innerHTML = `<b>Tonalité : ${esc(cle.nom)}</b> · la gamme : ${cle.gamme.map(esc).join(' · ')}`;
+      }, 50);
+      function peindre() {
+        const notes = new Set(d.tenues.keys()); const a = d.acc;
+        box._kb.keys.forEach((k, m) => { k.classList.toggle('k-note', notes.has(m) || [...notes].some((n) => n < 48 || n > 76 ? (n - m) % 12 === 0 && false : false)); k.classList.toggle('k-jeu', !!a && notes.size > 1 && (IVS[a.q] || IVS.M).some((iv) => (m - a.r - iv) % 12 === 0)); k.classList.toggle('k-jeu-r', !!a && notes.size > 1 && (m - a.r) % 12 === 0); });
+      }
+    }
+    // La tonalité de ce qu'on a joué : il faut un peu de matière (une dizaine de secondes de notes) avant de se prononcer.
+    const NOMS_C = ['Do', 'Do♯', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
+    function cleMidi(d) {
+      const p = [...d.poids]; d.tenues.forEach((t0, n) => { p[n % 12] += Math.min(4, (performance.now() - t0) / 1000); });
+      if (p.reduce((a, b) => a + b, 0) < 6) return null;
+      const k = estimateKey(p); const pas = k.mode === 'majeur' ? [0, 2, 4, 5, 7, 9, 11] : [0, 2, 3, 5, 7, 8, 10];
+      return { tonic: k.tonic, mode: k.mode, nom: `${NOMS_C[k.tonic]} ${k.mode}`, gamme: pas.map((x) => NOMS_C[(k.tonic + x) % 12]) };
+    }
+    // Les accords du fil (sans les passages éclair, sans répéter deux fois de suite) : 2 à 8 accords d'une mesure.
+    function grilleMidi() {
+      if (!mdir) return null; const L = []; mdir.fil.forEach((x) => { const dur = (x.fin ?? (performance.now() - mdir.t0) / 1000) - x.t; if (dur < 0.35) return; if (L.length && L[L.length - 1].nom === x.nom) return; L.push(x); });
+      let derniers = L.slice(-8);
+      for (let per = 2; per <= derniers.length / 2; per++) if (derniers.length % per === 0 && derniers.every((x, i) => x.nom === derniers[i % per].nom)) { derniers = derniers.slice(0, per); break; } // Do Sol Lam Fa ×2 = un seul tour
+      if (derniers.length < 2) { toast('Joue au moins deux accords (tenus une demi-seconde) : ils feront la boucle.'); return null; }
+      const cle = cleMidi(mdir); const ton = cle ? (cle.mode === 'majeur' ? cle.tonic : (cle.tonic + 3) % 12) : derniers[0].r;
+      return { ton, chords: derniers.map((x) => [x.r, x.q, 4]) };
+    }
     // Enregistrer son clavier au micro, jusqu'à une minute, puis l'analyser comme un fichier.
     async function micro(b) {
       if (rec) { rec.stop(); return; }
@@ -753,6 +830,7 @@ export default {
     el.addEventListener('change', async (e) => {
       const o = e.target.dataset.o;
       if (o === 'nettoie') { store.set('oreilleNettoie', e.target.checked); return; }
+      if (o === 'midi-son') { store.set('oreilleMidiSon', e.target.checked); import('../midi-son.js').then((m) => m.midiSon(e.target.checked, { silencieux: true })); return; }
       if (o === 'recoit') { recevoirIci(e.target.checked); toast(e.target.checked ? 'Ce navigateur reçoit maintenant les mémos envoyés de ton iPhone.' : 'Ce navigateur ne reçoit plus les mémos.'); return; }
       if (o === 'envoi' && e.target.files[0]) {
         const f = e.target.files[0]; e.target.value = ''; const lab = e.target.closest('label'); const txt = lab.firstChild;
@@ -839,8 +917,11 @@ export default {
         const st = store.get('motsReglages', {}); store.set('motsReglages', { ...st, source: 'oreille' });
         location.hash = '#/mots'; return;
       }
-      if (o === 'direct') { directStart(); return; }
-      if (o === 'direct-stop') { directStop(); q('.or-direct').hidden = true; return; }
+      if (o === 'direct') { if (mdir) midiStop(); q('.od-tete h2').textContent = 'En direct'; q('.od-aig').hidden = false; directStart(); return; }
+      if (o === 'midi-direct') { midiStart(); return; }
+      if (o === 'midi-efface' && mdir) { mdir.fil = []; mdir.acc = null; mdir.poids.fill(0); q('.od-fil').innerHTML = ''; q('.od-cle').textContent = ''; q('.od-acc b').textContent = '—'; return; }
+      if (o === 'midi-beat') { const g = grilleMidi(); if (!g) return; chargerGrille(g.ton, g.chords, 'Mon clavier'); midiStop(); toast('Tes accords tournent dans le beat. ▶ pour lancer.'); location.hash = '#/studio?tab=beat'; return; }
+      if (o === 'direct-stop') { directStop(); midiStop(); q('.or-direct').hidden = true; return; }
       if (o === 'direct-analyser') { const d = directStop(); if (!d?.rec) { toast('Rien d’enregistré.'); return; }
         d.rec.addEventListener('stop', async () => { const blob = new Blob(d.morceaux, { type: d.rec.mimeType || 'audio/webm' }); await analyser(await blob.arrayBuffer(), `En direct · ${new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' })}`); q('.or-res')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, { once: true }); return; }
       const wv = e.target.closest('[data-wav-a]');
@@ -1013,6 +1094,6 @@ export default {
       }
     });
     addEventListener('resize', dessiner);
-    return () => { directStop(); arrete(); removeEventListener('flip:oreille', prendreArrivee); removeEventListener('diapason:stop', surStop); removeEventListener('resize', dessiner); roC.disconnect(); cv.dispose?.(); };
+    return () => { directStop(); midiStop(); arrete(); removeEventListener('flip:oreille', prendreArrivee); removeEventListener('diapason:stop', surStop); removeEventListener('resize', dessiner); roC.disconnect(); cv.dispose?.(); };
   },
 };
