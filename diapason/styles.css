@@ -5885,3 +5885,7 @@ iframe#nl-badge-frame { display: none !important; }
 .m-onglets button[aria-selected="true"] { background: var(--ink); color: #fff; }
 .m-onglet-aide { margin: 0 0 12px; }
 .m-mt-groupe[hidden], [data-mt][hidden] { display: none !important; }
+/* Mots sur la grille, allégé (1.78) : la fin repliée ; le menu ⋯ d'une ligne porte les outils rares. */
+.mo-fin > summary.mo-fin-t { cursor: pointer; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.mo-fin > summary.mo-fin-t small { color: var(--muted); }
+.mo-fin[open] > summary { margin-bottom: 10px; }

@@ -60,6 +60,10 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.78', quand: '2026-12-28', titre: 'Mots sur la grille, plus léger', items: [
+    ['Moins de boutons par ligne', ['Sur chaque ligne, il reste l’essentiel : <b>↻ Une autre</b>, <b>▶</b> (l’écouter) et <b>✏️ Ajuster</b>. Le reste est dans le <b>⋯</b> de la ligne : 🔇 Silence ici, 🔁 En boucle, ▶ d’ici, ajouter avant/après, monter, descendre, chœurs, le rythme de la ligne.']],
+    ['La fin repliée', ['En bas, « Et ensuite… » se déplie au besoin : essayer 7 rythmes, copier le texte, mettre au journal, comment c’est fait.', 'En haut de la page, on lit maintenant « Écrire · mots sur la grille » : on est bien dans Écrire.']],
+  ] },
   { v: '1.77', quand: '2026-12-28', titre: 'Mon studio, en trois onglets', items: [
     ['Une chose à la fois', ['Mon studio ne s’empile plus : trois onglets en haut. <b>🏠 Mes appareils</b> (ta pièce, détecter, placer, partager) · <b>🎹 Clavier et GarageBand</b> (entendre ton clavier MIDI, relier GarageBand) · <b>🔊 Frog et la console</b> (le son dans les enceintes de l’autre, le pont de la Xone).', 'L’onglet choisi reste choisi. Et la recherche (« enceintes », « garageband », « pont »…) ouvre directement le bon.']],
   ] },
