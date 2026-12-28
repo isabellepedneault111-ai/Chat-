@@ -63,6 +63,7 @@ export const VERSIONS = [
   { v: '1.69', quand: '2026-12-28', titre: 'Un mot et on y est, et ton clavier qui sonne', items: [
     ['🔍 Chercher, partout', ['En haut, la loupe « Chercher » (ou la touche / ). Tape un mot, ou touche 🎙 et dis-le : « midi », « l’oreille », « enceintes », « mot secret ». On arrive sur la page, et le bon bouton clignote.']],
     ['🎹 Entendre mon clavier MIDI', ['Branche ton clavier en USB : Mon studio › « 🎹 Faire jouer mon clavier » (ou cherche « midi »). Chaque touche joue un vrai son, sur toutes les pages : piano, piano électrique, cordes, chœur, harpe, célesta, flûte, cuivres. La pédale de sustain marche. Le son sort du Mac, ou de ton enceinte Bluetooth. Sur Mac : dans Chrome, pas Safari.']],
+    ['🎸 Relier GarageBand', ['Mon studio › « 🎸 Relier GarageBand » (ou cherche « garageband ») : le beat, l’orchestre de la cathédrale, la mélodie et les accords de Mots sur la grille partent aussi vers GarageBand, qui les joue avec ses instruments. Trois étapes, la première une seule fois sur le Mac. On coche ce qui part : une source à la fois = une piste à la fois.']],
     ['Où c’est, toujours écrit', ['Chaque résultat dit où il vit, par exemple « Apprendre › L’oreille ». À force, on apprend la carte de l’app. Les fautes passent (« orielle » trouve L’oreille), et vos chansons et vos idées du mur sont dedans aussi.']],
   ] },
   { v: '1.68', quand: '2026-12-28', titre: 'Un clavier sous la main', items: [

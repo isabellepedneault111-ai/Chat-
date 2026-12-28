@@ -4,6 +4,7 @@ import { store, keyboard, toast, animate, autoCanvas, getProfile } from '../ui.j
 import { avantPrise, arreterMetronome, metroHTML } from '../metronome.js';
 import { FR, mtof, chordIntervals, chordName, hash, rng, mod12, clamp, nameFR } from '../music.js';
 import { midiSonActif, midiSon } from '../midi-son.js';
+import { gbNote, GM_DRUM } from '../garageband.js';
 import { createListener, connectMIDI, chordLabel, estimateKey, suggestNext, diatonic, majorTonic } from '../instrument.js';
 import { DRUM_PRESETS, PROGRESSIONS, DEFIS_IMPRO } from '../data.js';
 import { clockStart, clockStep, clockStop } from '../console.js';
@@ -85,17 +86,17 @@ function scheduleStep(step, t) {
   const st = step % 16;
   const sixteenth = 60 / S.bpm / 4;
   clockStep(t, sixteenth); // horloge MIDI vers le matériel de Frog, si choisie
-  ROWS.forEach(([r]) => { if (S.grid[r][st]) drums[{ k: 'kick', s: 'snare', h: 'hat', c: 'clap' }[r]](t, st % 4 === 0 ? 1 : 0.8); });
+  ROWS.forEach(([r]) => { if (S.grid[r][st]) { const k = { k: 'kick', s: 'snare', h: 'hat', c: 'clap' }[r]; drums[k](t, st % 4 === 0 ? 1 : 0.8); gbNote('batterie', GM_DRUM[k], { when: t, dur: 0.1, vel: st % 4 === 0 ? 0.9 : 0.7 }); } });
   const ch = chordAtStep(step); const dans = (step % pasBoucle()) - ch.start;
-  if (dans === 0) S.padG = pad(chordIntervals(ch.qual).map((iv) => mtof(48 + ch.root + iv)), t, sixteenth * ch.len, 0.045);
-  if (dans === 0 || (dans % 16 === 8 && ch.len - dans >= 4) || (dans % 16 === 11 && ch.len - dans >= 2)) bass(mtof(36 + ch.root), t, sixteenth * (dans % 16 === 11 ? 2 : 3));
+  if (dans === 0) { S.padG = pad(chordIntervals(ch.qual).map((iv) => mtof(48 + ch.root + iv)), t, sixteenth * ch.len, 0.045); chordIntervals(ch.qual).forEach((iv) => gbNote('beat', 48 + ch.root + iv, { when: t, dur: sixteenth * ch.len * 0.97, vel: 0.55 })); }
+  if (dans === 0 || (dans % 16 === 8 && ch.len - dans >= 4) || (dans % 16 === 11 && ch.len - dans >= 2)) { bass(mtof(36 + ch.root), t, sixteenth * (dans % 16 === 11 ? 2 : 3)); gbNote('basse', 36 + ch.root, { when: t, dur: sixteenth * (dans % 16 === 11 ? 2 : 3), vel: 0.8 }); }
   if (st % 2 === 0) {
     const slot = (step % 64) >> 1;
     const ms = padMidis();
     S.melody.forEach((n) => {
       if (n.slot !== slot) return;
       if (n.skip) { n.skip = false; return; }
-      pluck(mtof(ms[n.deg]), { when: t, gain: 0.3, dur: sixteenth * 6 });
+      pluck(mtof(ms[n.deg]), { when: t, gain: 0.3, dur: sixteenth * 6 }); gbNote('beat', ms[n.deg], { when: t, dur: sixteenth * 6, vel: 0.75 });
     });
   }
 }

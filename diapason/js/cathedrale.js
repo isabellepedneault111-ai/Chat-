@@ -3,6 +3,7 @@
 // rapide, l'harmonie (les mêmes rapports entre les fréquences : un accord en intonation juste, sans arrondi au piano).
 // Cowell, New Musical Resources (1930) ; Stockhausen, « …wie die Zeit vergeht… » (1957).
 // Le labo propose la cathédrale ; Frog et Zaza décident où mettre la lumière.
+import { gbNote } from './garageband.js';
 import { audio, out, lampeHorsLigne } from './audio.js';
 import { joue, prechargerSons, echantillons, reglage, boucler } from './sampler.js';
 
@@ -223,7 +224,7 @@ export function jouer(oeuvre, { depuis = 0, onFin, sortie = null, vivant = null 
     while (i < oeuvre.notes.length && t0 + oeuvre.notes[i].t < horizon) {
       let n = oeuvre.notes[i++]; if (t0 + n.t < c.currentTime - 0.25) continue; // après une veille : les notes passées sont sautées
       if (vives.length && vivant && n.d != null) { n = { ...n }; moduler(n, vives, oeuvre.voix || [], vivant); }
-      joue(n.banque, n.midi, { when: t0 + n.t, dur: n.dur, vel: Math.max(0, n.vel), dest: destDe(n) });
+      joue(n.banque, n.midi, { when: t0 + n.t, dur: n.dur, vel: Math.max(0, n.vel), dest: destDe(n) }); gbNote('orchestre', n.midi, { when: t0 + n.t, dur: n.dur, vel: Math.max(0, n.vel) });
       // Et sur le matériel de Frog : la même note, arrondie au demi-ton (le MIDI ne connaît pas l'intonation juste).
       if (sortie) { const ch = canal(n.banque); const m = Math.max(0, Math.min(127, Math.round(n.midi))); const ts = performance.now() + (t0 + n.t - c.currentTime) * 1000; try { sortie.send([0x90 | ch, m, Math.max(1, Math.min(127, Math.round(n.vel * 140)))], ts); sortie.send([0x80 | ch, m, 0], ts + n.dur * 1000); } catch { /* appareil débranché */ } }
     }

@@ -2,7 +2,7 @@
 // (détecté ou ajouté à la main) à sa place, à sa couleur, à sa taille, avec son câble jusqu'à l'ordinateur et une case
 // pour l'activer. Ce qui est actif, le filet l'écoute ; les témoins s'allument quand le son ou les notes passent.
 // Une photo de la vraie pièce peut servir de calque. Et l'autre peut voir le studio, s'il est partagé.
-import { toast } from '../ui.js';
+import { toast, store } from '../ui.js';
 import { pont, onPont, brancher, debrancher, parLePont, lienParLePont, choisirAppareil, silencePont, pontAJour, PONT_VERSION } from '../pont.js';
 import { nav, windows, garderTelechargement, autoriserPont, aideMidi } from '../navigateur.js';
 import { inventaire, appareils, proposes, garder, ignorer, ignores, retablir, regler, ajouter, retirer, detecter, onMateriel, onActivite, SORTES, filet, tendre, relacher, niveau, DUREES, duree, choisirDuree, dureeTexte } from '../materiel.js';
@@ -69,6 +69,7 @@ export default {
         </div>
       </section>
       <section class="panel m-midison"></section>
+      <section class="panel m-gb"></section>
       <section class="panel m-liaison" aria-live="polite"></section>
       <section class="panel m-pont" aria-live="polite"></section>
       <div class="m-meubles-l" aria-label="Mes meubles : touche-en un pour le choisir, même s’il est caché sous un appareil"></div>
@@ -257,6 +258,38 @@ export default {
     }); };
     majMs();
     hoteMs?.addEventListener('click', async (e) => { const a = e.target.closest('[data-ms]')?.dataset.ms; if (!a) return; const m = await import('../midi-son.js'); await m.midiSon(a === 'on'); majMs(); });
+    // 🎸 Relier GarageBand : FLIP envoie ses notes au câble MIDI virtuel du Mac (IAC) ; GarageBand les joue.
+    const hoteGb = el.querySelector('.m-gb');
+    const majGb = async () => { if (!hoteGb) return; const G = await import('../garageband.js'); const st = G.gbEtat();
+      const pasMidi = !navigator.requestMIDIAccess;
+      const L = pasMidi ? [] : (st.on || store.get('gbVu', false) ? (await G.sortiesGB()) || [] : null);
+      hoteGb.innerHTML = `<h2>🎸 Relier GarageBand</h2>
+        <p>${st.on ? `<b class="m-li-ok">● Relié</b> : FLIP joue aussi dans « ${esc(st.sortie?.name || '')} ». Dans GarageBand, choisis une piste « Instrument logiciel » : elle joue ce que FLIP envoie.` : 'Les notes de FLIP (le beat, l’orchestre, la mélodie de ta chanson) jouées par les instruments de GarageBand. Et tu peux les enregistrer là-bas, piste par piste.'}</p>
+        ${pasMidi ? '<p class="m-pont-err"><b>Safari ne parle pas MIDI.</b> Ouvre FLIP dans Chrome sur ton Mac pour relier GarageBand.</p>' : ''}
+        <ol class="m-gb-pas">
+          <li><b>Sur le Mac, une fois pour toutes :</b> ouvre « Configuration audio et MIDI » (⌘ + espace, tape « audio midi »). Menu Fenêtre › Afficher le studio MIDI. Double-clique « Gestionnaire IAC », coche « Le gestionnaire est en ligne ».</li>
+          <li><b>Dans GarageBand :</b> nouveau projet, piste « Instrument logiciel » ; choisis un son (synthé, cordes, batterie…).</li>
+          <li><b>Ici :</b> choisis la sortie « Gestionnaire IAC Bus 1 » (ou « IAC Driver Bus 1 »), touche « ♪ Note test » : GarageBand doit jouer un petit arpège.</li>
+        </ol>
+        ${L === null ? '<p class="row"><button class="btn" data-gb="voir">Chercher les sorties MIDI</button></p>' : pasMidi ? '' : `<p class="row"><label class="field"><span>Sortie</span><select data-gb="sortie"><option value="">choisir…</option>${L.map((o) => `<option value="${esc(o.id)}" ${o.id === st.sortie?.id || (!st.sortie && /IAC|Gestionnaire/i.test(o.name)) ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select></label>
+          <button class="btn" data-gb="test">♪ Note test</button>
+          <button class="btn ${st.on ? '' : 'primary'}" data-gb="${st.on ? 'off' : 'on'}">${st.on ? '■ Délier' : '🎸 Relier'}</button></p>
+          ${L.length ? '' : '<p class="small m-pont-err">Aucune sortie MIDI. Fais l’étape 1, puis touche « Chercher » de nouveau.</p>'}
+          <fieldset class="m-gb-src"><legend>Ce qui part vers GarageBand</legend>${G.SOURCES_GB.map(([k, l]) => `<label class="check"><input type="checkbox" data-gb-src="${k}" ${st.sources.has(k) ? 'checked' : ''}> ${esc(l)}</label>`).join('')}</fieldset>`}
+        <details class="m-pont-aide"><summary>Bon à savoir</summary>
+          <p class="small"><b>Une piste à la fois.</b> GarageBand joue tout ce qui arrive avec l’instrument de la piste choisie. Pour des pistes séparées : coche une seule source (la batterie, par exemple), enregistre dans GarageBand, puis change de piste et de source.</p>
+          <p class="small"><b>Le tempo.</b> GarageBand ne suit pas le tempo de FLIP : mets le même nombre (BPM) des deux côtés avant d’enregistrer.</p>
+          <p class="small"><b>Ton clavier MIDI</b> : GarageBand l’entend déjà tout seul, pas besoin de FLIP pour ça.</p>
+          <p class="small"><b>Pour ne pas entendre le son en double</b>, baisse le volume de FLIP (ou celui de GarageBand).</p></details>`;
+    };
+    majGb();
+    hoteGb?.addEventListener('click', async (e) => { const a = e.target.closest('[data-gb]')?.dataset.gb; if (!a || e.target.matches('select')) return; const G = await import('../garageband.js');
+      if (a === 'voir') { store.set('gbVu', true); await G.sortiesGB(); }
+      if (a === 'test') { const s = hoteGb.querySelector('[data-gb=sortie]'); if (s?.value) await G.choisirSortieGB(s.value); G.noteTestGB(); return; }
+      if (a === 'on') { const s = hoteGb.querySelector('[data-gb=sortie]'); if (s?.value) await G.choisirSortieGB(s.value); await G.relierGB(true); }
+      if (a === 'off') await G.relierGB(false);
+      majGb(); });
+    hoteGb?.addEventListener('change', async (e) => { const G = await import('../garageband.js'); if (e.target.matches('[data-gb=sortie]')) await G.choisirSortieGB(e.target.value); const k = e.target.dataset.gbSrc; if (k) G.sourceGB(k, e.target.checked); });
     hotePont.addEventListener('click', (e) => { const a = e.target.closest('[data-pont]')?.dataset.pont; if (a === 'on') brancher(); if (a === 'off') debrancher(); });
     const offPont = onPont(rendrePont); rendrePont();
     const off1 = onMateriel(rendre);

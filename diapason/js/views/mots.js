@@ -1,6 +1,7 @@
 // Mots sur la grille (Ma voix) : un thème, des mots-clés, une grille d'accords (celle de L'oreille, celle de Jouer,
 // ou tapée à la main). FLIP assemble des lignes brouillon qui tombent sur les temps et riment, puis les chante
 // sur les accords : la voix-guide prend les notes de l'accord sur les temps forts.
+import { gbNote } from '../garageband.js';
 import { audio, out, drums, startMic, stopMic, onPitch, mic } from '../audio.js';
 import { demarrerPrise } from '../prise.js';
 import { joue, prechargerSons, accord as accordSon, notePiano } from '../sampler.js';
@@ -780,10 +781,10 @@ export default {
           const m = mDe(i, h, g.mesures.length); const ch = g.mesures[m][t] || (h === 0 && t === 0 ? accordA(g, m, 0) : null); if (!ch) continue;
           let dur = 1; while (t + dur < 4 && !g.mesures[m][t + dur]) dur++;
           const iv = (() => { try { return chordIntervals(ch.q); } catch { return IV[ch.q] || IV.M; } })();
-          const base = 48 + ch.r; accordSon('piano', iv.map((v) => base + v), { when: debut + (h * 4 + t) * noire, dur: dur * noire * 0.95, vel: 0.45, dest: bus });
+          const base = 48 + ch.r; accordSon('piano', iv.map((v) => base + v), { when: debut + (h * 4 + t) * noire, dur: dur * noire * 0.95, vel: 0.45, dest: bus }); iv.forEach((v) => gbNote('accords', base + v, { when: debut + (h * 4 + t) * noire, dur: dur * noire * 0.95, vel: 0.5 }));
           if (!joue('piano', 36 + ch.r, { when: debut + (h * 4 + t) * noire, dur: dur * noire * 0.95, vel: 0.5, dest: bus })) iv.forEach((v) => notePiano(base + v, { when: debut + (h * 4 + t) * noire, dur: dur * noire * 0.95, vel: 0.5, dest: bus }));
         }
-        { const dv = lignes[i]?.choeur ? bus : gGuide; const tient = (k) => { let n = k + 1; while (n < syl.length && pl.pos[n] < 0) n++; const fin = n < syl.length ? sl[pl.pos[n]].s : sl[pl.pos[k]].s + sl[pl.pos[k]].d; return Math.min(8, Math.max(1, fin - sl[pl.pos[k]].s)); }; syl.forEach((s, k) => { const kk = pl.pos[k]; if (kk < 0) return; const x = { ...sl[kk], d: tient(k) }; if (!joue('voix', notes[k], { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: s.accent ? 0.95 : 0.75, dest: dv })) notePiano(notes[k] + 12, { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: 0.8, dest: dv }); }); }
+        { const dv = lignes[i]?.choeur ? bus : gGuide; const tient = (k) => { let n = k + 1; while (n < syl.length && pl.pos[n] < 0) n++; const fin = n < syl.length ? sl[pl.pos[n]].s : sl[pl.pos[k]].s + sl[pl.pos[k]].d; return Math.min(8, Math.max(1, fin - sl[pl.pos[k]].s)); }; syl.forEach((s, k) => { const kk = pl.pos[k]; if (kk < 0) return; const x = { ...sl[kk], d: tient(k) }; gbNote('melodie', notes[k], { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: s.accent ? 0.95 : 0.75 }); if (!joue('voix', notes[k], { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: s.accent ? 0.95 : 0.75, dest: dv })) notePiano(notes[k] + 12, { when: debut + x.s * dc, dur: Math.max(0.12, x.d * dc * 0.9), vel: 0.8, dest: dv }); }); }
       });
       const fin = cur;
       lecture = { src, bus, gGuide, stop: false, frise };

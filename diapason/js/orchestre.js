@@ -5,6 +5,7 @@
 // · Le chœur et les timbales : pour les moments qui doivent tout ouvrir.
 // Chaque note porte sa famille (on la coupe ou la remet en pleine écoute) et son niveau (1 intime, 2, 3 épique) :
 // le curseur « Intime ↔ Épique » fait entrer et sortir les musiciens, sans rien recalculer.
+import { gbNote } from './garageband.js';
 import { lireAccord } from './views/mots.js';
 import { audio, out } from './audio.js';
 import { joue, prechargerSons } from './sampler.js';
@@ -88,7 +89,7 @@ export function jouerOrchestre(oeuvre, { depuis = 0, familles = {}, epique = 0.5
     const horizon = c.currentTime + 0.6;
     while (i < oeuvre.notes.length && t0 + oeuvre.notes[i].t < horizon) {
       const n = oeuvre.notes[i++]; if (t0 + n.t < c.currentTime - 0.2) continue;
-      joue(n.banque, n.midi, { when: t0 + n.t, dur: n.dur, vel: n.vel, dest: famG[n.fam][n.niveau] }); onNote?.(n, t0 + n.t);
+      joue(n.banque, n.midi, { when: t0 + n.t, dur: n.dur, vel: n.vel, dest: famG[n.fam][n.niveau] }); gbNote('orchestre', n.midi, { when: t0 + n.t, dur: n.dur, vel: n.vel }); onNote?.(n, t0 + n.t);
     }
     if (c.currentTime - t0 > oeuvre.duree + 1) arreter();
   };

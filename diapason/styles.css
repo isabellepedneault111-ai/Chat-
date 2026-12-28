@@ -5841,3 +5841,7 @@ body.mo-rep .mo-repere-btn { display: none; }
 
 /* Le badge « Powered by Netlify » (ajouté par l'hébergeur au bas de chaque page) : caché. */
 iframe#nl-badge-frame { display: none !important; }
+/* 🎸 Relier GarageBand (1.69) */
+.m-gb-pas { margin: 8px 0 12px; padding-left: 22px; display: grid; gap: 6px; }
+.m-gb-src { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0; }
+.m-gb-src legend { font-weight: 700; font-size: .9rem; padding: 0 4px; }
