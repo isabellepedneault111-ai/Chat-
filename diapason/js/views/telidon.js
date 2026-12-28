@@ -69,8 +69,9 @@ function composerBrut(onde) {
 }
 
 const PT = ([x, y]) => [snap(Math.min(255 / 256, Math.max(0, x))), snap(Math.min(191 / 256, Math.max(0, (1 - y) * 0.75)))];
-function composer(onde) {
-  return composerBrut(onde).map((c) => {
+const composer = (onde) => convertir(composerBrut(onde));
+function convertir(L) {
+  return L.map((c) => {
     if (c.t === 'efface') return { t: 'clear', c: c.c, p: [] };
     if (c.t === 'rect') return { t: 'rect', c: c.c, fill: !!c.plein, pat: c.motif || 0, p: c.p.map(PT) };
     if (c.t === 'poly') return { t: 'poly', c: c.c, fill: !!c.plein, pat: c.motif || 0, p: c.p.map(PT) };
@@ -80,8 +81,74 @@ function composer(onde) {
     return null;
   }).filter(Boolean);
 }
+// ---------- 📖 Le conte : des décors, chacun avec son ambiance (couleurs et mouvement) ----------
+const rnd = (a, b) => a + R() * (b - a);
+function ville() {
+  const L = [{ t: 'efface', c: 12 }, { t: 'cercle', c: 15, plein: true, r: 0.06, p: [[0.8, 0.16]] }];
+  for (let k = 0; k < 40; k++) { const x = R(), y = R() * 0.45; L.push({ t: 'rect', c: choix([1, 15, 9]), plein: true, p: [[x, y], [x + 0.004, y + 0.006]] }); }
+  for (let x = 0; x < 1;) { const w = rnd(0.06, 0.13), h = rnd(0.3, 0.68); L.push({ t: 'rect', c: choix([3, 2, 13]), plein: true, p: [[x, 1 - h], [Math.min(1, x + w - 0.008), 0.93]] });
+    for (let yy = 1 - h + 0.03; yy < 0.9; yy += 0.05) for (let xx = x + 0.012; xx < x + w - 0.025; xx += 0.025) if (R() < 0.45) L.push({ t: 'rect', c: choix([6, 6, 5, 15]), plein: true, p: [[xx, yy], [xx + 0.012, yy + 0.022]] });
+    x += w; }
+  L.push({ t: 'rect', c: 0, plein: true, p: [[0, 0.93], [1, 1]] });
+  for (let k = 0; k < 8; k++) L.push({ t: 'ligne', c: 6, p: [[k / 8 + 0.02, 0.965], [k / 8 + 0.07, 0.965]] });
+  return L;
+}
+function foret() {
+  const L = [{ t: 'efface', c: 10 }, { t: 'cercle', c: 6, plein: true, r: 0.07, p: [[0.25, 0.2]] }, { t: 'rect', c: 8, plein: true, p: [[0, 0.62], [1, 1]] }, { t: 'rect', c: 7, plein: true, motif: 2, p: [[0, 0.62], [1, 0.66]] }];
+  for (const [y0, c, n] of [[0.62, 8, 9], [0.78, 3, 7], [0.98, 0, 6]]) for (let k = 0; k < n; k++) { const x = (k + rnd(0, 0.6)) / n, h = rnd(0.22, 0.4) * (y0 / 0.8), w = h * 0.38;
+    L.push({ t: 'rect', c: 14, plein: true, p: [[x - 0.008, y0 - 0.05], [x + 0.008, y0]] }, { t: 'poly', c, plein: true, p: [[x - w, y0 - 0.04], [x, y0 - h], [x + w, y0 - 0.04]] }); }
+  for (let k = 0; k < 12; k++) L.push({ t: 'cercle', c: choix([6, 7, 15]), plein: true, r: 0.004, p: [[R(), rnd(0.55, 0.95)]] });
+  return L;
+}
+function mer() {
+  const L = [{ t: 'efface', c: 9 }]; for (let k = 0; k < 4; k++) L.push({ t: 'rect', c: [9, 10, 5, 6][k], plein: true, motif: k % 2 ? 2 : 0, p: [[0, 0.2 + k * 0.08], [1, 0.28 + k * 0.08]] });
+  L.push({ t: 'cercle', c: 6, plein: true, r: 0.1, p: [[0.62, 0.52]] }, { t: 'rect', c: 11, plein: true, p: [[0, 0.52], [1, 1]] }, { t: 'rect', c: 12, plein: true, motif: 2, p: [[0, 0.75], [1, 1]] });
+  for (let k = 0; k < 7; k++) { const y = 0.56 + k * k * 0.009; L.push({ t: 'ligne', c: choix([6, 15]), p: [[0.62 - 0.03 * (k + 1), y], [0.62 + 0.03 * (k + 1), y]] }); }
+  for (let k = 0; k < 10; k++) { const y = rnd(0.6, 0.97), x = R(); L.push({ t: 'arc', c: choix([1, 9]), r: 0.03, a0: Math.PI, a1: 2 * Math.PI, p: [[x, y]] }); }
+  L.push({ t: 'poly', c: 14, plein: true, p: [[0.18, 0.66], [0.34, 0.66], [0.31, 0.7], [0.21, 0.7]] }, { t: 'poly', c: 15, plein: true, p: [[0.26, 0.65], [0.26, 0.48], [0.33, 0.64]] });
+  return L;
+}
+function etoiles() {
+  const L = [{ t: 'efface', c: 0 }, { t: 'cercle', c: 13, plein: true, r: 0.12, p: [[0.68, 0.58]] }, { t: 'cercle', c: 4, plein: true, motif: 3, r: 0.12, p: [[0.68, 0.58]] }];
+  for (let k = 0; k < 70; k++) { const x = R(), y = R(); L.push({ t: 'rect', c: choix([1, 1, 15, 9, 6]), plein: true, p: [[x, y], [x + 0.004, y + 0.005]] }); }
+  for (let k = 0; k < 3; k++) L.push({ t: 'arc', c: 6, r: 0.2 + k * 0.012, a0: Math.PI * 0.95, a1: Math.PI * 2.05, p: [[0.68, 0.58]] });
+  L.push({ t: 'cercle', c: 15, plein: true, r: 0.04, p: [[0.2, 0.25]] }, { t: 'ligne', c: 9, p: [[0.05, 0.08], [0.32, 0.4]] }, { t: 'cercle', c: 1, plein: true, r: 0.012, p: [[0.32, 0.4]] });
+  return L;
+}
+// La maison plus grande dedans que dehors : un couloir qui n'en finit pas, des portes ouvertes sur le noir.
+// (Un clin d'œil, tracé à notre façon.)
+function maison() {
+  const L = [{ t: 'efface', c: 3 }];
+  for (const [a, b] of [[[0, 0], [0.5, 0.5]], [[1, 0], [0.5, 0.5]], [[0, 1], [0.5, 0.5]], [[1, 1], [0.5, 0.5]]]) L.push({ t: 'ligne', c: 2, p: [a, b] });
+  for (let k = 0; k < 12; k++) { const e = 0.5 * Math.pow(0.78, k); L.push({ t: 'rect', c: k % 3 === 0 ? 1 : 2, plein: false, p: [[0.5 - e, 0.5 - e], [0.5 + e, 0.5 + e]] }); }
+  for (const cote of [-1, 1]) for (let k = 0; k < 4; k++) { const e1 = 0.5 * Math.pow(0.78, k * 2 + 1), e2 = 0.5 * Math.pow(0.78, k * 2 + 1.7); const x1 = 0.5 + cote * e1 * 0.98, x2 = 0.5 + cote * e2 * 0.98;
+    L.push({ t: 'poly', c: 0, plein: true, p: [[x1, 0.5 - e1 * 0.55], [x2, 0.5 - e2 * 0.55], [x2, 0.5 + e2 * 0.98], [x1, 0.5 + e1 * 0.98]] }); }
+  L.push({ t: 'rect', c: 0, plein: true, p: [[0.5 - 0.012, 0.5 - 0.012], [0.5 + 0.012, 0.5 + 0.012]] });
+  return L;
+}
+// Les ambiances : la même palette de 16 couleurs, teintée autrement (valeurs de 0 à 7, comme Telidon).
+const AMBIANCES = {
+  jour: (P) => P,
+  aube: (P) => P.map((q, i) => ({ 9: [7, 5, 4], 10: [7, 4, 5], 11: [5, 2, 5], 12: [3, 1, 4], 13: [6, 2, 4] }[i] || q)),
+  nuit: (P) => P.map((q, i) => ([1, 6, 15, 9, 5].includes(i) ? q : [q[0] * 0.45, q[1] * 0.5, Math.min(7, q[2] * 0.6 + 1.4)])),
+  foret: (P) => P.map((q, i) => ({ 10: [3, 6, 5], 11: [0, 4, 2], 12: [0, 2, 1], 13: [2, 4, 1], 9: [4, 7, 5] }[i] || q)),
+  neon: (P) => P.map((q, i) => ({ 2: [4, 0, 6], 3: [2, 0, 3], 11: [7, 0, 7], 12: [3, 0, 4], 13: [7, 2, 7], 14: [7, 0, 4], 10: [0, 7, 7] }[i] || q)),
+  froid: (P) => P.map((q) => { const l = q[0] * 0.3 + q[1] * 0.59 + q[2] * 0.11; return [l * 0.75, l * 0.88, Math.min(7, l * 1.05 + 0.5)]; }),
+  sepia: (P) => P.map((q) => { const l = q[0] * 0.3 + q[1] * 0.59 + q[2] * 0.11; return [Math.min(7, l * 1.1 + 0.5), l * 0.9 + 0.2, l * 0.6]; }),
+};
+const NOMS_AMB = { auto: 'Selon la scène (le conte change à chaque chapitre)', surprise: '🎲 Surprise (change souvent, même en plein chapitre)', jour: 'Jour (les couleurs d’origine)', aube: 'Aube (rose et orangé)', nuit: 'Nuit (bleue, les lumières brillent)', foret: 'Forêt (verts)', neon: 'Néon (magenta, cyan)', froid: 'Froid (presque monochrome)', sepia: 'Sépia (vieux film)' };
+export const CHAPITRES = [
+  { nom: 'L’aube sur le lac', scene: () => paysage(), amb: 'aube', mouv: 'vague' },
+  { nom: 'La ville, la nuit', scene: () => convertir(ville()), amb: 'nuit', mouv: 'defile' },
+  { nom: 'La forêt', scene: () => convertir(foret()), amb: 'foret', mouv: 'pouls' },
+  { nom: 'La mer', scene: () => convertir(mer()), amb: 'jour', mouv: 'vague' },
+  { nom: 'Les étoiles', scene: () => convertir(etoiles()), amb: 'neon', mouv: 'tunnel' },
+  { nom: 'La maison plus grande dedans', scene: () => convertir(maison()), amb: 'froid', mouv: 'tunnel' },
+  { nom: 'Le vieux film', scene: () => paysage(), amb: 'sepia', mouv: 'glitch' },
+  { nom: 'Le studio', scene: () => grille(), amb: 'neon', mouv: 'kaleido' },
+];
 let ondeCourante = [];
-const SCENES = { auto: ['Images qui changent toutes seules', () => composer(ondeCourante)], paysage: ['Paysage 1981', paysage], grille: ['Grille de studio', grille], noir: ['Écran noir (les notes seules)', () => [{ t: 'clear', c: 0, p: [] }]] };
+const SCENES = { auto: ['Images qui changent toutes seules', () => composer(ondeCourante)], paysage: ['Paysage 1981', paysage], grille: ['Grille de studio', grille], noir: ['Écran noir (les notes seules)', () => [{ t: 'clear', c: 0, p: [] }]], ville: ['La ville, la nuit', () => convertir(ville())], maison: ['La maison plus grande dedans', () => convertir(maison())], foret: ['La forêt', () => convertir(foret())], mer: ['La mer', () => convertir(mer())], etoiles: ['Les étoiles', () => convertir(etoiles())], conte: ['📖 Le conte (des décors qui se suivent avec la musique)', () => paysage()] };
 
 // Une note devient une forme vivante : sa classe de hauteur choisit la couleur (12 couleurs, une par note) et la
 // forme, sa force choisit la taille. Les notes voisines dans la gamme tombent loin l'une de l'autre (cycle des
@@ -157,7 +224,7 @@ export default {
   mount(el) {
     const projo = window.name === 'telidon-projo'; // la fenêtre ouverte pour le projecteur
     if (projo) document.body.classList.add('tl-seul');
-    const etat = { ombre: true, miroir: false, scene: 'auto', app: true, micro: true, midi: true, vitesse: true, basses: true, tourne: true, relance: false, notes: true, pont: true, sens: 5, mouv: 'auto', disparait: true, eclats: true, ...store.get(CLE, {}) };
+    const etat = { amb: 'auto', ombre: true, miroir: false, scene: 'auto', app: true, micro: true, midi: true, vitesse: true, basses: true, tourne: true, relance: false, notes: true, pont: true, sens: 5, mouv: 'auto', disparait: true, eclats: true, ...store.get(CLE, {}) };
     let dessin = null; // un dessin ouvert depuis l'Atelier Telidon (.json)
     try { dessin = store.get(CLE + '-dessin', null); } catch { dessin = null; }
     const garder = () => store.set(CLE, etat);
@@ -168,7 +235,7 @@ export default {
         <h1>Le son dessine en Telidon.</h1>
         <p class="muted">Un écran de vidéotex canadien de 1981 qui se trace en direct : il suit le son de l’app, le micro et les claviers. Pour jouer, ou pour projeter en mapping.</p>
       </div></div>
-      <div class="tl-ecran"><canvas width="${W}" height="${H}" aria-label="Écran Telidon qui réagit au son"></canvas></div>
+      <div class="tl-ecran"><p class="tl-chap" aria-live="polite"></p><canvas width="${W}" height="${H}" aria-label="Écran Telidon qui réagit au son"></canvas></div>
       <div class="tl-actions tl-cache">
         <div class="tl-rangee"><b>Fais-le réagir</b>
           <button class="btn primary" data-tl="groove" aria-pressed="false">Groove d’essai</button>
@@ -180,6 +247,7 @@ export default {
         </div>
         <div class="tl-rangee"><b>Fais-le bouger</b>
           <button class="btn" data-tl="mouv">Pattern suivant</button>
+          <button class="btn" data-tl="chapitre" data-bulle="Le conte : des décors qui se suivent (le lac à l’aube, la ville la nuit, la forêt, la mer, les étoiles…), chacun avec ses couleurs et son mouvement. La page tourne aussi toute seule avec la musique.">📖 Le conte · chapitre suivant</button>
           <span class="tl-mouv-nom muted"></span>
         </div>
         <p class="tl-aide">Ou fais jouer Diapason dans un autre onglet (le Cercle, la Chanson…) : l’écran suit. Les claviers MIDI branchés posent aussi leurs notes.</p>
@@ -213,6 +281,7 @@ export default {
         <div>
           <h2>Le dessin</h2>
           <label class="tl-sens">Scène <select data-k="scene" aria-label="Scène">${Object.entries(SCENES).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('')}<option value="atelier">Mon dessin de l’Atelier</option></select></label>
+          <label class="tl-sens">Ambiance <select data-k="amb" aria-label="Ambiance (les couleurs)">${Object.entries(NOMS_AMB).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label>
           <label class="tl-sens">Mouvement <select data-k="mouv" aria-label="Mouvement">${Object.entries(MOUVEMENTS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label>
           <label class="tl-fichier">Ouvrir un dessin de l’Atelier Telidon (.json)<input type="file" accept=".json,application/json"></label>
           <button class="btn" data-tl="effacer">Effacer les formes des notes</button>
@@ -245,9 +314,10 @@ export default {
     el.querySelector('.tl-reglages').addEventListener('change', (e) => {
       const i = e.target.closest('[data-k]'); if (!i) return; const k = i.dataset.k;
       etat[k] = i.type === 'checkbox' ? i.checked : i.type === 'range' ? +i.value : i.value; garder();
-      if (k === 'scene') { if (etat.scene === 'atelier' && !dessin) toast('Ouvre d’abord un dessin enregistré dans l’Atelier Telidon (.json).'); retracer(); eclair = 10; toast(`Scène : ${(SCENES[etat.scene] || ['Mon dessin de l’Atelier'])[0]}. Elle se dessine en 2 secondes, puis bouge avec la musique.`); }
+      if (k === 'scene') { if (etat.scene === 'atelier' && !dessin) toast('Ouvre d’abord un dessin enregistré dans l’Atelier Telidon (.json).'); conte.i = 0; conte.t = 0; retracer(); eclair = 10; toast(etat.scene === 'conte' ? '📖 Le conte commence : un décor et une ambiance par chapitre. La page tourne avec la musique.' : `Scène : ${(SCENES[etat.scene] || ['Mon dessin de l’Atelier'])[0]}. Elle se dessine en 2 secondes, puis bouge avec la musique.`); }
       if (k === 'app') brancherApp();
       if (k === 'mouv') { M.depuis = performance.now(); nomMouv(); }
+      if (k === 'amb') { surprise.t = 0; toast(`Ambiance : ${NOMS_AMB[etat.amb] || etat.amb}.`); }
     });
     el.querySelector('.tl-reglages input[type=range]').addEventListener('input', (e) => { etat.sens = +e.target.value; garder(); });
 
@@ -339,13 +409,13 @@ export default {
       if (etat.miroir) miroirCapte();
       const part = n / g.length; cam.niv = cam.niv * 0.6 + Math.min(1, part * 6) * 0.4;
       if (part > 0.015 && now - cam.forme > 160) { cam.forme = now; const cx = sx / n / CW; poser(40 + Math.round(cx * 44), Math.min(1, 0.25 + part * 5)); }
-      if (part > 0.28 && now - cam.geste > 2500) { cam.geste = now; patternSuivant(); S.rot++; }
+      if (part > 0.28 && now - cam.geste > 2500) { cam.geste = now; if (conteActif()) chapitre(now); else patternSuivant(); S.rot++; }
       if (now % 900 < 60) cam.teinte = 4 + ((cam.teinte - 3) % 12);
     }
     function majMiroirBtn() {
       const m = el.querySelector('[data-tl=miroir]'); const on = cam.on && etat.miroir; if (m) { m.setAttribute('aria-pressed', on); m.textContent = on ? '■ Miroir' : '🪞 Miroir Telidon'; }
       const d = el.querySelector('[data-tl=detour]'); if (d) { d.hidden = !on; d.textContent = cam.plaque ? '✂️ Refaire le détourage' : '✂️ Me détourer'; }
-      if (!on) { cam.plaque = null; cam.masque = null; if (fondMiroir) { fondMiroir = null; retracer(); } }
+      if (!on) { cam.plaque = null; cam.masque = null; if (conte.parMiroir) { conte.parMiroir = false; retracer(); } }
     }
     // Le miroir : chaque point de la caméra prend la plus proche des 16 couleurs de la palette, avec une trame
     // (Bayer 4 × 4) pour les dégradés, comme les écrans de l'époque qui n'avaient pas de demi-teintes.
@@ -375,17 +445,30 @@ export default {
       for (let f = 0; f < 10; f++) { await new Promise((r) => setTimeout(r, 70)); const d = cam.rgb; if (!d) continue; for (let i = 0; i < MW * MH; i++) { somme[i * 3] += d[i * 4]; somme[i * 3 + 1] += d[i * 4 + 1]; somme[i * 3 + 2] += d[i * 4 + 2]; } k++; }
       if (!k) { toast('La caméra ne répond pas : réessaie.'); return; }
       for (let i = 0; i < somme.length; i++) somme[i] /= k;
-      cam.plaque = somme; cam.rotFond = S.rot; fondMiroir = FONDS_MIROIR[0]; retracer(); eclair = 10; majMiroirBtn();
-      toast('✂️ C’est bon : reviens dans le cadre ! Les fonds changent avec la musique.');
+      cam.plaque = somme; if (!conteActif()) { conte.parMiroir = true; conte.i = 0; conte.t = 0; } retracer(); eclair = 10; majMiroirBtn();
+      toast('✂️ C’est bon : reviens dans le cadre ! Le conte commence : un décor et une ambiance par chapitre.');
     }
-    // Les fonds qui « pop » derrière toi : un nouveau toutes les 8 basses fortes (ou tous les grands gestes).
-    const FONDS_MIROIR = ['paysage', 'grille', 'auto', 'paysage', 'auto'];
-    let fondMiroir = null;
+    // 📖 Le conte : un chapitre = un décor + une ambiance (couleurs) + un mouvement. On tourne la page toutes les
+    // 12 basses fortes, ou au bout de 28 secondes, ou d'un grand geste devant la caméra, ou avec « Chapitre suivant ».
+    const conte = { i: 0, rot: 0, t: 0, parMiroir: false };
+    const conteActif = () => etat.scene === 'conte' || conte.parMiroir;
+    const chap = () => CHAPITRES[conte.i % CHAPITRES.length];
+    function annoncer() { const b = el.querySelector('.tl-chap'); if (!b) return; b.textContent = `📖 ${conte.i % CHAPITRES.length + 1}/${CHAPITRES.length} · ${chap().nom}`; b.classList.remove('vu'); void b.offsetWidth; b.classList.add('vu'); }
+    function chapitre(now = performance.now(), avance = true) {
+      if (avance) conte.i = (conte.i + 1) % CHAPITRES.length;
+      conte.rot = S.rot; conte.t = now; retracer(); eclair = 10;
+      if (etat.mouv === 'auto') { M.courant = chap().mouv; M.depuis = now; M.battus = 0; nomMouv(); }
+      annoncer();
+    }
+    function conteTic(now) {
+      if (!conteActif()) return;
+      if (!conte.t) { chapitre(now, false); return; }
+      if (S.rot - conte.rot >= 12 || now - conte.t > 28000) chapitre(now);
+    }
     function miroirPeindre() {
       if (!etat.miroir || !cam.on || !cam.img) return false;
       const img = cam.img;
       if (!cam.plaque) { for (let y = 0; y < H; y++) { const ry = ((y * MH) / H) | 0; for (let x = 0; x < W; x++) src[y * W + x] = img[ry * MW + (((x * MW) / W) | 0)]; } return true; }
-      if (S.rot - (cam.rotFond || 0) >= 8) { cam.rotFond = S.rot; fondMiroir = FONDS_MIROIR[(FONDS_MIROIR.indexOf(fondMiroir) + 1) % FONDS_MIROIR.length]; retracer(); eclair = 10; }
       src.set(fb);
       // La taille : tu grossis avec les basses, et tu respires un peu toute seule. Ancrée en bas, au centre.
       cam.z = (cam.z || 1) * 0.8 + (0.72 + S.bass * 0.6 + 0.12 * Math.sin(performance.now() / 1900)) * 0.2;
@@ -411,8 +494,15 @@ export default {
     let plan = [], k = 0, fait = 0, horloge = 0, debut = 0, pause = 0;
     let eclair = 1; // une scène qu'on vient de choisir se dessine vite, pour qu'on voie tout de suite ce qui a changé
     let notes = [];
-    const scene = () => (fondMiroir ? SCENES[fondMiroir][1]() : etat.scene === 'atelier' && dessin ? dessin.cmds : (SCENES[etat.scene] || SCENES.paysage)[1]());
-    const palette = () => (etat.scene === 'atelier' && dessin?.pal ? dessin.pal : PAL0);
+    const scene = () => (conteActif() ? chap().scene() : etat.scene === 'atelier' && dessin ? dessin.cmds : (SCENES[etat.scene] || SCENES.paysage)[1]());
+    // L'ambiance : fixe (choisie), selon la scène (le conte donne la sienne), ou 🎲 surprise (une autre toutes les 6 basses fortes ou 9 s).
+    const surprise = { amb: 'neon', rot: 0, t: 0 };
+    const ambActuelle = () => {
+      if (etat.amb === 'surprise') { const now = performance.now(); if (S.rot - surprise.rot >= 6 || now - surprise.t > 9000) { const L = Object.keys(AMBIANCES).filter((k) => k !== surprise.amb); surprise.amb = L[Math.floor(R() * L.length)]; surprise.rot = S.rot; surprise.t = now; } return surprise.amb; }
+      if (etat.amb && etat.amb !== 'auto') return etat.amb;
+      return conteActif() ? chap().amb : 'jour';
+    };
+    const palette = () => { const base = !conteActif() && etat.scene === 'atelier' && dessin?.pal ? dessin.pal : PAL0; return (AMBIANCES[ambActuelle()] || AMBIANCES.jour)(base); };
     function retracer() {
       plan = scene().filter((x) => x.t !== 'wait').map((x) => { const px = raster(x, W, H, (s, cols) => texte(s, cols)); return { c: x.c, px, d: Math.max(60, (px.length / 2 / 28800) * 1000) }; });
       k = 0; fait = 0; debut = horloge; pause = 0; fb.fill(0);
@@ -456,7 +546,7 @@ export default {
     function bouger(now, dt) {
       if (etat.mouv === 'auto') { // change de pattern tous les 8 temps forts, ou toutes les 12 secondes
         if (S.rot !== M.rotVu) { M.battus += S.rot - M.rotVu; M.rotVu = S.rot; }
-        if (M.battus >= 8 || now - M.depuis > 12000) patternSuivant();
+        if (!conteActif() && (M.battus >= 8 || now - M.depuis > 12000)) patternSuivant(); // dans le conte, chaque chapitre garde son mouvement
       }
       const mode = etat.mouv === 'auto' ? M.courant : etat.mouv;
       const v = 0.35 + S.lvl * 2.5; // l'énergie du son
@@ -509,7 +599,7 @@ export default {
     let raf = 0, avant = performance.now(), dernierTexte = 0;
     function image(now) {
       const dt = Math.min(100, now - avant); avant = now;
-      ecouter(now); camTic(now); avancer(dt); peindre(now, dt);
+      ecouter(now); camTic(now); conteTic(now); avancer(dt); peindre(now, dt);
       if (PJ.on) { pctx.imageSmoothingEnabled = false; pctx.drawImage(ecran, 0, 0, pcv.width, pcv.height); }
       if (now - dernierTexte > 120) { dernierTexte = now; barre.style.width = `${Math.round(S.lvl * 100)}%`; lu.textContent = S.lvl > 0.02 ? `Volume ${Math.round(S.lvl * 100)} %` : 'Silence'; }
       raf = requestAnimationFrame(image);
@@ -526,6 +616,7 @@ export default {
       else if (a === 'effacer') notes = [];
       else if (a === 'camera') { if (cam.on && etat.miroir) { etat.miroir = false; garder(); majMiroirBtn(); } else camera(!cam.on); }
       else if (a === 'detour') detourer();
+      else if (a === 'chapitre') { if (conteActif()) chapitre(); else { etat.scene = 'conte'; garder(); const sel = el.querySelector('[data-k=scene]'); if (sel) sel.value = 'conte'; conte.i = 0; conte.t = 0; } }
       else if (a === 'miroir') { if (cam.on && etat.miroir) { etat.miroir = false; garder(); camera(false); } else { etat.miroir = true; garder(); if (cam.on) { majMiroirBtn(); toast('🪞 Te voilà en Telidon.'); } else camera(true); } }
       else if (a === 'micro') { if (mic.active) stopMic(); else { etat.micro = true; garder(); el.querySelector('[data-k=micro]').checked = true; startMic(); } }
       else if (a === 'plein') ouvrir();

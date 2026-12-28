@@ -60,6 +60,12 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.73', quand: '2026-12-28', titre: 'Le conte', items: [
+    ['📖 Le conte', ['Telidon › « 📖 Le conte · chapitre suivant » (ou Réglages › Scène › Le conte) : des décors qui se suivent, chacun avec <b>ses couleurs et son mouvement</b>. L’aube sur le lac (rose, vagues), la ville la nuit (bleue, défilement), la forêt (verte, pouls), la mer, les étoiles (néon, tunnel), la maison plus grande dedans (froide, un couloir qui t’aspire), le vieux film (sépia, glitch), le studio.', 'La page tourne toute seule toutes les 12 basses fortes, ou d’un grand geste devant la caméra. Le nom du chapitre s’affiche un instant.']],
+    ['✂️ Avec le miroir détouré', ['Quand tu te détoures, c’est le conte qui défile derrière toi : tu traverses les chapitres pendant que tu chantes.']],
+    ['De nouvelles scènes', ['Dans Réglages › Scène, on peut aussi choisir un seul décor : la ville, la forêt, la mer, les étoiles, la maison.']],
+    ['🎨 Les ambiances', ['Réglages › <b>Ambiance</b> : jour, aube, nuit, forêt, néon, froid, sépia, pour garder les mêmes couleurs ; « selon la scène » (le conte donne la sienne à chaque chapitre) ; ou <b>🎲 Surprise</b> : une autre ambiance toutes les 6 basses fortes, même en plein chapitre.']],
+  ] },
   { v: '1.72', quand: '2026-12-28', titre: 'Toi, en Telidon', items: [
     ['🪞 Miroir Telidon', ['Telidon › « 🪞 Miroir Telidon » : ta caméra redessine ton image avec les 16 couleurs de Telidon, en gros pixels tramés, comme un écran de 1981. Les couleurs tournent avec la musique, les formes des notes passent par-dessus, et les patterns (tunnel, kaléidoscope…) te transforment. Pour te voir tel quel : Réglages › Mouvement › Fixe.', 'L’image reste sur l’ordi : rien n’est enregistré ni envoyé.']],
     ['✂️ Toi seule, devant des fonds qui changent', ['En miroir, touche « ✂️ Me détourer » et sors du cadre 3 secondes : FLIP retient la pièce vide. Reviens : il ne reste que toi, devant un fond Telidon (paysage, grille, compositions). Un nouveau fond « pop » toutes les 8 basses fortes, et tu grossis ou rapetisses avec les basses.', 'Ça marche mieux avec l’ordi immobile et une lumière qui ne change pas. Si des bouts de la pièce restent, « Refaire le détourage » ou la Sensibilité.']],

@@ -5861,3 +5861,8 @@ iframe#nl-badge-frame { display: none !important; }
 .kit-n.acc { background: var(--tape); }
 .brand .ver-lien { text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
 .brand .ver-lien:hover { color: var(--rec); }
+/* 📖 Le conte (1.73) : le nom du chapitre, posé un instant sur l'écran Telidon. */
+.tl-ecran { position: relative; }
+.tl-chap { position: absolute; left: 50%; top: 8%; transform: translateX(-50%); margin: 0; padding: 6px 14px; background: #000; color: #fff; border: 2px solid #fff; font: 700 clamp(13px, 2vw, 20px)/1.2 ui-monospace, monospace; letter-spacing: .04em; opacity: 0; pointer-events: none; white-space: nowrap; z-index: 2; }
+.tl-chap.vu { animation: tl-chap 3.2s steps(8) forwards; }
+@keyframes tl-chap { 0% { opacity: 0; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
