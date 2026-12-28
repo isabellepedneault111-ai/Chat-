@@ -60,6 +60,11 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.71', quand: '2026-12-28', titre: 'Jammer a sa page, et Telidon te voit', items: [
+    ['🥁 Jammer, en premier dans Jouer', ['<b>Jouer › 🥁 Jammer</b> : la page s’ouvre sur ▶ le beat et les huit pads. Ton clavier MIDI et les notes sûres sont juste en dessous.']],
+    ['🎥 Telidon te voit', ['Telidon › « 🎥 Ma caméra » : tu bouges, l’image bouge. Des formes éclatent là où tu bouges (à gauche les graves, à droite les aigus), ta silhouette se dessine en couleurs Telidon, et un grand geste change le pattern. L’image de la caméra reste sur l’ordi : rien n’est enregistré ni envoyé.', 'Plus tard, la Kinect viendra au même endroit, avec la profondeur.']],
+    ['Une scène, ça se voit', ['Dans les réglages de Telidon, une scène choisie se dessine maintenant en 2 secondes, avec son nom.']],
+  ] },
   { v: '1.70', quand: '2026-12-28', titre: 'Ton kit, et de quoi jammer', items: [
     ['🥁 Jammer', ['<b>Jouer › 🥁 Jammer</b>, la première page de Jouer : huit pads (grosse caisse, caisse claire, charleston fermé et ouvert, claps, deux toms, cloche). Au doigt, aux touches A S D F · J K L ; de l’ordi, ou au clavier MIDI (« 🥁 Batterie » dans la pastille 🎹).', '« ● Dans la grille » : ce que tu frappes pendant que le beat tourne s’écrit dans la grille, sans arrêter la musique.']],
     ['🎹 Jammer avec ton clavier', ['Au même endroit : ▶ le beat, ton clavier MIDI branché, et les <b>notes sûres</b> du moment (impossible de sonner faux), avec les notes de l’accord en jaune.']],

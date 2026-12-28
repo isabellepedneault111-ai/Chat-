@@ -157,7 +157,7 @@ export default {
   mount(el) {
     const projo = window.name === 'telidon-projo'; // la fenêtre ouverte pour le projecteur
     if (projo) document.body.classList.add('tl-seul');
-    const etat = { scene: 'auto', app: true, micro: true, midi: true, vitesse: true, basses: true, tourne: true, relance: false, notes: true, pont: true, sens: 5, mouv: 'auto', disparait: true, eclats: true, ...store.get(CLE, {}) };
+    const etat = { ombre: true, scene: 'auto', app: true, micro: true, midi: true, vitesse: true, basses: true, tourne: true, relance: false, notes: true, pont: true, sens: 5, mouv: 'auto', disparait: true, eclats: true, ...store.get(CLE, {}) };
     let dessin = null; // un dessin ouvert depuis l'Atelier Telidon (.json)
     try { dessin = store.get(CLE + '-dessin', null); } catch { dessin = null; }
     const garder = () => store.set(CLE, etat);
@@ -173,6 +173,7 @@ export default {
         <div class="tl-rangee"><b>Fais-le réagir</b>
           <button class="btn primary" data-tl="groove" aria-pressed="false">Groove d’essai</button>
           <button class="btn tl-mic" data-tl="micro" aria-pressed="false">Micro</button>
+          <button class="btn tl-cam" data-tl="camera" aria-pressed="false" data-bulle="Ta caméra : tu bouges, l’image bouge. Des formes éclatent là où tu bouges, ta silhouette apparaît en couleurs Telidon, un grand geste change le pattern. L’image de la caméra reste sur l’ordi.">🎥 Ma caméra</button>
           <span class="tl-ecoute"><span class="tl-niveau" aria-hidden="true"><i></i></span><span class="tl-lu">Silence</span></span>
         </div>
         <div class="tl-rangee"><b>Fais-le bouger</b>
@@ -194,6 +195,7 @@ export default {
           <label><input type="checkbox" data-k="micro"> Le micro (voix, guitare)</label>
           <label><input type="checkbox" data-k="midi"> Les claviers MIDI</label>
           <label><input type="checkbox" data-k="pont"> Le pont ASIO (toutes les voies de la console)</label>
+          <label><input type="checkbox" data-k="ombre"> 🎥 Ma silhouette dans l’image (avec la caméra)</label>
         </div>
         <div>
           <h2>Comment il réagit</h2>
@@ -296,6 +298,55 @@ export default {
       if (S.bass > 0.15 && S.bass > S.moy * 1.25 + 0.04 && now - S.temps > 300) { S.temps = now; S.rot++; if (etat.relance) retracer(); if (etat.eclats) { const n = S.bass > 0.55 ? 2 : 1; for (let i = 0; i < n; i++) poser(40 + Math.floor(R() * 44), 0.3 + S.bass * 0.6); } }
     }
 
+    // ---------- 🎥 La caméra : le mouvement devant l'ordi fait réagir l'image ----------
+    // On compare chaque image (réduite à 80 × 60, en miroir) à la précédente : les points qui ont changé sont le
+    // mouvement. Sa quantité accélère le tracé, son centre pose une forme (à gauche les graves, à droite les aigus),
+    // un grand geste change le pattern, et la silhouette (avec une traînée) se dessine en couleurs Telidon.
+    // Plus tard, le pont Kinect enverra ici sa profondeur, au même endroit.
+    const CW = 80, CH = 60;
+    const cam = { on: false, flux: null, video: null, cv: null, cx: null, avant: null, trace: new Float32Array(CW * CH), niv: 0, dern: 0, forme: 0, geste: 0, teinte: 4 };
+    async function camera(on) {
+      const b = el.querySelector('[data-tl=camera]');
+      if (!on) { cam.on = false; cam.flux?.getTracks().forEach((t) => t.stop()); cam.flux = null; cam.trace.fill(0); cam.niv = 0; if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = '🎥 Ma caméra'; } return; }
+      try { cam.flux = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240, facingMode: 'user' }, audio: false }); }
+      catch { toast(/iPhone|iPad/.test(navigator.userAgent) ? 'Caméra refusée : Réglages › Safari › Caméra › Autoriser, puis recharge.' : 'Caméra refusée : autorise-la dans la barre d’adresse (le petit cadenas), puis réessaie.'); return; }
+      cam.video ||= Object.assign(document.createElement('video'), { muted: true, playsInline: true });
+      cam.video.srcObject = cam.flux; try { await cam.video.play(); } catch { /* elle démarrera */ }
+      cam.cv ||= Object.assign(document.createElement('canvas'), { width: CW, height: CH }); cam.cx ||= cam.cv.getContext('2d', { willReadFrequently: true });
+      cam.avant = null; cam.on = true; cam.vu = true;
+      if (b) { b.setAttribute('aria-pressed', 'true'); b.textContent = '■ Caméra'; }
+      toast('🎥 Bouge devant l’ordi : l’image te suit. (Rien n’est enregistré ni envoyé.)');
+    }
+    function camTic(now) {
+      if (!cam.on || now - cam.dern < 50 || cam.video.readyState < 2) { if (!cam.on) return; for (let i = 0; i < cam.trace.length; i++) cam.trace[i] *= 0.9; return; }
+      cam.dern = now;
+      const x = cam.cx; x.save(); x.translate(CW, 0); x.scale(-1, 1); x.drawImage(cam.video, 0, 0, CW, CH); x.restore(); // en miroir, comme une glace
+      const d = x.getImageData(0, 0, CW, CH).data; const g = new Uint8Array(CW * CH);
+      for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (d[j] * 3 + d[j + 1] * 6 + d[j + 2]) / 10;
+      if (!cam.avant) { cam.avant = g; return; }
+      const seuil = 34 - (etat.sens || 5) * 2; let n = 0, sx = 0, sy = 0;
+      for (let i = 0; i < g.length; i++) {
+        const m = Math.abs(g[i] - cam.avant[i]) > seuil;
+        cam.trace[i] = m ? 1 : cam.trace[i] * 0.82;
+        if (m) { n++; sx += i % CW; sy += (i / CW) | 0; }
+      }
+      cam.avant = g;
+      const part = n / g.length; cam.niv = cam.niv * 0.6 + Math.min(1, part * 6) * 0.4;
+      if (part > 0.015 && now - cam.forme > 160) { cam.forme = now; const cx = sx / n / CW; poser(40 + Math.round(cx * 44), Math.min(1, 0.25 + part * 5)); }
+      if (part > 0.28 && now - cam.geste > 2500) { cam.geste = now; patternSuivant(); S.rot++; }
+      if (now % 900 < 60) cam.teinte = 4 + ((cam.teinte - 3) % 12);
+    }
+    function camOmbre() {
+      if (!etat.ombre || !cam.vu) return;
+      const sx = W / CW, sy = H / CH;
+      for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++) {
+        const t = cam.trace[cy * CW + cx]; if (t < 0.25) continue;
+        const coul = t > 0.8 ? 15 : t > 0.5 ? cam.teinte : 4 + ((cam.teinte + 5) % 12);
+        const x0 = Math.floor(cx * sx), y0 = Math.floor(cy * sy);
+        for (let yy = 0; yy < sy; yy++) for (let xx = 0; xx < sx; xx++) src[(y0 + yy) * W + x0 + xx] = coul;
+      }
+    }
+
     // ---------- Le tracé, au rythme d'un modem ----------
     let plan = [], k = 0, fait = 0, horloge = 0, debut = 0, pause = 0;
     let eclair = 1; // une scène qu'on vient de choisir se dessine vite, pour qu'on voie tout de suite ce qui a changé
@@ -325,7 +376,7 @@ export default {
       });
     }
     function avancer(dt) {
-      horloge += dt * (etat.vitesse ? 0.25 + S.lvl * 3 : 1) * eclair;
+      horloge += dt * (etat.vitesse ? 0.25 + Math.max(S.lvl, cam.niv) * 3 : 1) * eclair;
       if (k >= plan.length) { eclair = 1; if (!pause) pause = horloge; if (horloge - pause > 2000) retracer(); return; }
       let s = plan[k];
       while (s) {
@@ -388,6 +439,7 @@ export default {
     function peindre(now, dt) {
       src.set(fb);
       dessinerFormes(now, dt);
+      camOmbre();
       bouger(now, dt);
       const P = couleurs(), d = img.data;
       for (let i = 0, j = 0; i < vue.length; i++, j += 4) { const q = P[vue[i]] || P[0]; d[j] = q[0]; d[j + 1] = q[1]; d[j + 2] = q[2]; d[j + 3] = 255; }
@@ -397,7 +449,7 @@ export default {
     let raf = 0, avant = performance.now(), dernierTexte = 0;
     function image(now) {
       const dt = Math.min(100, now - avant); avant = now;
-      ecouter(now); avancer(dt); peindre(now, dt);
+      ecouter(now); camTic(now); avancer(dt); peindre(now, dt);
       if (PJ.on) { pctx.imageSmoothingEnabled = false; pctx.drawImage(ecran, 0, 0, pcv.width, pcv.height); }
       if (now - dernierTexte > 120) { dernierTexte = now; barre.style.width = `${Math.round(S.lvl * 100)}%`; lu.textContent = S.lvl > 0.02 ? `Volume ${Math.round(S.lvl * 100)} %` : 'Silence'; }
       raf = requestAnimationFrame(image);
@@ -412,6 +464,7 @@ export default {
       if (a === 'retracer') retracer();
       else if (a === 'mouv') patternSuivant();
       else if (a === 'effacer') notes = [];
+      else if (a === 'camera') camera(!cam.on);
       else if (a === 'micro') { if (mic.active) stopMic(); else { etat.micro = true; garder(); el.querySelector('[data-k=micro]').checked = true; startMic(); } }
       else if (a === 'plein') ouvrir();
       else if (a === 'fenetre') { const w = window.open(location.href, 'telidon-projo', 'popup,width=1024,height=768'); if (!w) toast('Le navigateur a bloqué la fenêtre : autorisez les fenêtres surgissantes pour ce site.'); }
@@ -504,7 +557,7 @@ export default {
     });
 
     return () => {
-      cancelAnimationFrame(raf); fermer(); clearTimeout(PJ.t); arreterNous();
+      cancelAnimationFrame(raf); fermer(); clearTimeout(PJ.t); arreterNous(); camera(false);
       removeEventListener('keydown', touche, true); removeEventListener('resize', redim); document.removeEventListener('fullscreenchange', sortiePlein);
       offMic(); offPitch(); offNotes(); clearInterval(minBonjour); canalTelidon?.removeEventListener('message', recoit); if (groove) clearInterval(groove); document.body.classList.remove('tl-seul');
       try { pontSrc?.disconnect(anPont); } catch { /* rien */ }
