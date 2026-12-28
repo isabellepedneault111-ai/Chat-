@@ -60,6 +60,10 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.72', quand: '2026-12-28', titre: 'Toi, en Telidon', items: [
+    ['🪞 Miroir Telidon', ['Telidon › « 🪞 Miroir Telidon » : ta caméra redessine ton image avec les 16 couleurs de Telidon, en gros pixels tramés, comme un écran de 1981. Les couleurs tournent avec la musique, les formes des notes passent par-dessus, et les patterns (tunnel, kaléidoscope…) te transforment. Pour te voir tel quel : Réglages › Mouvement › Fixe.', 'L’image reste sur l’ordi : rien n’est enregistré ni envoyé.']],
+    ['✂️ Toi seule, devant des fonds qui changent', ['En miroir, touche « ✂️ Me détourer » et sors du cadre 3 secondes : FLIP retient la pièce vide. Reviens : il ne reste que toi, devant un fond Telidon (paysage, grille, compositions). Un nouveau fond « pop » toutes les 8 basses fortes, et tu grossis ou rapetisses avec les basses.', 'Ça marche mieux avec l’ordi immobile et une lumière qui ne change pas. Si des bouts de la pièce restent, « Refaire le détourage » ou la Sensibilité.']],
+  ] },
   { v: '1.71', quand: '2026-12-28', titre: 'Jammer a sa page, et Telidon te voit', items: [
     ['🥁 Jammer, en premier dans Jouer', ['<b>Jouer › 🥁 Jammer</b> : la page s’ouvre sur ▶ le beat et les huit pads. Ton clavier MIDI et les notes sûres sont juste en dessous.']],
     ['🎥 Telidon te voit', ['Telidon › « 🎥 Ma caméra » : tu bouges, l’image bouge. Des formes éclatent là où tu bouges (à gauche les graves, à droite les aigus), ta silhouette se dessine en couleurs Telidon, et un grand geste change le pattern. L’image de la caméra reste sur l’ordi : rien n’est enregistré ni envoyé.', 'Plus tard, la Kinect viendra au même endroit, avec la profondeur.']],

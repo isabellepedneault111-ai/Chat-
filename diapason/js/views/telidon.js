@@ -157,7 +157,7 @@ export default {
   mount(el) {
     const projo = window.name === 'telidon-projo'; // la fenêtre ouverte pour le projecteur
     if (projo) document.body.classList.add('tl-seul');
-    const etat = { ombre: true, scene: 'auto', app: true, micro: true, midi: true, vitesse: true, basses: true, tourne: true, relance: false, notes: true, pont: true, sens: 5, mouv: 'auto', disparait: true, eclats: true, ...store.get(CLE, {}) };
+    const etat = { ombre: true, miroir: false, scene: 'auto', app: true, micro: true, midi: true, vitesse: true, basses: true, tourne: true, relance: false, notes: true, pont: true, sens: 5, mouv: 'auto', disparait: true, eclats: true, ...store.get(CLE, {}) };
     let dessin = null; // un dessin ouvert depuis l'Atelier Telidon (.json)
     try { dessin = store.get(CLE + '-dessin', null); } catch { dessin = null; }
     const garder = () => store.set(CLE, etat);
@@ -174,6 +174,8 @@ export default {
           <button class="btn primary" data-tl="groove" aria-pressed="false">Groove d’essai</button>
           <button class="btn tl-mic" data-tl="micro" aria-pressed="false">Micro</button>
           <button class="btn tl-cam" data-tl="camera" aria-pressed="false" data-bulle="Ta caméra : tu bouges, l’image bouge. Des formes éclatent là où tu bouges, ta silhouette apparaît en couleurs Telidon, un grand geste change le pattern. L’image de la caméra reste sur l’ordi.">🎥 Ma caméra</button>
+          <button class="btn tl-miroir" data-tl="miroir" aria-pressed="false" data-bulle="Ton image, redessinée en Telidon : 16 couleurs, gros pixels tramés, comme un écran de 1981. Les couleurs tournent avec la musique. Rien ne quitte l’ordi.">🪞 Miroir Telidon</button>
+          <button class="btn tl-detour" data-tl="detour" hidden data-bulle="Sors du cadre 3 secondes : FLIP retient la pièce vide. Ensuite, toi seule restes à l’écran, devant des fonds Telidon qui changent avec la musique, et tu grossis avec les basses.">✂️ Me détourer</button>
           <span class="tl-ecoute"><span class="tl-niveau" aria-hidden="true"><i></i></span><span class="tl-lu">Silence</span></span>
         </div>
         <div class="tl-rangee"><b>Fais-le bouger</b>
@@ -304,18 +306,21 @@ export default {
     // un grand geste change le pattern, et la silhouette (avec une traînée) se dessine en couleurs Telidon.
     // Plus tard, le pont Kinect enverra ici sa profondeur, au même endroit.
     const CW = 80, CH = 60;
+    const MW = 160, MH = 120; // le miroir : l'image en 160 × 120, chaque point devient 2 × 2 sur l'écran Telidon
+    const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v / 16 - 0.5) * 56);
     const cam = { on: false, flux: null, video: null, cv: null, cx: null, avant: null, trace: new Float32Array(CW * CH), niv: 0, dern: 0, forme: 0, geste: 0, teinte: 4 };
     async function camera(on) {
       const b = el.querySelector('[data-tl=camera]');
-      if (!on) { cam.on = false; cam.flux?.getTracks().forEach((t) => t.stop()); cam.flux = null; cam.trace.fill(0); cam.niv = 0; if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = '🎥 Ma caméra'; } return; }
+      if (!on) { cam.on = false; cam.flux?.getTracks().forEach((t) => t.stop()); cam.flux = null; cam.trace.fill(0); cam.niv = 0; cam.img = null; if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = '🎥 Ma caméra'; } majMiroirBtn(); return; }
       try { cam.flux = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240, facingMode: 'user' }, audio: false }); }
       catch { toast(/iPhone|iPad/.test(navigator.userAgent) ? 'Caméra refusée : Réglages › Safari › Caméra › Autoriser, puis recharge.' : 'Caméra refusée : autorise-la dans la barre d’adresse (le petit cadenas), puis réessaie.'); return; }
       cam.video ||= Object.assign(document.createElement('video'), { muted: true, playsInline: true });
       cam.video.srcObject = cam.flux; try { await cam.video.play(); } catch { /* elle démarrera */ }
       cam.cv ||= Object.assign(document.createElement('canvas'), { width: CW, height: CH }); cam.cx ||= cam.cv.getContext('2d', { willReadFrequently: true });
-      cam.avant = null; cam.on = true; cam.vu = true;
+      cam.avant = null; cam.on = true; cam.vu = true; cam.img = null;
       if (b) { b.setAttribute('aria-pressed', 'true'); b.textContent = '■ Caméra'; }
-      toast('🎥 Bouge devant l’ordi : l’image te suit. (Rien n’est enregistré ni envoyé.)');
+      majMiroirBtn();
+      toast(etat.miroir ? '🪞 Te voilà en Telidon. Les couleurs tournent avec la musique. (Rien n’est enregistré ni envoyé.)' : '🎥 Bouge devant l’ordi : l’image te suit. (Rien n’est enregistré ni envoyé.)');
     }
     function camTic(now) {
       if (!cam.on || now - cam.dern < 50 || cam.video.readyState < 2) { if (!cam.on) return; for (let i = 0; i < cam.trace.length; i++) cam.trace[i] *= 0.9; return; }
@@ -331,13 +336,68 @@ export default {
         if (m) { n++; sx += i % CW; sy += (i / CW) | 0; }
       }
       cam.avant = g;
+      if (etat.miroir) miroirCapte();
       const part = n / g.length; cam.niv = cam.niv * 0.6 + Math.min(1, part * 6) * 0.4;
       if (part > 0.015 && now - cam.forme > 160) { cam.forme = now; const cx = sx / n / CW; poser(40 + Math.round(cx * 44), Math.min(1, 0.25 + part * 5)); }
       if (part > 0.28 && now - cam.geste > 2500) { cam.geste = now; patternSuivant(); S.rot++; }
       if (now % 900 < 60) cam.teinte = 4 + ((cam.teinte - 3) % 12);
     }
+    function majMiroirBtn() {
+      const m = el.querySelector('[data-tl=miroir]'); const on = cam.on && etat.miroir; if (m) { m.setAttribute('aria-pressed', on); m.textContent = on ? '■ Miroir' : '🪞 Miroir Telidon'; }
+      const d = el.querySelector('[data-tl=detour]'); if (d) { d.hidden = !on; d.textContent = cam.plaque ? '✂️ Refaire le détourage' : '✂️ Me détourer'; }
+      if (!on) { cam.plaque = null; cam.masque = null; if (fondMiroir) { fondMiroir = null; retracer(); } }
+    }
+    // Le miroir : chaque point de la caméra prend la plus proche des 16 couleurs de la palette, avec une trame
+    // (Bayer 4 × 4) pour les dégradés, comme les écrans de l'époque qui n'avaient pas de demi-teintes.
+    function miroirCapte() {
+      cam.cv2 ||= Object.assign(document.createElement('canvas'), { width: MW, height: MH }); const x = cam.cv2.getContext('2d', { willReadFrequently: true });
+      x.save(); x.translate(MW, 0); x.scale(-1, 1); x.filter = 'contrast(1.35) saturate(1.6)'; x.drawImage(cam.video, 0, 0, MW, MH); x.restore();
+      const d = x.getImageData(0, 0, MW, MH).data; cam.rgb = d; if (cam.plaque) masquer(d); const P = palette().map((q) => q.map((v) => v * 255 / 7));
+      const img = cam.img || (cam.img = new Uint8Array(MW * MH));
+      for (let y = 0, i = 0; y < MH; y++) for (let xx = 0; xx < MW; xx++, i++) {
+        const o = BAYER[(y & 3) * 4 + (xx & 3)]; const r = d[i * 4] + o, g = d[i * 4 + 1] + o, b = d[i * 4 + 2] + o;
+        let best = 0, bd = 1e9; for (let k = 0; k < P.length; k++) { const q = P[k]; const e = (r - q[0]) ** 2 * 0.3 + (g - q[1]) ** 2 * 0.59 + (b - q[2]) ** 2 * 0.11; if (e < bd) { bd = e; best = k; } }
+        img[i] = best;
+      }
+    }
+    // ✂️ Le détourage, sans intelligence artificielle : on retient la pièce vide (la « plaque »), puis tout ce qui
+    // en diffère, c'est toi. Un filtre 3 × 3 enlève les points isolés. Marche bien avec une caméra immobile.
+    function masquer(d) {
+      const p = cam.plaque, brut = cam.brut || (cam.brut = new Uint8Array(MW * MH)), m = cam.masque || (cam.masque = new Uint8Array(MW * MH));
+      const seuil = 110 - (etat.sens || 5) * 7;
+      for (let i = 0; i < MW * MH; i++) brut[i] = Math.abs(d[i * 4] - p[i * 3]) + Math.abs(d[i * 4 + 1] - p[i * 3 + 1]) + Math.abs(d[i * 4 + 2] - p[i * 3 + 2]) > seuil ? 1 : 0;
+      for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { const i = y * MW + x; let n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) n += brut[i + dy * MW + dx]; m[i] = n >= 5 ? 1 : 0; }
+    }
+    async function detourer() {
+      if (!cam.on || !etat.miroir) return;
+      for (const n of ['3', '2', '1']) { toast(`✂️ Sors du cadre… ${n}`); await new Promise((r) => setTimeout(r, 1000)); }
+      const somme = new Float32Array(MW * MH * 3); let k = 0;
+      for (let f = 0; f < 10; f++) { await new Promise((r) => setTimeout(r, 70)); const d = cam.rgb; if (!d) continue; for (let i = 0; i < MW * MH; i++) { somme[i * 3] += d[i * 4]; somme[i * 3 + 1] += d[i * 4 + 1]; somme[i * 3 + 2] += d[i * 4 + 2]; } k++; }
+      if (!k) { toast('La caméra ne répond pas : réessaie.'); return; }
+      for (let i = 0; i < somme.length; i++) somme[i] /= k;
+      cam.plaque = somme; cam.rotFond = S.rot; fondMiroir = FONDS_MIROIR[0]; retracer(); eclair = 10; majMiroirBtn();
+      toast('✂️ C’est bon : reviens dans le cadre ! Les fonds changent avec la musique.');
+    }
+    // Les fonds qui « pop » derrière toi : un nouveau toutes les 8 basses fortes (ou tous les grands gestes).
+    const FONDS_MIROIR = ['paysage', 'grille', 'auto', 'paysage', 'auto'];
+    let fondMiroir = null;
+    function miroirPeindre() {
+      if (!etat.miroir || !cam.on || !cam.img) return false;
+      const img = cam.img;
+      if (!cam.plaque) { for (let y = 0; y < H; y++) { const ry = ((y * MH) / H) | 0; for (let x = 0; x < W; x++) src[y * W + x] = img[ry * MW + (((x * MW) / W) | 0)]; } return true; }
+      if (S.rot - (cam.rotFond || 0) >= 8) { cam.rotFond = S.rot; fondMiroir = FONDS_MIROIR[(FONDS_MIROIR.indexOf(fondMiroir) + 1) % FONDS_MIROIR.length]; retracer(); eclair = 10; }
+      src.set(fb);
+      // La taille : tu grossis avec les basses, et tu respires un peu toute seule. Ancrée en bas, au centre.
+      cam.z = (cam.z || 1) * 0.8 + (0.72 + S.bass * 0.6 + 0.12 * Math.sin(performance.now() / 1900)) * 0.2;
+      const z = cam.z, m = cam.masque;
+      for (let y = 0; y < H; y++) {
+        const sy = (((y - H) / z + H) * MH / H) | 0; if (sy < 0 || sy >= MH) continue;
+        for (let x = 0; x < W; x++) { const sx = (((x - W / 2) / z + W / 2) * MW / W) | 0; if (sx < 0 || sx >= MW) continue; const i = sy * MW + sx; if (m && m[i]) src[y * W + x] = img[i]; }
+      }
+      return true;
+    }
     function camOmbre() {
-      if (!etat.ombre || !cam.vu) return;
+      if (!etat.ombre || !cam.vu || (etat.miroir && cam.on)) return;
       const sx = W / CW, sy = H / CH;
       for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++) {
         const t = cam.trace[cy * CW + cx]; if (t < 0.25) continue;
@@ -351,7 +411,7 @@ export default {
     let plan = [], k = 0, fait = 0, horloge = 0, debut = 0, pause = 0;
     let eclair = 1; // une scène qu'on vient de choisir se dessine vite, pour qu'on voie tout de suite ce qui a changé
     let notes = [];
-    const scene = () => (etat.scene === 'atelier' && dessin ? dessin.cmds : (SCENES[etat.scene] || SCENES.paysage)[1]());
+    const scene = () => (fondMiroir ? SCENES[fondMiroir][1]() : etat.scene === 'atelier' && dessin ? dessin.cmds : (SCENES[etat.scene] || SCENES.paysage)[1]());
     const palette = () => (etat.scene === 'atelier' && dessin?.pal ? dessin.pal : PAL0);
     function retracer() {
       plan = scene().filter((x) => x.t !== 'wait').map((x) => { const px = raster(x, W, H, (s, cols) => texte(s, cols)); return { c: x.c, px, d: Math.max(60, (px.length / 2 / 28800) * 1000) }; });
@@ -437,7 +497,7 @@ export default {
       for (let i = 0; i < vue.length; i++) { const r = RAY[i], a = ANG[i] + tw * Math.max(0, 1 - r / 170) ** 2 + M.t * 0.2; vue[i] = src[md(Math.floor(CY + r * Math.sin(a)), H) * W + md(Math.floor(CX + r * Math.cos(a)), W)]; }
     }
     function peindre(now, dt) {
-      src.set(fb);
+      if (!miroirPeindre()) src.set(fb);
       dessinerFormes(now, dt);
       camOmbre();
       bouger(now, dt);
@@ -464,7 +524,9 @@ export default {
       if (a === 'retracer') retracer();
       else if (a === 'mouv') patternSuivant();
       else if (a === 'effacer') notes = [];
-      else if (a === 'camera') camera(!cam.on);
+      else if (a === 'camera') { if (cam.on && etat.miroir) { etat.miroir = false; garder(); majMiroirBtn(); } else camera(!cam.on); }
+      else if (a === 'detour') detourer();
+      else if (a === 'miroir') { if (cam.on && etat.miroir) { etat.miroir = false; garder(); camera(false); } else { etat.miroir = true; garder(); if (cam.on) { majMiroirBtn(); toast('🪞 Te voilà en Telidon.'); } else camera(true); } }
       else if (a === 'micro') { if (mic.active) stopMic(); else { etat.micro = true; garder(); el.querySelector('[data-k=micro]').checked = true; startMic(); } }
       else if (a === 'plein') ouvrir();
       else if (a === 'fenetre') { const w = window.open(location.href, 'telidon-projo', 'popup,width=1024,height=768'); if (!w) toast('Le navigateur a bloqué la fenêtre : autorisez les fenêtres surgissantes pour ce site.'); }
