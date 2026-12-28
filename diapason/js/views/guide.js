@@ -11,6 +11,7 @@ export const ENVIES = [
   ]],
   ['Jouer', [
     ['●', 'Enregistrer', 'Le bouton rouge en haut : tout ce qui joue est gardé, chaque son sur sa piste. Un clic pour arrêter, puis écouter et garder.', null, 'rec prise enregistrement garder'],
+    ['🥁', 'Jammer', 'Le kit de percussion (8 pads) et ton clavier MIDI, sur le beat qui tourne. Les notes sûres s’affichent.', '#/jammer', 'kit percu batterie pads jam jammer improviser midi clavier'],
     ['♪', 'Jouer (le beat)', 'Un rythme et des accords qui tournent ; on joue ou on chante par-dessus. « Prise sur la boucle » garde ta voix sur le beat.', '#/studio', 'beat batterie accords boucle tempo grille séquenceur'],
     ['∿', 'Le labo', 'Le synthé du rythme : accélère un rythme jusqu’à ce qu’il devienne une note, et joue avec.', '#/labo', 'rythme note expérience'],
     ['▣', 'Telidon', 'L’écran dessine la musique en direct (formes, couleurs, mouvement). À projeter.', '#/telidon', 'image visuel projecteur vidéo mapping'],

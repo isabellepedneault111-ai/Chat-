@@ -18,7 +18,7 @@ const TITRES = { calendrier: 'Calendrier', passage: 'Le rituel de lune', studio:
   telidon: 'Telidon', cercle: 'Le cercle', cathedrale: 'La cathédrale', oreille: 'L’oreille', labo: 'Le labo', relais: 'Nos échanges', chantier: 'Le chantier',
   accord: 'Ma voix', placer: 'Placer mes paroles', projet: 'Notre projet', bilan: 'Notre bilan', jeux: 'Le grimoire', session: 'Se lancer' };
 function titreSimple(host) {
-  const id = [...host.classList].find((c) => c.startsWith('view-'))?.slice(5); const nom = TITRES[id];
+  const id = [...host.classList].find((c) => c.startsWith('view-'))?.slice(5); const nom = id === 'studio' && /^#\/jammer\b/.test(location.hash) ? '🥁 Jammer' : TITRES[id];
   const h1 = host.querySelector('.mod-head h1'); if (!nom || !h1 || h1.dataset.simple) return;
   const avant = texte(h1).replace(/ⓘ$/, '').trim(); h1.dataset.simple = '1';
   if (avant.toLowerCase().replace(/[.’']/g, '') === nom.toLowerCase().replace(/[.’']/g, '')) return;

@@ -170,14 +170,15 @@ export default {
   id: 'studio',
   mount(el) {
     surJouer = true;
-    let tab = (location.hash.match(/[?&]tab=(\w+)/) || [])[1] || store.get('studioTab', 'beat');
+    const jammer = /^#\/jammer\b/.test(location.hash); // Jouer › 🥁 Jammer : la même page, ouverte sur le kit
+    let tab = jammer ? 'kit' : (location.hash.match(/[?&]tab=(\w+)/) || [])[1] || store.get('studioTab', 'beat');
     if (!location.hash.includes('tab=') && ['cover', 'duo'].includes(tab) && !store.get('studioPlus', false)) tab = 'beat';
     el.innerHTML = `
       <div class="mod-head">
         <div>
           <p class="eyebrow">Jouer</p>
-          <h1>Construire, jouer, improviser</h1>
-          <p class="muted">Un beat, des accords qui changent sans couper, des défis d’impro, et une pochette faite de notre art.</p>
+          <h1>${jammer ? '🥁 Jammer' : 'Construire, jouer, improviser'}</h1>
+          <p class="muted">${jammer ? 'Tape les pads (ou ton clavier MIDI) pendant que le beat tourne. Le tempo et les accords se changent juste en dessous.' : 'Un beat, des accords qui changent sans couper, des défis d’impro, et une pochette faite de notre art.'}</p>
         </div>
       </div>
       <div class="panel transport">
@@ -1139,6 +1140,7 @@ export default {
     });
 
     syncTop();
+    if (jammer) { const t = q('.tabs'), b = q('.tab-body'); q('.transport')?.before(t, b); t.hidden = true; } // le kit tout en haut, sans les autres onglets
     renderTab();
     const offLampe = brancherLampe(el);
     // « ■ Arrêter le son » (en bas de l'écran) : la prise, la boucle, tout s'arrête ici.
