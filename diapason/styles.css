@@ -5879,3 +5879,9 @@ iframe#nl-badge-frame { display: none !important; }
 .tl-seg button { flex: 1; padding: 8px 6px; border: 0; background: var(--card); color: var(--ink); font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; }
 .tl-seg button + button { border-left: 2px solid var(--ink); }
 .tl-seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+/* Mon studio en trois onglets (1.77) */
+.m-onglets { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
+.m-onglets button { padding: 10px 16px; border-radius: 999px; border: 2px solid var(--ink); background: var(--card); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.m-onglets button[aria-selected="true"] { background: var(--ink); color: #fff; }
+.m-onglet-aide { margin: 0 0 12px; }
+.m-mt-groupe[hidden], [data-mt][hidden] { display: none !important; }

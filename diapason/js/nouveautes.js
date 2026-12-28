@@ -60,6 +60,9 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.77', quand: '2026-12-28', titre: 'Mon studio, en trois onglets', items: [
+    ['Une chose à la fois', ['Mon studio ne s’empile plus : trois onglets en haut. <b>🏠 Mes appareils</b> (ta pièce, détecter, placer, partager) · <b>🎹 Clavier et GarageBand</b> (entendre ton clavier MIDI, relier GarageBand) · <b>🔊 Frog et la console</b> (le son dans les enceintes de l’autre, le pont de la Xone).', 'L’onglet choisi reste choisi. Et la recherche (« enceintes », « garageband », « pont »…) ouvre directement le bon.']],
+  ] },
   { v: '1.76', quand: '2026-12-28', titre: 'Le grand tour', items: [
     ['Qu’est-ce qu’on fait ? (l’accueil)', ['Les huit portes de l’accueil sont à jour : ● Enregistrer · 🥁 Jammer · ✍ Écrire une chanson · 🎙 Chanter sur ma chanson · 🎧 Trouver les accords · ▣ Tripper avec l’image · ⇄ Envoyer un son à Frog · Nos idées.']],
     ['Moins de doublons', ['Le kit n’est plus en double dans Le beat : il vit dans <b>Jouer › 🥁 Jammer</b>.', 'Mots sur la grille n’affiche plus les pastilles de la voix (Miroir, Gym vocal…) : il est dans Écrire, point.']],

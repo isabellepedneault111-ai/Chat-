@@ -45,7 +45,13 @@ export default {
         <h1>Ton studio, tel qu’il est vraiment.</h1>
         <p class="muted">Ta pièce, tes meubles, tes appareils à leur place, à leur couleur, à leur taille. Ce que l’ordinateur voit (claviers, table de mixage, interface, micros) arrive tout seul, et se retire d’un geste ; les micros virtuels (Teams, Zoom…) sont seulement proposés. le reste (enceintes, guitares, platines, ce qui passe par la table) s’ajoute à la main. Coche ce qui joue aujourd’hui : le filet l’écoute.</p>
       </div></div>
-      <section class="panel m-barre">
+      <nav class="m-onglets" role="tablist" aria-label="Mon studio">
+        <button role="tab" data-mtab="appareils">🏠 Mes appareils</button>
+        <button role="tab" data-mtab="entendre">🎹 Clavier et GarageBand</button>
+        <button role="tab" data-mtab="relier">🔊 Frog et la console</button>
+      </nav>
+      <p class="m-onglet-aide muted"></p>
+      <section class="panel m-barre" data-mt="appareils">
         <button class="btn primary" data-m="detecter" data-bulle="Cherche tout ce qui est branché (micros, cartes de son, MIDI) et en montre la liste complète.">Détecter mon matériel</button>
         <button class="btn" data-m="ajout">+ Un appareil</button>
         <label class="m-sel"><span>+ Un meuble</span><select data-m="meuble" aria-label="Ajouter un meuble ou un élément de décor"><option value="">choisir…</option>${Object.entries(MEUBLES).map(([k, [l]]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
@@ -68,11 +74,11 @@ export default {
           <span class="muted small">Cette photo sert de calque : glisse tes appareils et tes meubles par-dessus, à leur vraie place.</span>
         </div>
       </section>
-      <section class="panel m-midison"></section>
-      <section class="panel m-gb"></section>
-      <section class="panel m-liaison" aria-live="polite"></section>
-      <section class="panel m-pont" aria-live="polite"></section>
-      <div class="m-meubles-l" aria-label="Mes meubles : touche-en un pour le choisir, même s’il est caché sous un appareil"></div>
+      <section class="panel m-midison" data-mt="entendre"></section>
+      <section class="panel m-gb" data-mt="entendre"></section>
+      <section class="panel m-liaison" aria-live="polite" data-mt="relier"></section>
+      <section class="panel m-pont" aria-live="polite" data-mt="relier"></section>
+      <div data-mt="appareils" class="m-mt-groupe"><div class="m-meubles-l" aria-label="Mes meubles : touche-en un pour le choisir, même s’il est caché sous un appareil"></div>
       <div class="m-wrap">
         <section class="m-scene" aria-label="Le studio, vu d’en haut"><img class="m-photo" alt=""><div class="m-meubles"></div><svg class="m-cables" aria-hidden="true"></svg><div class="m-cartes"></div></section>
         <aside class="m-fiche panel" hidden></aside>
@@ -86,8 +92,18 @@ export default {
           <li><b>Actif</b> : le filet garde la dernière minute de chaque entrée audio active, des notes MIDI des claviers actifs, et du son de l’app.</li>
           <li>Une table de mixage branchée en audio (la Xone:4D l’est par USB) apparaît comme une entrée ; un appareil qui passe par elle s’ajoute à la main, « branché à » la table : son câble va jusqu’à elle.</li>
         </ul>
-      </section>`;
+      </section></div>`;
     const q = (s) => el.querySelector(s);
+    // Les trois onglets : on ne voit qu'une chose à la fois. ?onglet=… dans l'adresse (la recherche s'en sert).
+    const AIDE_ONGLET = { appareils: 'Ta pièce et ce qui y est branché : détecter, placer, partager avec l’autre.', entendre: 'Entendre ton clavier MIDI avec les sons de FLIP, et faire jouer FLIP dans GarageBand.', relier: 'Le son de FLIP dans les enceintes de l’autre (à distance), et toutes les voies de la console (le pont).' };
+    const onglet = (o) => {
+      if (!AIDE_ONGLET[o]) o = 'appareils'; store.set('materielOnglet', o);
+      el.querySelectorAll('[data-mtab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.mtab === o));
+      el.querySelectorAll('[data-mt]').forEach((x) => { x.hidden = x.dataset.mt !== o; });
+      q('.m-onglet-aide').textContent = AIDE_ONGLET[o];
+    };
+    onglet((location.hash.match(/[?&]onglet=(\w+)/) || [])[1] || store.get('materielOnglet', 'appareils'));
+    el.querySelector('.m-onglets').addEventListener('click', (e) => { const b = e.target.closest('[data-mtab]'); if (b) onglet(b.dataset.mtab); });
     const scene = q('.m-scene'); const cartes = q('.m-cartes'); const cables = q('.m-cables'); const meublesEl = q('.m-meubles'); const fiche = q('.m-fiche');
     let liste = []; let choix = null; // { t: 'a' | 'm', k }
 
