@@ -241,7 +241,7 @@ export default {
     el.querySelector('.tl-reglages').addEventListener('change', (e) => {
       const i = e.target.closest('[data-k]'); if (!i) return; const k = i.dataset.k;
       etat[k] = i.type === 'checkbox' ? i.checked : i.type === 'range' ? +i.value : i.value; garder();
-      if (k === 'scene') { if (etat.scene === 'atelier' && !dessin) toast('Ouvre d’abord un dessin enregistré dans l’Atelier Telidon (.json).'); retracer(); }
+      if (k === 'scene') { if (etat.scene === 'atelier' && !dessin) toast('Ouvre d’abord un dessin enregistré dans l’Atelier Telidon (.json).'); retracer(); eclair = 10; toast(`Scène : ${(SCENES[etat.scene] || ['Mon dessin de l’Atelier'])[0]}. Elle se dessine en 2 secondes, puis bouge avec la musique.`); }
       if (k === 'app') brancherApp();
       if (k === 'mouv') { M.depuis = performance.now(); nomMouv(); }
     });
@@ -298,6 +298,7 @@ export default {
 
     // ---------- Le tracé, au rythme d'un modem ----------
     let plan = [], k = 0, fait = 0, horloge = 0, debut = 0, pause = 0;
+    let eclair = 1; // une scène qu'on vient de choisir se dessine vite, pour qu'on voie tout de suite ce qui a changé
     let notes = [];
     const scene = () => (etat.scene === 'atelier' && dessin ? dessin.cmds : (SCENES[etat.scene] || SCENES.paysage)[1]());
     const palette = () => (etat.scene === 'atelier' && dessin?.pal ? dessin.pal : PAL0);
@@ -324,8 +325,8 @@ export default {
       });
     }
     function avancer(dt) {
-      horloge += dt * (etat.vitesse ? 0.25 + S.lvl * 3 : 1);
-      if (k >= plan.length) { if (!pause) pause = horloge; if (horloge - pause > 2000) retracer(); return; }
+      horloge += dt * (etat.vitesse ? 0.25 + S.lvl * 3 : 1) * eclair;
+      if (k >= plan.length) { eclair = 1; if (!pause) pause = horloge; if (horloge - pause > 2000) retracer(); return; }
       let s = plan[k];
       while (s) {
         const f = Math.min(1, (horloge - debut) / s.d), n = Math.floor((s.px.length / 2) * f);
