@@ -130,7 +130,7 @@ export function ouvrirCherche(texte = '') {
     <div class="ch-barre"><span class="ch-loupe" aria-hidden="true">🔍</span><input type="search" class="ch-in" placeholder="Où veux-tu aller? (midi, oreille, enceintes…)" aria-label="Chercher dans FLIP" autocomplete="off" enterkeyhint="go">
     ${Reco ? '<button type="button" class="ch-dire" aria-label="Le dire au lieu de l’écrire" title="Le dire au lieu de l’écrire">🎙</button>' : ''}<button type="button" class="ch-x" aria-label="Fermer">✕</button></div>
     <div class="ch-res" role="listbox" aria-label="Résultats"></div>
-    <p class="ch-pied"><kbd>↑</kbd><kbd>↓</kbd> choisir · <kbd>Entrée</kbd> y aller · <kbd>Échap</kbd> fermer · <kbd>/</kbd> partout pour revenir ici</p></div>`;
+    <p class="ch-pied"><kbd>↑</kbd><kbd>↓</kbd> choisir · <kbd>Entrée</kbd> y aller · <kbd>Échap</kbd> fermer · <kbd>/</kbd> partout pour revenir ici · <kbd>?</kbd> les raccourcis</p></div>`;
   document.body.append(box);
   ouvert = { box, retour: document.activeElement };
   const inp = box.querySelector('input'); inp.value = texte;
@@ -163,6 +163,19 @@ export function ouvrirCherche(texte = '') {
   maj(); inp.focus();
 }
 
+// « ? » : les raccourcis du clavier, en un coup d'œil.
+function raccourcis() {
+  if (document.querySelector('.rc-fond')) return;
+  const L = [['/', 'ou Ctrl + K', 'Chercher : un mot et on y va'], ['?', '', 'Ces raccourcis'], ['Espace', '', 'Lancer / arrêter (Jammer, Le beat, Mots sur la grille, Le cercle)'], ['A S D F · J K L ;', '', 'Les 8 pads (Jammer)'], ['Échap', '', 'Fermer, sortir du plein écran'], ['Espace · M · R · C', '', 'Telidon en plein écran : nouvelle image, mouvement, recentrer, coins']];
+  const f = document.createElement('div'); f.className = 'ch-fond rc-fond';
+  f.innerHTML = `<div class="ch-boite rc-boite" role="dialog" aria-modal="true" aria-label="Raccourcis du clavier"><div class="ch-barre"><b class="rc-t">⌨ Raccourcis</b><button type="button" class="ch-x" aria-label="Fermer">✕</button></div>
+    <dl class="rc-l">${L.map(([k, k2, d]) => `<div><dt><kbd>${esc(k)}</kbd>${k2 ? ` <small>${esc(k2)}</small>` : ''}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></div>`;
+  const fermer = () => { f.remove(); removeEventListener('keydown', esc2, true); };
+  const esc2 = (e) => { if (e.key === 'Escape') { e.stopPropagation(); fermer(); } };
+  f.addEventListener('click', (e) => { if (e.target === f || e.target.closest('.ch-x')) fermer(); });
+  addEventListener('keydown', esc2, true); document.body.append(f); f.querySelector('.ch-x').focus();
+}
+
 export function installerCherche({ chemin: c } = {}) {
   if (c) chemin = c;
   const tools = document.querySelector('.tools');
@@ -177,6 +190,7 @@ export function installerCherche({ chemin: c } = {}) {
   }
   addEventListener('keydown', (e) => {
     const champ = e.target.closest?.('input, textarea, select, [contenteditable="true"]');
+    if (e.key === '?' && !champ && !ouvert) { e.preventDefault(); raccourcis(); return; }
     if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !champ && !e.ctrlKey && !e.metaKey && !e.altKey)) { e.preventDefault(); ouvrirCherche(); }
   });
   addEventListener('hashchange', () => { if (ouvert) fermer(); });

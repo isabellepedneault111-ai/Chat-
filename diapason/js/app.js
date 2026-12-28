@@ -10,29 +10,29 @@ import { MODULES } from './data.js';
 import { POURQUOI, PLAN } from './duo.js';
 import { currentMonth } from './plan.js';
 import session, { activeSession } from './views/session.js';
-import depart from './views/depart.js';
-import evolution from './views/evolution.js';
-import accord from './views/accord.js';
-import relais from './views/relais.js';
-import bilan from './views/bilan.js';
-import jeux from './views/jeux.js';
-import coffre from './views/coffre.js';
-import lexique from './views/lexique.js';
-import ecrireV from './views/ecrire.js';
-import atelier from './views/atelier.js';
-import corbeille from './views/corbeille.js';
-import etincelles from './views/etincelles.js';
-import oreille from './views/oreille.js';
-import placer from './views/placer.js';
-import ames from './views/ames.js';
-import arbre from './views/arbre.js';
-import materiel from './views/materiel.js';
-import elan from './views/elan.js';
-import cathedrale from './views/cathedrale.js';
-import telidon from './views/telidon.js';
-import guide from './views/guide.js';
-import passage from './views/passage.js';
-import calendrier from './views/calendrier.js';
+const depart = () => import('./views/depart.js'); // chargée à la demande
+const evolution = () => import('./views/evolution.js'); // chargée à la demande
+const accord = () => import('./views/accord.js'); // chargée à la demande
+const relais = () => import('./views/relais.js'); // chargée à la demande
+const bilan = () => import('./views/bilan.js'); // chargée à la demande
+const jeux = () => import('./views/jeux.js'); // chargée à la demande
+const coffre = () => import('./views/coffre.js'); // chargée à la demande
+const lexique = () => import('./views/lexique.js'); // chargée à la demande
+const ecrireV = () => import('./views/ecrire.js'); // chargée à la demande
+const atelier = () => import('./views/atelier.js'); // chargée à la demande
+const corbeille = () => import('./views/corbeille.js'); // chargée à la demande
+const etincelles = () => import('./views/etincelles.js'); // chargée à la demande
+const oreille = () => import('./views/oreille.js'); // chargée à la demande
+const placer = () => import('./views/placer.js'); // chargée à la demande
+const ames = () => import('./views/ames.js'); // chargée à la demande
+const arbre = () => import('./views/arbre.js'); // chargée à la demande
+const materiel = () => import('./views/materiel.js'); // chargée à la demande
+const elan = () => import('./views/elan.js'); // chargée à la demande
+const cathedrale = () => import('./views/cathedrale.js'); // chargée à la demande
+const telidon = () => import('./views/telidon.js'); // chargée à la demande
+const guide = () => import('./views/guide.js'); // chargée à la demande
+const passage = () => import('./views/passage.js'); // chargée à la demande
+const calendrier = () => import('./views/calendrier.js'); // chargée à la demande
 import { aVoir } from './suivi.js';
 import { mesTaches, aFaire } from './taches.js';
 import { installerFilet } from './filet.js';
@@ -43,23 +43,24 @@ import { installerSilence } from './silence.js';
 import { installerBulles } from './bulle.js';
 import { installerCherche } from './cherche.js';
 import { installerMidiSon } from './midi-son.js';
+import { installerFavoris, boutonEpingler, favoris } from './favoris.js';
 import { installerGB } from './garageband.js';
 import { initEtincelle } from './etincelle.js';
 import { maybeTour } from './views/tour.js';
 import home from './views/home.js';
-import miroir from './views/miroir.js';
-import tessiture from './views/tessiture.js';
-import typevoix from './views/typevoix.js';
-import gym from './views/gym.js';
-import mots from './views/mots.js';
-import chantier from './views/chantier.js';
-import evasion from './views/evasion.js';
-import cercle from './views/cercle.js';
+const miroir = () => import('./views/miroir.js'); // chargée à la demande
+const tessiture = () => import('./views/tessiture.js'); // chargée à la demande
+const typevoix = () => import('./views/typevoix.js'); // chargée à la demande
+const gym = () => import('./views/gym.js'); // chargée à la demande
+const mots = () => import('./views/mots.js'); // chargée à la demande
+const chantier = () => import('./views/chantier.js'); // chargée à la demande
+const evasion = () => import('./views/evasion.js'); // chargée à la demande
+const cercle = () => import('./views/cercle.js'); // chargée à la demande
 import { initArrivee } from './arrivee.js';
-import labo from './views/labo.js';
-import studio from './views/studio.js';
-import paroles from './views/paroles.js';
-import carnet from './views/carnet.js';
+const labo = () => import('./views/labo.js'); // chargée à la demande
+const studio = () => import('./views/studio.js'); // chargée à la demande
+const paroles = () => import('./views/paroles.js'); // chargée à la demande
+const carnet = () => import('./views/carnet.js'); // chargée à la demande
 import { boot, joinEspace, espace, onEspace } from './espace.js';
 
 // Pourquoi chaque page existe, en une ligne, avec ses appuis.
@@ -145,6 +146,10 @@ installerMotOuvert(); // double-clic sur un mot : ses rimes et ses synonymes
 installerMetronome(); // le métronome des prises : un clic par temps, et un décompte
 installerSilence(() => route()); // « ■ Arrêter le son », partout, dès que quelque chose joue
 installerBulles(); // les explications au survol (data-bulle), à la place des légendes
+// ★ Les favoris : chaque page (sauf l'accueil) peut s'épingler sur le côté.
+{ const cat = {}; Object.values(LIEUX).forEach((L) => [...L.pages, ...(L.plus || [])].forEach((id) => { if (!id || !routes[id] || cat[id]) return; const mm = MODULES.find((x) => x.id === id); const [sym, nom] = NOMS[id] || [mm?.num || '•', mm?.name || id]; cat[id] = { sym, nom, href: `#/${id}` }; }));
+  ['gym', 'miroir', 'tessiture', 'lexique', 'atelier', 'etincelles', 'session'].forEach((id) => { if (routes[id] && !cat[id]) { const mm = MODULES.find((x) => x.id === id); cat[id] = { sym: mm?.num || '•', nom: mm?.name || id, href: `#/${id}` }; } });
+  installerFavoris(cat); }
 installerGB(); // 🎸 les notes de FLIP vers GarageBand (câble MIDI du Mac), si c'était relié
 installerMidiSon(); // 🎹 un clavier MIDI branché joue les sons de l'app, sur toutes les pages
 // 🔍 Chercher : un mot et on y va. Chaque résultat dit où il vit (« Apprendre › L’oreille »).
@@ -170,6 +175,7 @@ function placerOutils(barre) {
   const t = $('.tools'); outils.reverse().forEach((o) => { o.classList.add('hors-lieu'); t.prepend(o); });
 }
 // Le routeur : lit l’adresse après le #, choisit la vue, la monte dans la page et met à jour la navigation, le titre et l’aide.
+let routeJeton = 0;
 async function route() {
   const id = location.hash.replace(/^#\/?/, '').split(/[?/]/)[0];
   // Lien d'invitation : #/rejoindre/<espace>
@@ -191,7 +197,10 @@ async function route() {
     maybeTour();
     return;
   }
-  const v = routes[id] || home;
+  // Une page se charge à la demande (la première fois) ; si on a changé de page entre-temps, on abandonne celle-ci.
+  const jeton = ++routeJeton;
+  let v = routes[id] || home;
+  if (typeof v === 'function') { try { v = (await v()).default; } catch { toast('Cette page n’a pas pu se charger (réseau?). Réessaie dans un instant.'); return; } if (jeton !== routeJeton) return; }
   cleanup?.();
   cleanup = null;
   // Conteneur neuf à chaque module : ses écouteurs disparaissent avec lui.
@@ -212,6 +221,7 @@ async function route() {
     const ouvertDansPlus = plus.find((m) => actif(m)); // la page ouverte est rangée dans « Plus » : on la montre quand même
     sub.innerHTML = `<div class="sub-l">${L.pages.map(onglet).join('')}${ouvertDansPlus ? onglet(ouvertDansPlus) : ''}${plus.length ? `<details class="sub-plus"><summary>Plus <span aria-hidden="true">▾</span></summary><div class="sub-plus-p">${plus.map((m) => { const mm = MODULES.find((x) => x.id === m); const [num, nom] = NOMS[m] || [mm?.num || '', mm?.name || m]; return `<a href="#/${m}" class="${actif(m) ? 'active' : ''}"><b><span class="mono">${num}</span> ${nom}</b><span>${DESC[m] || ''}</span></a>`; }).join('')}</div></details>` : ''}</div>`;
     sub.querySelector('.sub-plus')?.addEventListener('toggle', (e) => { const d = e.target; if (!d.open) return; const r = d.querySelector('summary').getBoundingClientRect(); const pp = d.querySelector('.sub-plus-p'); pp.style.top = `${r.bottom + 6}px`; pp.style.left = `${Math.max(8, Math.min(r.left, innerWidth - 300))}px`; setTimeout(() => addEventListener('click', function f(ev) { if (!d.contains(ev.target)) { d.open = false; removeEventListener('click', f, true); } }, true)); });
+    { const pin = boutonEpingler(ici === 'mur' ? 'carnet' : ici || v.id); if (pin) sub.append(pin); }
     view.prepend(sub);
     // Une famille de pages (la voix, les disques) : ses pastilles, juste sous la barre.
     const fam = VOIX.includes(v.id) ? VOIX : PROJET.includes(ici) ? PROJET : null;
@@ -347,5 +357,7 @@ onEspace((what, extra) => {
   }
 });
 
+// Les pages épinglées se préchargent quand l'ordi a un moment de libre : y aller est instantané.
+(window.requestIdleCallback || ((f) => setTimeout(f, 2500)))(() => favoris().forEach((id) => { if (typeof routes[id] === 'function') routes[id]().catch(() => {}); }));
 boot().then(() => { maybeTour(); import('./nouveautes.js').then((n) => { n.majAvecAmour(); n.guetterVersions(); const b = document.querySelector('.brand small'); if (b && !b.dataset.v) { b.dataset.v = n.VERSIONS[0].v; b.innerHTML += ` · <span class="ver-lien" role="button" tabindex="0" title="Voir les nouveautés">✨ ${n.VERSIONS[0].v}</span>`; const v = b.querySelector('.ver-lien'); const ouvrir = (e) => { e.preventDefault(); e.stopPropagation(); n.revoirNouveautes(); }; v.addEventListener('click', ouvrir); v.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') ouvrir(e); }); const pp = document.querySelector('.plus-pop'); if (pp && !pp.querySelector('.tool-nouv')) { const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'icon-btn tool-nouv'; nb.dataset.tip = 'Nouveautés'; nb.setAttribute('aria-label', `Nouveautés · version ${n.VERSIONS[0].v}`); nb.innerHTML = '<b aria-hidden="true">✨</b>'; nb.addEventListener('click', () => n.revoirNouveautes()); pp.append(nb); } } }); import('./sonsperso.js').then((m) => m.chargerSonsPerso()); });
 route();

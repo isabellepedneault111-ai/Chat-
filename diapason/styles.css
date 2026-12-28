@@ -5889,3 +5889,38 @@ iframe#nl-badge-frame { display: none !important; }
 .mo-fin > summary.mo-fin-t { cursor: pointer; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 .mo-fin > summary.mo-fin-t small { color: var(--muted); }
 .mo-fin[open] > summary { margin-bottom: 10px; }
+
+/* ★ Les favoris (1.79) : un rail sur le côté (grand écran), ou l'étoile de l'en-tête (cellulaire). */
+.fav-rail { display: none; }
+.fav-pin { margin-left: auto; align-self: center; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--ink); background: var(--card); color: var(--ink); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; white-space: nowrap; flex: none; }
+.fav-pin[aria-pressed="true"] { background: var(--tape); }
+.subnav { display: flex; align-items: center; gap: 8px; }
+.fav-l { display: flex; flex-direction: column; gap: 4px; }
+.fav-it { position: relative; }
+.fav-it a { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; border-radius: 12px; color: var(--ink); text-decoration: none; text-align: center; border: 2px solid transparent; }
+.fav-it a:hover { background: var(--surface2); }
+.fav-it.on a { background: var(--ink); color: #fff; }
+.fav-sym { font-size: 1.35rem; line-height: 1; }
+.fav-nom { font-size: .68rem; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.fav-t { margin: 0 0 6px; font: 700 11px/1.2 ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-align: center; }
+.fav-vide { font-size: .78rem; color: var(--muted); margin: 0; text-align: center; }
+.fav-ranger { display: flex; justify-content: center; gap: 2px; margin-top: 2px; }
+.fav-ranger button, .fav-mode { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; font: inherit; font-size: .75rem; cursor: pointer; padding: 3px 6px; }
+.fav-mode { margin-top: 8px; width: 100%; }
+@media (min-width: 1180px) {
+  .fav-rail { display: block; position: fixed; left: 10px; top: 140px; z-index: 40; width: 84px; max-height: calc(100vh - 220px); overflow-y: auto; padding: 10px 6px; border-radius: 18px; background: var(--card); border: 2px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
+  body.avec-favoris main.view, body.avec-favoris .credits { padding-left: max(clamp(16px, 3vw, 32px), 104px); }
+  .tools .fav-btn { display: none; }
+}
+body.tl-seul .fav-rail { display: none; }
+.fav-pop { position: fixed; top: 64px; right: 10px; z-index: 300; width: min(320px, 92vw); padding: 12px; border-radius: 16px; background: var(--card); border: 2px solid var(--ink); box-shadow: 0 6px 0 var(--ink), 0 20px 40px -20px #000; }
+.fav-pop .fav-l { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.fav-pop .fav-nom { font-size: .78rem; }
+/* ⌨ Raccourcis (1.79) */
+.rc-t { flex: 1; font-size: 1.1rem; }
+.rc-l { margin: 0; padding: 10px 16px 16px; display: grid; gap: 10px; }
+.rc-l div { display: grid; grid-template-columns: minmax(130px, 38%) 1fr; gap: 12px; align-items: baseline; }
+.rc-l dt { margin: 0; } .rc-l dd { margin: 0; color: var(--ink-2); }
+.rc-l kbd { font: 700 13px/1 ui-monospace, monospace; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); white-space: nowrap; }
+.fav-nom { overflow-wrap: normal; hyphens: auto; -webkit-hyphens: auto; }
+@media (min-width: 1180px) { .fav-rail { width: 92px; } }

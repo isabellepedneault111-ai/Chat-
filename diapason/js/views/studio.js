@@ -1144,9 +1144,12 @@ export default {
     renderTab();
     const offLampe = brancherLampe(el);
     // « ■ Arrêter le son » (en bas de l'écran) : la prise, la boucle, tout s'arrête ici.
+    // Espace : lancer / arrêter le beat (comme dans un logiciel de musique), sauf quand on écrit ou qu'un bouton a le focus.
+    const espaceJoue = (e) => { if (e.key !== ' ' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !el.isConnected || e.target.closest?.('input, textarea, select, button, a, [contenteditable="true"], .ch-fond')) return; e.preventDefault(); if (S.playing) stopPlay(); else play(); syncTop(); const k = el.querySelector('[data-kit=play]'); if (k) k.textContent = S.playing ? '■ Arrêter le beat' : '▶ Lancer le beat'; };
+    addEventListener('keydown', espaceJoue);
     const toutArreter = (ev) => { ev.preventDefault(); if (S.recorder?.state === 'recording') S.recorder.stop(); stopPlay(); syncTop(); };
     addEventListener('diapason:stop', toutArreter);
-    return () => { surJouer = false; arreterFond(); removeEventListener('diapason:stop', toutArreter); offLampe(); stop(); disposeTab(); kb?.dispose(); S.onLoop = null; };
+    return () => { removeEventListener('keydown', espaceJoue); surJouer = false; arreterFond(); removeEventListener('diapason:stop', toutArreter); offLampe(); stop(); disposeTab(); kb?.dispose(); S.onLoop = null; };
   },
 };
 

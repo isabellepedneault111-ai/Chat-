@@ -1014,6 +1014,9 @@ export default {
     }
     majLie();
     if (ecriteId && !ecrite) { const offL = onEspace((t) => { if (t !== 'entries' || ecrite) return; ecrite = songs.list().find((x) => x.id === ecriteId) || null; if (ecrite) { depuisEcrite(); rendre(); majLie(); offL?.(); } }); }
-    return () => { sonBourdon(false); cancelAnimationFrame(repRaf); document.body.classList.remove('mo-rep'); if (edit) fermerEditeur(); document.querySelector('.mo-edit')?.remove(); arreter(); offPitch?.(); if (micOuvert) stopMic(); offEsp?.(); for (const [k, t] of envois) { clearTimeout(t); const f = parChanson[k]; if (f && espace.connected) saveEntry({ id: idDe(k), type: 'motsgrille', title: k, data: { cle: k, ...f } }, { force: true }).catch(() => {}); } };
+    // Espace : ▶ Écouter / ■ Arrêter, sauf quand on écrit une ligne ou qu'un bouton a le focus.
+    const espaceJoue = (e) => { if (e.key !== ' ' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !el.isConnected || e.target.closest?.('input, textarea, select, button, a, [contenteditable="true"], .ch-fond, .mo-edit')) return; e.preventDefault(); el.querySelector('.mo-gestes [data-m=chanter]')?.click(); };
+    addEventListener('keydown', espaceJoue);
+    return () => { removeEventListener('keydown', espaceJoue); sonBourdon(false); cancelAnimationFrame(repRaf); document.body.classList.remove('mo-rep'); if (edit) fermerEditeur(); document.querySelector('.mo-edit')?.remove(); arreter(); offPitch?.(); if (micOuvert) stopMic(); offEsp?.(); for (const [k, t] of envois) { clearTimeout(t); const f = parChanson[k]; if (f && espace.connected) saveEntry({ id: idDe(k), type: 'motsgrille', title: k, data: { cle: k, ...f } }, { force: true }).catch(() => {}); } };
   },
 };

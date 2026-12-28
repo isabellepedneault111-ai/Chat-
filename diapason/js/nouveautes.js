@@ -60,6 +60,11 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.79', quand: '2026-12-28', titre: 'Tes modules, à portée de main', items: [
+    ['★ Les favoris', ['Sur un grand écran, tes modules préférés sont épinglés <b>sur le côté gauche</b> : un clic, tu y es. Sur cellulaire, c’est l’<b>étoile ★</b> de l’en-tête.', 'Sur chaque page, <b>☆ Épingler</b> (à droite des onglets) l’ajoute ; <b>★ Épinglé</b> la retire. « ✎ Ranger » pour changer l’ordre. Au départ : Jammer, Telidon, L’oreille, Mots sur la grille, Nos échanges.']],
+    ['⌨ Comme dans un logiciel de musique', ['<b>Espace</b> : lancer ou arrêter, dans Jammer, Le beat et Mots sur la grille.', '<b>?</b> : la liste des raccourcis. <b>/</b> : chercher.']],
+    ['⚡ Plus rapide', ['Chaque page se charge quand on y va, au lieu de tout télécharger au départ, et tes favoris se préparent en douce : y aller est instantané.']],
+  ] },
   { v: '1.78', quand: '2026-12-28', titre: 'Mots sur la grille, plus léger', items: [
     ['Moins de boutons par ligne', ['Sur chaque ligne, il reste l’essentiel : <b>↻ Une autre</b>, <b>▶</b> (l’écouter) et <b>✏️ Ajuster</b>. Le reste est dans le <b>⋯</b> de la ligne : 🔇 Silence ici, 🔁 En boucle, ▶ d’ici, ajouter avant/après, monter, descendre, chœurs, le rythme de la ligne.']],
     ['La fin repliée', ['En bas, « Et ensuite… » se déplie au besoin : essayer 7 rythmes, copier le texte, mettre au journal, comment c’est fait.', 'En haut de la page, on lit maintenant « Écrire · mots sur la grille » : on est bien dans Écrire.']],
