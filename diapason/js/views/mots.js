@@ -253,6 +253,8 @@ export default {
         <div class="ec-row"><button class="btn" data-m="placer" title="Écrire → Placer mes paroles : chaque ligne essayée sur 7 rythmes (sur le temps, contretemps, syncopé…), notée, et chantée sur une pièce">→ Essayer 7 rythmes par ligne (Placer)</button><button class="btn" data-m="copier">Copier le texte</button>${espace.connected ? '<button class="btn" data-m="journal">Dans le journal</button>' : ''}</div>
         <p class="muted small">Comment c’est fait : pas d’intelligence artificielle. Des tournures de phrases, des banques de mots par thème, tes mots-clés et leurs synonymes (le dictionnaire de l’app). Pour chaque ligne, FLIP essaie quelques centaines de phrases et garde celle dont les accents tombent le mieux sur les temps forts (le calcul de « Placer ») et qui rime comme demandé. Le genre des mots-clés est deviné : relis les « le / la ».</p>
       </section>
+      <button class="mo-repere-btn" data-m="repere" aria-expanded="false" title="Un clavier et les repères de la chanson (tonalité, gamme, accords)">🎹</button>
+      <div class="mo-repere" hidden role="region" aria-label="Clavier et repères"></div>
       <nav class="mo-dock" aria-label="Toujours à portée"><button class="btn primary" data-m="chanter" data-lbl="▶ Écouter">▶ Écouter</button><button class="btn mo-rec" data-m="menreg">● M’enregistrer</button><button class="btn mo-reecoute" data-m="reecoute" hidden>🎧 Me réécouter</button><button class="btn" data-m="ouvrir-reg">⚙ Réglages</button></nav>`;
     const q = (s) => el.querySelector(s);
     // La barre flottante : seulement quand les boutons du haut sont hors de vue (sinon, elle cache les thèmes).
@@ -597,6 +599,41 @@ export default {
       const lb = q('.mo-lecteur'); if (lb) { lb.hidden = true; lb.innerHTML = ''; } cleBarre = ''; document.body.classList.remove('mo-lit', 'mo-voix'); improMode = false;
     }
     let cleBarre = ''; let principal = null;
+    // 🎹 Clavier et repères : la tonalité, la note maison, la gamme, les accords de la chanson (avec leur degré),
+    // et un clavier de deux octaves autour de ta voix. Pendant le chant : l'accord qui joue s'allume (ses notes en or),
+    // la note de la voix-guide est cerclée, la note que tu chantes est en vert. Toucher = entendre.
+    let repereOuvert = false; let repRaf = 0; let bourdon = null;
+    const DEG = ['I', '♭II', 'II', '♭III', 'III', 'IV', '♯IV', 'V', '♭VI', 'VI', '♭VII', 'VII'];
+    function cleDeLaChanson() { const g = grille(); const ga = gammeDe(g); const ton = ga[0]; const ap = principal || { r: ton, q: 'M' }; const mineur = /^m/.test(ap.q) && !/^maj/.test(ap.q); return { g, ga, ton, maison: mineur ? ap.r : ton, nom: mineur ? `${NOMS[ap.r]} mineur` : `${NOMS[ton]} majeur` }; }
+    function degre(c, ton) { const d = DEG[((c.r - ton) % 12 + 12) % 12]; const mineur = /^m/.test(c.q) && !/^maj/.test(c.q); return mineur ? d.toLowerCase() : c.q === 'dim' ? `${d.toLowerCase()}°` : d; }
+    function rendreRepere() {
+      const box = q('.mo-repere'); if (!box) return; box.hidden = !repereOuvert; q('.mo-repere-btn')?.setAttribute('aria-expanded', String(repereOuvert)); document.body.classList.toggle('mo-rep', repereOuvert);
+      if (!repereOuvert) { cancelAnimationFrame(repRaf); return; }
+      const K = cleDeLaChanson(); const vus = []; K.g.mesures.forEach((m) => m.forEach((c) => { if (c && !vus.some((x) => x.r === c.r && x.q === c.q)) vus.push(c); }));
+      const centre = voix ? Math.round((voix.low + voix.high) / 2) : 64; let lo = centre - 12; while (lo % 12 !== 0) lo--; const touches = []; for (let m = lo; m < lo + 25; m++) touches.push(m);
+      const blanches = touches.filter((m) => ![1, 3, 6, 8, 10].includes(m % 12)); const W = 100 / blanches.length;
+      box.innerHTML = `<div class="rp-haut"><b class="rp-ton">${esc(K.nom)}</b><button class="btn small ${bourdon ? 'on' : ''}" data-m="rp-maison" title="Fait sonner la note maison en continu, pour chanter juste par-dessus">🔔 Note maison : ${NOMS[K.maison]}${bourdon ? ' (on)' : ''}</button>
+          <span class="rp-gamme" aria-label="La gamme">${K.ga.map((n) => `<button class="rp-note" data-rp-note="${n}">${NOMS[n]}</button>`).join('')}</span><button class="rp-x" data-m="repere" aria-label="Fermer le clavier">✕</button></div>
+        <div class="rp-accs" aria-label="Les accords de la chanson">${vus.map((c) => `<button class="rp-acc" data-rp-acc="${c.r}:${c.q}"><b>${esc(nomAcc(c))}</b><small>${degre(c, K.ton)}</small></button>`).join('')}<span class="rp-acc-now muted small"></span></div>
+        <div class="rp-clavier">${blanches.map((m, k) => `<button class="rp-t bl" data-rp-t="${m}" style="left:${k * W}%;width:${W}%" aria-label="${nomNote(m)}"><span>${m % 12 === 0 || m === lo ? nomNote(m) : NOMS[m % 12]}</span></button>`).join('')}${touches.filter((m) => [1, 3, 6, 8, 10].includes(m % 12)).map((m) => { const k = blanches.findIndex((x) => x > m); return `<button class="rp-t no" data-rp-t="${m}" style="left:${(k - 0.32) * W}%;width:${W * 0.64}%" aria-label="${nomNote(m)}"></button>`; }).join('')}</div>`;
+      box.querySelectorAll('.rp-t').forEach((t) => t.classList.toggle('gamme', K.ga.includes(+t.dataset.rpT % 12)));
+      requestAnimationFrame(() => document.body.style.setProperty('--rep-h', `${box.offsetHeight}px`));
+      cancelAnimationFrame(repRaf);
+      const vivre = () => {
+        if (!repereOuvert) return; const c = audio(); const now = c.currentTime; let acc = null, guide = null;
+        const F = lecture?.frise?.find((f) => now >= f.debut && now < f.fin);
+        if (F) { acc = [...F.acc].reverse().find((a) => a.t <= now + 0.02)?.c || null; guide = F.syl.find((x) => x.t != null && now >= x.t && now < x.t + Math.max(0.15, x.d))?.note ?? null; }
+        const tons = acc ? (IV[acc.q] || IV.M).map((v) => (acc.r + v) % 12) : [];
+        const der = trace.length ? trace[trace.length - 1] : null; const chant = micLive && der && now - der[0] < 0.25 ? Math.round(der[1]) : null;
+        box.querySelectorAll('.rp-t').forEach((t) => { const m = +t.dataset.rpT; t.classList.toggle('acc', tons.includes(m % 12)); t.classList.toggle('guide', guide != null && (m === guide || m % 12 === ((guide % 12) + 12) % 12 && Math.abs(m - guide) === 12 && !touches.includes(guide))); t.classList.toggle('chant', chant != null && m === chant); });
+        box.querySelectorAll('.rp-acc').forEach((b) => { const [r0, q0] = b.dataset.rpAcc.split(':'); b.classList.toggle('on', !!acc && +r0 === acc.r && q0 === acc.q); });
+        const an = box.querySelector('.rp-acc-now'); if (an) an.textContent = acc ? `maintenant : ${nomAcc(acc)} (${tons.map((n) => NOMS[n]).join(' · ')})` : '';
+        repRaf = requestAnimationFrame(vivre);
+      };
+      repRaf = requestAnimationFrame(vivre);
+    }
+    function sonBourdon(on) { if (bourdon) { clearInterval(bourdon.id); bourdon = null; } if (!on) return; const K = cleDeLaChanson(); let m = K.maison + 48; const go = () => { prechargerSons(['piano']); notePiano(m, { dur: 2.4, vel: 0.35 }); notePiano(m + 12, { dur: 2.4, vel: 0.2 }); }; go(); bourdon = { id: setInterval(go, 2200) }; }
+
     const guideOn = () => !!store.get('motsChoeursV2', true);
     function regGuide(on) {
       store.set('motsChoeursV2', on); const cb = q('[data-m=guide]'); if (cb) cb.checked = on;
@@ -879,6 +916,12 @@ export default {
     el.addEventListener('click', async (e) => {
       const th = e.target.closest('[data-theme]');
       if (th) { const k = th.dataset.theme; st.themes = st.themes.includes(k) ? st.themes.filter((x) => x !== k) : [...st.themes, k]; st.theme = st.themes[0] || ''; el.querySelectorAll('[data-theme]').forEach((x) => { const on = st.themes.includes(x.dataset.theme); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.textContent = `${on ? '✓ ' : ''}${THEMES[x.dataset.theme].nom}`; }); sauver(); reecrire(); return; }
+      const rp = e.target.closest('[data-rp-t],[data-rp-note],[data-rp-acc]');
+      if (rp) { const c = audio(); try { await c.resume(); } catch { /* */ } prechargerSons(['piano']);
+        if (rp.dataset.rpT) { const mm = +rp.dataset.rpT; notePiano(mm, { dur: 1.4, vel: 0.7 }); rp.classList.add('frappe'); setTimeout(() => rp.classList.remove('frappe'), 180); }
+        if (rp.dataset.rpNote) notePiano(60 + +rp.dataset.rpNote, { dur: 1.2, vel: 0.6 });
+        if (rp.dataset.rpAcc) { const [r0, q0] = rp.dataset.rpAcc.split(':'); (IV[q0] || IV.M).forEach((v, k) => notePiano(48 + +r0 + v + (k ? 12 : 0), { dur: 1.8, vel: 0.5 })); notePiano(36 + +r0, { dur: 1.8, vel: 0.5 }); }
+        return; }
       const b = e.target.closest('[data-m]'); const m = b?.dataset.m; if (!m || b.tagName === 'SELECT' || b.tagName === 'INPUT') return;
       if (m === 'generer' && !st.themes.length && !String(st.cles || '').trim()) { toast('Choisis au moins un thème, ou écris tes mots-clés (dans les réglages).'); const rg = q('.mo-reg'); if (rg) { rg.open = true; rg.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
       if (m === 'generer') { arreter(); await generer(); if (b.dataset.fermer) { const r = q('.mo-reg'); if (r) r.open = false; q('.mo-a-qui')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
@@ -906,6 +949,8 @@ export default {
       if (m === 'perso-off') { const L = lignes[+b.dataset.i]; if (L) { delete L.perso; sauver(); rendre(); toast('Retour à la version de FLIP pour cette ligne.'); } return; }
       if (m === 'impro') { arreter(); if (lignes.filter((L) => !L.pause).length < 4) while (lignes.filter((L) => !L.pause).length < 4) lignes.push({ txt: '', garde: frue, sec: lignes[lignes.length - 1]?.sec || ecrite?.data?.sections?.[0]?.id }); sauver(); rendre(); const tous = lignes.map((_, j) => j).filter((j) => !lignes[j].pause); const qs = [...tous, ...tous, ...tous, ...tous]; await chanter(qs, q('.mo-gestes [data-m=chanter]'), true); improMode = true; return; }
       if (m === 'ajuster') { ouvrirEditeur(+b.dataset.i); return; }
+      if (m === 'repere') { repereOuvert = !repereOuvert; if (!repereOuvert) sonBourdon(false); rendreRepere(); return; }
+      if (m === 'rp-maison') { sonBourdon(!bourdon); rendreRepere(); return; }
       if (m === 'dici') { const i = +b.dataset.i; arreter(); const qs = lignes.map((_, j) => j).filter((j) => j >= i && (lignes[j].txt || lignes[j].pause)); if (!qs.length) return; await chanter(qs, q('.mo-gestes [data-m=chanter]'), false); return; }
       if (m === 'prise-effacer') { arreter(); derniere = null; el.querySelectorAll('[data-m=reecoute]').forEach((x) => { x.hidden = true; }); versions = null; const v = q('.mo-version'); if (v) v.hidden = true; toast('Ta prise est effacée. Tu peux recommencer.'); return; }
       if (m === 'tout-effacer') { if (!confirm(`Tout recommencer pour « ${nomDeCle(cle)} » ?\n\nLes lignes de cette chanson sont effacées (4 lignes vides pour repartir), ta prise aussi.`)) return; arreter(); derniere = null; el.querySelectorAll('[data-m=reecoute]').forEach((x) => { x.hidden = true; }); boucleSel.clear(); lignes = [0, 1, 2, 3].map(() => ({ txt: '', garde: false })); feuille = null; sauver(); rendre(); majBoucle(); toast('C’est reparti : 4 lignes vides. Écris, ou « ✨ D’autres lignes ».'); q('.mo-txt')?.focus(); return; }
@@ -971,6 +1016,6 @@ export default {
     }
     majLie();
     if (ecriteId && !ecrite) { const offL = onEspace((t) => { if (t !== 'entries' || ecrite) return; ecrite = songs.list().find((x) => x.id === ecriteId) || null; if (ecrite) { depuisEcrite(); rendre(); majLie(); offL?.(); } }); }
-    return () => { if (edit) fermerEditeur(); document.querySelector('.mo-edit')?.remove(); arreter(); offPitch?.(); if (micOuvert) stopMic(); offEsp?.(); for (const [k, t] of envois) { clearTimeout(t); const f = parChanson[k]; if (f && espace.connected) saveEntry({ id: idDe(k), type: 'motsgrille', title: k, data: { cle: k, ...f } }, { force: true }).catch(() => {}); } };
+    return () => { sonBourdon(false); cancelAnimationFrame(repRaf); document.body.classList.remove('mo-rep'); if (edit) fermerEditeur(); document.querySelector('.mo-edit')?.remove(); arreter(); offPitch?.(); if (micOuvert) stopMic(); offEsp?.(); for (const [k, t] of envois) { clearTimeout(t); const f = parChanson[k]; if (f && espace.connected) saveEntry({ id: idDe(k), type: 'motsgrille', title: k, data: { cle: k, ...f } }, { force: true }).catch(() => {}); } };
   },
 };

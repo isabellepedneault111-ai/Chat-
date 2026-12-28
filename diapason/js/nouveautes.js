@@ -60,6 +60,10 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.68', quand: '2026-12-28', titre: 'Un clavier sous la main', items: [
+    ['🎹 Clavier et repères', ['Dans Mots sur la grille, le bouton 🎹 ouvre un clavier de deux octaves autour de ta voix, et les repères de la chanson : la tonalité, la gamme, les accords avec leur degré (I, V, vi, IV). Touche une note, un accord : tu l’entends.']],
+    ['Pendant que tu chantes', ['L’accord qui joue s’allume et ses notes passent en or sur le clavier ; la note de la voix-guide est cerclée en bleu ; avec « Voir ma voix », la note que tu chantes s’allume en vert. « 🔔 Note maison » fait sonner la tonique en continu pour chanter juste par-dessus.']],
+  ] },
   { v: '1.67', quand: '2026-12-21', titre: 'Dans les enceintes de l’autre', items: [
     ['Ce qui est là reste là', ['Plus de case « Garder » : ce qui est écrit reste écrit, que ça vienne de toi ou de FLIP. « ✨ Écrire des lignes » remplit les lignes vides, ou en ajoute au bout. Pour changer une ligne : tape dessus, ou « ↻ Une autre ».']],
     ['Moins de longs rectangles', ['La fin d’une ligne se tient une noire, puis la musique respire jusqu’à la ligne suivante (au lieu d’une note tenue jusqu’au bout). Tu veux la tenir ? Tire son bord dans ✏️ Ajuster.']],
