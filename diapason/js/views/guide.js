@@ -5,7 +5,7 @@
 const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // [symbole, nom, à quoi ça sert, adresse, mots pour la recherche]
-const ENVIES = [
+export const ENVIES = [
   ['Commencer', [
     ['☼', 'Aujourd’hui', 'Quoi faire maintenant, ce que l’autre a ajouté, le défi éclair du jour.', '#/', 'accueil à faire défi'],
   ]],

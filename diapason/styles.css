@@ -5790,3 +5790,39 @@ body.mo-rep .mo-repere-btn { display: none; }
 .rp-t.chant.bl { background: #5ee08a; } .rp-t.chant.no { background: #2d9b56; }
 .rp-t.frappe { filter: brightness(.85); }
 @media (max-width: 640px) { .rp-clavier { height: 96px; } .rp-t.bl { height: 96px; } .rp-t.no { height: 58px; } .mo-repere-btn { bottom: calc(128px + env(safe-area-inset-bottom, 0px)); } }
+
+/* 🔍 Chercher (1.69) : la loupe dans l'en-tête, et la boîte qui s'ouvre par-dessus tout. */
+.tools .cherche-btn { display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; min-height: 36px; border-radius: 999px; border: 2px solid var(--ink); background: var(--card); color: var(--ink); font-family: inherit; font-weight: 700; font-size: 14px; line-height: 1; cursor: pointer; }
+.tools .cherche-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.tools .cherche-btn kbd { font: 700 11px/1 ui-monospace, monospace; padding: 3px 6px; border-radius: 5px; background: var(--surface2); color: var(--ink); }
+.tools .cherche-btn:hover { background: var(--tape); }
+@media (max-width: 900px) { .tools .cherche-btn .cherche-l, .tools .cherche-btn kbd { display: none; } .tools .cherche-btn { padding: 6px 9px; } }
+.ch-fond { position: fixed; inset: 0; z-index: 400; background: rgba(27, 25, 21, .45); display: flex; justify-content: center; align-items: flex-start; padding: 8vh 12px 12px; animation: ch-in .14s ease-out; }
+@keyframes ch-in { from { opacity: 0; } }
+.ch-boite { width: min(640px, 100%); max-height: 80vh; display: flex; flex-direction: column; background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: 16px; box-shadow: 0 6px 0 var(--ink), 0 30px 60px -20px #000; overflow: hidden; }
+.ch-barre { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 2px solid var(--line); }
+.ch-loupe { font-size: 20px; }
+.ch-in { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font-family: inherit; font-weight: 600; font-size: 1.25rem; line-height: 1.3; padding: 6px 2px; }
+.ch-in::-webkit-search-cancel-button { display: none; }
+.ch-dire, .ch-x { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--ink); background: var(--card); color: var(--ink); font-size: 17px; cursor: pointer; }
+.ch-dire.on { background: var(--rec); color: #fff; border-color: var(--rec); animation: ch-pouls 1s ease-in-out infinite; }
+@keyframes ch-pouls { 50% { box-shadow: 0 0 0 6px rgba(217, 58, 36, .25); } }
+.ch-res { overflow-y: auto; padding: 6px 8px 10px; }
+.ch-type { margin: 10px 8px 4px; font: 700 11px/1 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ch-item { width: 100%; display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 10px; padding: 9px 10px; border: 2px solid transparent; border-radius: 10px; background: none; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.ch-item.on, .ch-item:hover { background: #fbf3d0; border-color: var(--ink); }
+.ch-sym { font-size: 20px; text-align: center; }
+.ch-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ch-txt b { font-size: 1rem; }
+.ch-txt small { color: var(--muted); font-size: .82rem; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ch-ou { font: 700 11px/1.2 ui-monospace, monospace; color: var(--ink-2); background: var(--surface2); padding: 4px 7px; border-radius: 6px; white-space: nowrap; max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
+.ch-aide { margin: 12px 10px 6px; color: var(--muted); }
+.ch-sugg { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 10px 8px; }
+.ch-chip { padding: 7px 12px; border-radius: 999px; border: 2px solid var(--ink); background: var(--card); color: var(--ink); font-family: inherit; font-weight: 600; font-size: .9rem; cursor: pointer; }
+.ch-chip:hover { background: var(--tape); }
+.ch-pied { margin: 0; padding: 8px 14px; border-top: 2px solid var(--line); font-size: 12px; color: var(--muted); }
+.ch-pied kbd { font: 700 11px/1 ui-monospace, monospace; padding: 2px 5px; margin: 0 2px; border-radius: 4px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+@media (max-width: 600px) { .ch-fond { padding-top: 10px; } .ch-boite { max-height: 88vh; } .ch-item { grid-template-columns: 30px 1fr; } .ch-ou { grid-column: 2; justify-self: start; max-width: 100%; } .ch-pied { display: none; } }
+.ch-vise { outline: 4px solid var(--rec) !important; outline-offset: 4px; border-radius: 10px; animation: ch-vise 1s ease-in-out 3; }
+@keyframes ch-vise { 50% { outline-color: var(--tape); } }
+@media (max-width: 480px) { .tools .tool-guide { display: none; } } /* sur cellulaire, la loupe remplace le « ? » (l'aide se trouve en cherchant « aide ») */
