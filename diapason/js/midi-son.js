@@ -5,19 +5,22 @@
 import { audio, out } from './audio.js';
 import { prechargerSons, echantillons, reglage } from './sampler.js';
 import { store, toast } from './ui.js';
+import { frapper, padDeNote, PADS } from './kit.js';
 
-export const SONS = [['piano', 'Piano'], ['rhodes', 'Piano électrique'], ['cordes', 'Cordes'], ['choeur', 'Chœur'], ['harpe', 'Harpe'], ['celesta', 'Célesta'], ['flute', 'Flûte'], ['cuivres', 'Cuivres']];
+export const SONS = [['batterie', '🥁 Batterie (le kit)'], ['piano', 'Piano'], ['rhodes', 'Piano électrique'], ['cordes', 'Cordes'], ['choeur', 'Chœur'], ['harpe', 'Harpe'], ['celesta', 'Célesta'], ['flute', 'Flûte'], ['cuivres', 'Cuivres']];
 const NOTES = ['Do', 'Do♯', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
 const nomNote = (n) => `${NOTES[n % 12]}${Math.floor(n / 12) - 1}`;
 
 const etat = { on: false, acces: null, son: store.get('midiSonInstr', 'piano'), volume: store.get('midiSonVol', 0.8), pedale: false, tenues: new Map(), soutenues: new Set(), entrees: [], pastille: null };
 export const midiSonActif = () => etat.on;
+export const midiSonInstr = () => etat.son;
 const ecouteurs = new Set();
 export const surMidiSon = (fn) => { ecouteurs.add(fn); return () => ecouteurs.delete(fn); };
 const dire = () => ecouteurs.forEach((f) => f(etat));
 
 // Une note qui tient : l'échantillon le plus proche, accordé ; en boucle pour les sons tenus (cordes, chœur…).
 function attaque(n, vel) {
+  if (etat.son === 'batterie') { frapper(padDeNote(n), (0.3 + 0.7 * (vel / 127)) * etat.volume * 1.2); return; }
   const l = echantillons(etat.son); if (!l) { prechargerSons([etat.son]); return; }
   if (audio().state !== 'running') { audio().resume?.(); const b = etat.pastille?.querySelector('.ms-note'); if (b) b.textContent = 'touche l’écran 1 fois'; }
   relache(n, true);
@@ -65,24 +68,24 @@ export async function midiSon(on = !etat.on, { silencieux = false } = {}) {
   }
   try { etat.acces ||= await navigator.requestMIDIAccess(); } catch { if (!silencieux) toast('Accès au MIDI refusé. Autorise-le dans la barre d’adresse (le petit cadenas), puis réessaie.'); return false; }
   audio().resume?.();
-  prechargerSons([etat.son]);
+  if (etat.son !== 'batterie') prechargerSons([etat.son]);
   etat.on = true; store.set('midiSon', true);
   etat.acces.onstatechange = () => etat.on && brancherEntrees();
   brancherEntrees();
-  if (!silencieux) toast(etat.entrees.length ? `🎹 ${etat.entrees.map((i) => i.name).join(', ')} joue : ${SONS.find(([k]) => k === etat.son)[1]}.` : '🎹 Prêt. Branche ton clavier MIDI (USB) : il jouera dès qu’il arrive.');
+  if (!silencieux) toast(etat.entrees.length ? `🎹 ${etat.entrees.map((i) => i.name).join(', ')} joue : ${(SONS.find(([k]) => k === etat.son) || SONS[1])[1]}.` : '🎹 Prêt. Branche ton clavier MIDI (USB) : il jouera dès qu’il arrive.');
   return true;
 }
 export function choisirSon(k) {
   if (!SONS.some(([x]) => x === k)) return;
   [...etat.tenues.keys()].forEach((n) => relache(n, true));
-  etat.son = k; store.set('midiSonInstr', k); prechargerSons([k]); dessiner(); dire();
+  etat.son = k; store.set('midiSonInstr', k); if (k !== 'batterie') prechargerSons([k]); dessiner(); dire();
 }
 
 // La pastille : l'instrument, le volume, la dernière note, et ✕.
 let derniere = null; let eteindre = 0;
 function allumer(n) {
   derniere = n; const p = etat.pastille; if (!p) return;
-  const b = p.querySelector('.ms-note'); b.textContent = nomNote(n); b.classList.add('on');
+  const b = p.querySelector('.ms-note'); b.textContent = etat.son === 'batterie' ? PADS[padDeNote(n)][1] : nomNote(n); b.classList.add('on');
   clearTimeout(eteindre); eteindre = setTimeout(() => b.classList.remove('on'), 160);
   window.dispatchEvent(new CustomEvent('diapason:midi-note', { detail: { note: n } }));
 }

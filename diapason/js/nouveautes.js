@@ -60,6 +60,11 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.70', quand: '2026-12-28', titre: 'Ton kit, et de quoi jammer', items: [
+    ['🥁 Mon kit · jammer', ['Jouer › Le beat › « 🥁 Mon kit · jammer » : huit pads (grosse caisse, caisse claire, charleston fermé et ouvert, claps, deux toms, cloche). Au doigt, aux touches A S D F · J K L ; de l’ordi, ou au clavier MIDI (« 🥁 Batterie » dans la pastille 🎹).', '« ● Dans la grille » : ce que tu frappes pendant que le beat tourne s’écrit dans la grille, sans arrêter la musique.']],
+    ['🎹 Jammer avec ton clavier', ['Au même endroit : ▶ le beat, ton clavier MIDI branché, et les <b>notes sûres</b> du moment (impossible de sonner faux), avec les notes de l’accord en jaune.']],
+    ['Depuis la 1.69, ce que tu n’avais peut-être pas vu', ['🎸 <b>Relier GarageBand</b> (Mon studio) : le beat, l’orchestre et ta mélodie joués par GarageBand.', '🎹 <b>L’oreille voit ton clavier</b> : accords, tonalité et fil en direct, même pendant que GarageBand joue.', '∿ <b>Le labo</b> est dans Jouer.', '✨ Revoir les nouveautés en tout temps : cherche « nouveautés », ou touche le numéro de version sous FLIP.']],
+  ] },
   { v: '1.69', quand: '2026-12-28', titre: 'Un mot et on y est, et ton clavier qui sonne', items: [
     ['🔍 Chercher, partout', ['En haut, la loupe « Chercher » (ou la touche / ). Tape un mot, ou touche 🎙 et dis-le : « midi », « l’oreille », « enceintes », « mot secret ». On arrive sur la page, et le bon bouton clignote.']],
     ['🎹 Entendre mon clavier MIDI', ['Branche ton clavier en USB : Mon studio › « 🎹 Faire jouer mon clavier » (ou cherche « midi »). Chaque touche joue un vrai son, sur toutes les pages : piano, piano électrique, cordes, chœur, harpe, célesta, flûte, cuivres. La pédale de sustain marche. Le son sort du Mac, ou de ton enceinte Bluetooth. Sur Mac : dans Chrome, pas Safari.']],
@@ -872,6 +877,7 @@ export const VERSIONS = [
 ];
 const cle = (v) => `diapason:maj:version ${v}:${espace.id}`;
 // La fenêtre de mise à jour, une seule fois par personne ; la grande visite la remplace quand l’app a beaucoup changé.
+export const revoirNouveautes = () => majListe({ revoir: true });
 export function majAvecAmour({ revoir = false } = {}) {
   if (!espace.connected || !espace.me) return;
   // Quand l'app a beaucoup changé depuis la dernière visite de Frog : la grande visite remplace, cette fois, la liste.

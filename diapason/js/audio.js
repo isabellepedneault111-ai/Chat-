@@ -250,6 +250,26 @@ export const drums = {
     n.connect(hp).connect(g).connect(out());
     n.start(t, Math.random() * 0.5); n.stop(t + 0.06);
   },
+  // Le kit (1.70) : de quoi jammer aux pads.
+  ouvert(t, v = 1) {
+    const c = audio(); const n = c.createBufferSource(); n.buffer = noise();
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6500;
+    const g = c.createGain(); env(g, t, 0.2 * v, 0.002, 0.32);
+    n.connect(hp).connect(g).connect(out()); n.start(t, Math.random() * 0.5); n.stop(t + 0.36);
+  },
+  tom(t, v = 1, haut = 1) {
+    const c = audio(); const o = c.createOscillator(); const f = 120 * haut;
+    o.frequency.setValueAtTime(f * 1.6, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.09);
+    const g = c.createGain(); env(g, t, 0.7 * v, 0.002, 0.32);
+    o.connect(g).connect(out()); o.start(t); o.stop(t + 0.36);
+  },
+  tomA(t, v = 1) { drums.tom(t, v, 1.7); },
+  tomG(t, v = 1) { drums.tom(t, v, 1); },
+  cloche(t, v = 1) {
+    const c = audio(); const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 0.8;
+    const g = c.createGain(); env(g, t, 0.25 * v, 0.001, 0.28); bp.connect(g).connect(out());
+    [540, 800].forEach((f) => { const o = c.createOscillator(); o.type = 'square'; o.frequency.value = f; o.connect(bp); o.start(t); o.stop(t + 0.3); });
+  },
   clap(t, v = 1) {
     const c = audio();
     [0, 0.012, 0.025].forEach((d, i) => {

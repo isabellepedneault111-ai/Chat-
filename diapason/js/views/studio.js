@@ -5,6 +5,8 @@ import { avantPrise, arreterMetronome, metroHTML } from '../metronome.js';
 import { FR, mtof, chordIntervals, chordName, hash, rng, mod12, clamp, nameFR } from '../music.js';
 import { midiSonActif, midiSon } from '../midi-son.js';
 import { gbNote, GM_DRUM } from '../garageband.js';
+import { PADS, frapper, surFrappe } from '../kit.js';
+import { SONS as SONS_MIDI, choisirSon, midiSonInstr } from '../midi-son.js';
 import { createListener, connectMIDI, chordLabel, estimateKey, suggestNext, diatonic, majorTonic } from '../instrument.js';
 import { DRUM_PRESETS, PROGRESSIONS, DEFIS_IMPRO } from '../data.js';
 import { clockStart, clockStep, clockStop } from '../console.js';
@@ -194,6 +196,7 @@ export default {
       <div class="panel grille-editeur" hidden></div>
       <div class="tabs" role="tablist">
         <button role="tab" data-tab="beat">Grille</button>
+        <button role="tab" data-tab="kit">🥁 Mon kit · jammer</button>
         <button role="tab" data-tab="chanson">Nos chansons</button>
         <button role="tab" data-tab="voix">Mes prises</button>
         <button role="tab" data-tab="cover">Pochette</button>
@@ -417,6 +420,58 @@ export default {
       if (tab === 'cover') coverTab(body);
       if (tab === 'duo') duoTab(body);
       if (tab === 'instrument') instrumentTab(body);
+      if (tab === 'kit') kitTab(body);
+    }
+
+    // 🥁 Mon kit · jammer : huit pads (doigt, clavier de l'ordi, clavier MIDI), le beat qui tourne, et ce qui sonne
+    // bien en ce moment. « ● Dans la grille » : la grosse caisse, la caisse claire, le charleston et les claps frappés
+    // pendant que ça tourne s'écrivent dans la grille, au pas le plus proche.
+    function kitTab(body) {
+      const PENTA = [0, 2, 4, 7, 9];
+      body.innerHTML = `
+        <div class="panel kit">
+          <div class="kit-tete"><button class="btn primary" data-kit="play">${S.playing ? '■ Arrêter le beat' : '▶ Lancer le beat'}</button>
+            <label class="check"><input type="checkbox" data-kit="rec" ${store.get('kitRec', false) ? 'checked' : ''}> ● Dans la grille</label>
+            <span class="kit-now mono" aria-live="off"></span></div>
+          <div class="kit-pads" role="group" aria-label="Les pads du kit">${PADS.map(([, nom, c, t], i) => `<button type="button" class="kit-pad" data-pad-k="${i}" style="--c:${c}"><b>${nom}</b><kbd>${t.toUpperCase()}</kbd></button>`).join('')}</div>
+          <p class="muted small">Tape les pads, ou les touches <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> · <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>;</kbd> de l’ordi. Le tempo et les accords sont ceux du beat (en haut).</p>
+        </div>
+        <div class="panel kit-jam">
+          <h3>🎹 Jammer avec mon clavier MIDI</h3>
+          <p class="row"><label class="field"><span>Mon clavier joue</span><select data-kit="son">${SONS_MIDI.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+            <button class="btn" data-kit="midi">🎹 Brancher mon clavier</button></p>
+          <p class="kit-sur"></p>
+          <p class="muted small">Les notes sûres : avec elles, impossible de sonner faux sur ce beat. Les notes de l’accord du moment sonnent encore plus « posées ».</p>
+        </div>`;
+      const sel = body.querySelector('[data-kit=son]'); sel.value = midiSonInstr();
+      const allume = (i) => { const b = body.querySelector(`[data-pad-k="${i}"]`); if (!b) return; b.classList.add('frappe'); setTimeout(() => b.classList.remove('frappe'), 110); };
+      const ecrire = (i, t) => {
+        const ligne = PADS[i][5]; if (!ligne || !S.playing || !body.querySelector('[data-kit=rec]')?.checked) return;
+        const seize = 60 / S.bpm / 4; const st = ((Math.round(S.step - (S.nextTime - t) / seize) % 16) + 16) % 16;
+        if (!S.grid[ligne][st]) { S.grid[ligne][st] = 1; save(); } // sans relancer la boucle : on continue de jammer
+      };
+      const off = surFrappe((i, v, t) => { allume(i); ecrire(i, t); });
+      const touche = (e) => { if (!body.isConnected || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, [contenteditable="true"]')) return; const i = PADS.findIndex((p) => p[3] === e.key.toLowerCase()); if (i >= 0) { e.preventDefault(); frapper(i, 0.9); } };
+      addEventListener('keydown', touche);
+      body.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-pad-k]'); if (b) { e.preventDefault(); frapper(+b.dataset.padK, 0.95); } });
+      body.addEventListener('click', async (e) => {
+        const a = e.target.closest('[data-kit]')?.dataset.kit; if (!a || a === 'son' || a === 'rec') return;
+        if (a === 'play') { if (S.playing) stopPlay(); else play(); syncTop(); e.target.textContent = S.playing ? '■ Arrêter le beat' : '▶ Lancer le beat'; }
+        if (a === 'midi') { const m = await import('../midi-son.js'); await m.midiSon(true); }
+      });
+      body.addEventListener('change', async (e) => {
+        if (e.target.matches('[data-kit=rec]')) store.set('kitRec', e.target.checked);
+        if (e.target.matches('[data-kit=son]')) { choisirSon(e.target.value); const m = await import('../midi-son.js'); if (!m.midiSonActif()) await m.midiSon(true); }
+      });
+      const nom = (r) => FR[mod12(r)];
+      const sur = body.querySelector('.kit-sur'); const now = body.querySelector('.kit-now'); let avant = '';
+      const tic = setInterval(() => {
+        const ch = chordAtStep(S.playing ? Math.max(0, S.step - 2) : 0); const tons = chordIntervals(ch.qual).map((iv) => mod12(ch.root + iv));
+        const txt = `<b>Notes sûres :</b> ${PENTA.map((x) => mod12(S.key + x)).map((r) => `<span class="kit-n ${tons.includes(r) ? 'acc' : ''}">${nom(r)}</span>`).join(' ')} <span class="muted">· en ce moment : <b>${chordName(ch.root, ch.qual)}</b></span>`;
+        if (txt !== avant) { sur.innerHTML = txt; avant = txt; }
+        now.textContent = S.playing ? `${S.bpm} BPM · ${chordName(ch.root, ch.qual)}` : `${S.bpm} BPM`;
+      }, 120);
+      disposeTab = () => { off(); removeEventListener('keydown', touche); clearInterval(tic); };
     }
 
     // L’onglet Beat : le séquenceur de batterie, pas par pas.
