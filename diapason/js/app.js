@@ -42,6 +42,7 @@ import { installerMetronome } from './metronome.js';
 import { installerSilence } from './silence.js';
 import { installerBulles } from './bulle.js';
 import { installerCherche } from './cherche.js';
+import { installerMidiSon } from './midi-son.js';
 import { initEtincelle } from './etincelle.js';
 import { maybeTour } from './views/tour.js';
 import home from './views/home.js';
@@ -142,6 +143,7 @@ installerMotOuvert(); // double-clic sur un mot : ses rimes et ses synonymes
 installerMetronome(); // le métronome des prises : un clic par temps, et un décompte
 installerSilence(() => route()); // « ■ Arrêter le son », partout, dès que quelque chose joue
 installerBulles(); // les explications au survol (data-bulle), à la place des légendes
+installerMidiSon(); // 🎹 un clavier MIDI branché joue les sons de l'app, sur toutes les pages
 // 🔍 Chercher : un mot et on y va. Chaque résultat dit où il vit (« Apprendre › L’oreille »).
 installerCherche({ chemin: (id) => { const l = lieuDe(id === 'mur' ? 'carnet' : id); if (!l) return ''; const n = NOMS[id]?.[1] || MODULES.find((m) => m.id === id)?.name || ''; return id === '' || !n ? LIEUX[l].nom : `${LIEUX[l].nom} › ${n}`; } });
 let cleanup = null;

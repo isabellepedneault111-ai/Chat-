@@ -3,6 +3,7 @@ import { audio, drums, pad, bass, mic, startMic, finalOut, pluck } from '../audi
 import { store, keyboard, toast, animate, autoCanvas, getProfile } from '../ui.js';
 import { avantPrise, arreterMetronome, metroHTML } from '../metronome.js';
 import { FR, mtof, chordIntervals, chordName, hash, rng, mod12, clamp, nameFR } from '../music.js';
+import { midiSonActif, midiSon } from '../midi-son.js';
 import { createListener, connectMIDI, chordLabel, estimateKey, suggestNext, diatonic, majorTonic } from '../instrument.js';
 import { DRUM_PRESETS, PROGRESSIONS, DEFIS_IMPRO } from '../data.js';
 import { clockStart, clockStep, clockStop } from '../console.js';
@@ -733,9 +734,10 @@ export default {
         if (a === 'midi') {
           try {
             midi = await connectMIDI({
-              onNote: (n, v, on) => { if (on) pluck(mtof(n), { gain: 0.15 + v / 400 }); },
+              onNote: (n, v, on) => { if (on && !midiSonActif()) pluck(mtof(n), { gain: 0.15 + v / 400 }); }, // 🎹 allumé : c'est lui qui fait le son (le vrai piano)
               onChord: (m, chroma) => { showChroma(chroma); onChord(m); },
             });
+            midiSon(true, { silencieux: true });
             body.querySelector('.inst-status').textContent = midi.names.length ? `MIDI branché : ${midi.names.join(', ')}. Joue des accords!` : 'Aucun clavier MIDI détecté. Branche-le, puis réessaie.';
           } catch (err) { toast(err.message); }
         }

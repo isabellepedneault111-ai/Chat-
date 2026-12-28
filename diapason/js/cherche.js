@@ -12,7 +12,7 @@ const mots = (s) => norm(s).split(/[^a-z0-9+#]+/).filter(Boolean).map((m) => (m.
 
 // Les recoins : ce qui est DANS une page. cible = l'élément à faire briller ; clic = ce qu'on touche avant (un onglet, un ⚙).
 const RECOINS = [
-  { sym: '🎹', nom: 'Brancher mon clavier MIDI (pour jouer)', d: 'Le beat › Mon instrument › « Clavier MIDI » : l’app lit tes accords et tes notes.', href: '#/studio?tab=instrument', cible: '[data-i="midi"]', page: 'studio', mots: 'midi clavier keyboard synthé piano brancher connecter usb instrument controleur' },
+  { sym: '🎼', nom: 'Reconnaître les accords de mon clavier MIDI', d: 'Le beat › Mon instrument › « Clavier MIDI » : l’app nomme tes accords et les met en boucle.', href: '#/studio?tab=instrument', cible: '[data-i="midi"]', page: 'studio', mots: 'midi clavier keyboard synthé piano brancher connecter usb instrument controleur' },
   { sym: '⌂', nom: 'Voir ce qui est branché (MIDI, cartes de son)', d: 'Mon studio : chaque appareil détecté apparaît dans la pièce, avec son témoin.', href: '#/materiel', page: 'materiel', mots: 'midi brancher branché appareils détecter carte de son interface usb studio' },
   { sym: '🎸', nom: 'Écouter mon instrument (guitare, piano au micro)', d: 'Le beat › Mon instrument : l’app reconnaît tes accords et la tonalité.', href: '#/studio?tab=instrument', cible: '[data-i="listen"]', page: 'studio', mots: 'guitare instrument accords reconnaitre jouer ukulele piano écouter' },
   { sym: '🔊', nom: 'Jouer dans les enceintes de Frog', d: 'Mon studio › « Le son à distance » : ce que FLIP joue ici sort chez l’autre.', href: '#/materiel', cible: '.m-liaison', page: 'materiel', mots: 'enceintes haut-parleurs speakers son distance frog envoyer recevoir liaison sortie direct jouer à deux' },
@@ -32,6 +32,7 @@ const RECOINS = [
 ];
 // Les gestes : on les fait sans changer de page.
 const GESTES = [
+  { sym: '🎹', nom: 'Faire jouer mon clavier MIDI (entendre le son)', d: 'Piano, cordes, chœur… sur toutes les pages. Le son sort du Mac (ou de ton enceinte Bluetooth).', faire: () => import('./midi-son.js').then((m) => m.midiSon(true)), mots: 'midi clavier son entendre jouer piano keyboard synthé brancher haut-parleurs enceinte bluetooth mac sonner' },
   { sym: '🎙', nom: 'Ouvrir le micro', d: 'Pour que l’app entende ta voix (rien n’est enregistré).', faire: () => document.getElementById('micBtn')?.click(), mots: 'micro ouvrir fermer voix entendre' },
   { sym: '●', nom: 'Enregistrer (tout ce qui joue)', d: 'Le bouton Branché / la prise : chaque son sur sa piste.', faire: () => (document.getElementById('priseBtn') || document.getElementById('enrBtn'))?.click(), mots: 'enregistrer rec prise record garder' },
   { sym: '⛶', nom: 'Plein écran', d: 'Cache la barre du navigateur.', faire: () => document.getElementById('fsBtn')?.click(), mots: 'plein écran fullscreen grand' },

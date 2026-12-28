@@ -68,6 +68,7 @@ export default {
           <span class="muted small">Cette photo sert de calque : glisse tes appareils et tes meubles par-dessus, à leur vraie place.</span>
         </div>
       </section>
+      <section class="panel m-midison"></section>
       <section class="panel m-liaison" aria-live="polite"></section>
       <section class="panel m-pont" aria-live="polite"></section>
       <div class="m-meubles-l" aria-label="Mes meubles : touche-en un pour le choisir, même s’il est caché sous un appareil"></div>
@@ -243,6 +244,19 @@ export default {
         </ol></div>` : ''}`;
     }
     hotePont.addEventListener('change', (e) => { const sel = e.target.closest('[data-pont-app]'); if (sel) choisirAppareil(sel.value); });
+    // 🎹 Mon clavier joue : entendre son clavier MIDI dans l'app (le son sort du Mac, ou de l'enceinte choisie sur le Mac).
+    const hoteMs = el.querySelector('.m-midison');
+    const majMs = () => { if (!hoteMs) return; import('../midi-son.js').then(({ midiSonActif, SONS }) => {
+      const on = midiSonActif();
+      hoteMs.innerHTML = `<h2>🎹 Entendre mon clavier MIDI</h2>
+        <p>${on ? '<b class="m-li-ok">● Ton clavier joue</b>, sur toutes les pages. Choisis le son et le volume dans la pastille 🎹 en bas.' : 'Branche ton clavier en USB, puis touche le bouton : chaque touche joue un vrai son (piano, cordes, chœur…), sur toutes les pages.'}</p>
+        <p class="row"><button class="btn ${on ? '' : 'primary'}" data-ms="${on ? 'off' : 'on'}">${on ? '■ Arrêter' : '🎹 Faire jouer mon clavier'}</button></p>
+        <details class="m-pont-aide"><summary>Le son sort où?</summary><p class="small">Là où ton Mac envoie le son : ses haut-parleurs, ou ton enceinte Bluetooth si tu la choisis dans le Mac (menu Pomme › Réglages Système › Son › Sortie, ou l’icône du son en haut à droite). Pour le faire sortir chez Frog : « Jouer dans les enceintes », juste en dessous.</p>
+        <p class="small"><b>Sur Mac, dans Chrome (ou Edge, Firefox).</b> Safari ne lit pas les claviers MIDI.</p>
+        <p class="small">Un petit délai entre la touche et le son? Avec le Bluetooth c'est normal (souvent 0,2 s) : pour jouer serré, prends les haut-parleurs du Mac ou des écouteurs à fil.</p></details>`;
+    }); };
+    majMs();
+    hoteMs?.addEventListener('click', async (e) => { const a = e.target.closest('[data-ms]')?.dataset.ms; if (!a) return; const m = await import('../midi-son.js'); await m.midiSon(a === 'on'); majMs(); });
     hotePont.addEventListener('click', (e) => { const a = e.target.closest('[data-pont]')?.dataset.pont; if (a === 'on') brancher(); if (a === 'off') debrancher(); });
     const offPont = onPont(rendrePont); rendrePont();
     const off1 = onMateriel(rendre);

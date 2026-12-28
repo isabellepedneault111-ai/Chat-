@@ -5826,3 +5826,18 @@ body.mo-rep .mo-repere-btn { display: none; }
 .ch-vise { outline: 4px solid var(--rec) !important; outline-offset: 4px; border-radius: 10px; animation: ch-vise 1s ease-in-out 3; }
 @keyframes ch-vise { 50% { outline-color: var(--tape); } }
 @media (max-width: 480px) { .tools .tool-guide { display: none; } } /* sur cellulaire, la loupe remplace le « ? » (l'aide se trouve en cherchant « aide ») */
+
+/* 🎹 Mon clavier joue (1.69) : la pastille en bas, au centre. */
+.midi-pastille { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 85; display: flex; gap: 8px; align-items: center; padding: 6px 8px 6px 12px; border-radius: 24px; background: #1b1915; color: #fbe7a1; box-shadow: 0 10px 24px -10px #000; font-size: 14px; }
+.midi-pastille .ms-ico { font-size: 18px; }
+.midi-pastille select { background: #2c2923; color: #fbe7a1; border: 1px solid #5c554a; border-radius: 12px; padding: 4px 8px; font: inherit; }
+.midi-pastille .ms-vol { width: 80px; accent-color: #f1cf4e; }
+.midi-pastille .ms-note { min-width: 44px; text-align: center; padding: 3px 8px; border-radius: 10px; background: #2c2923; font: 700 13px/1.2 ui-monospace, monospace; transition: background .15s, color .15s; white-space: nowrap; }
+.midi-pastille .ms-note.on { background: #f1cf4e; color: #1b1915; }
+.midi-pastille.vide .ms-note { color: #c9bfae; font-family: inherit; font-weight: 600; }
+.midi-pastille .ms-x { border: 0; background: transparent; color: inherit; font-size: 15px; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; }
+.midi-pastille .ms-x:hover { background: #3a362f; }
+@media (max-width: 600px) { .midi-pastille .ms-vol { display: none; } .midi-pastille { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); } }
+
+/* Le badge « Powered by Netlify » (ajouté par l'hébergeur au bas de chaque page) : caché. */
+iframe#nl-badge-frame { display: none !important; }

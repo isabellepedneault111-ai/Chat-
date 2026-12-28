@@ -60,8 +60,9 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
-  { v: '1.69', quand: '2026-12-28', titre: 'Un mot et on y est', items: [
+  { v: '1.69', quand: '2026-12-28', titre: 'Un mot et on y est, et ton clavier qui sonne', items: [
     ['🔍 Chercher, partout', ['En haut, la loupe « Chercher » (ou la touche / ). Tape un mot, ou touche 🎙 et dis-le : « midi », « l’oreille », « enceintes », « mot secret ». On arrive sur la page, et le bon bouton clignote.']],
+    ['🎹 Entendre mon clavier MIDI', ['Branche ton clavier en USB : Mon studio › « 🎹 Faire jouer mon clavier » (ou cherche « midi »). Chaque touche joue un vrai son, sur toutes les pages : piano, piano électrique, cordes, chœur, harpe, célesta, flûte, cuivres. La pédale de sustain marche. Le son sort du Mac, ou de ton enceinte Bluetooth. Sur Mac : dans Chrome, pas Safari.']],
     ['Où c’est, toujours écrit', ['Chaque résultat dit où il vit, par exemple « Apprendre › L’oreille ». À force, on apprend la carte de l’app. Les fautes passent (« orielle » trouve L’oreille), et vos chansons et vos idées du mur sont dedans aussi.']],
   ] },
   { v: '1.68', quand: '2026-12-28', titre: 'Un clavier sous la main', items: [
