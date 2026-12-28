@@ -5866,3 +5866,16 @@ iframe#nl-badge-frame { display: none !important; }
 .tl-chap { position: absolute; left: 50%; top: 8%; transform: translateX(-50%); margin: 0; padding: 6px 14px; background: #000; color: #fff; border: 2px solid #fff; font: 700 clamp(13px, 2vw, 20px)/1.2 ui-monospace, monospace; letter-spacing: .04em; opacity: 0; pointer-events: none; white-space: nowrap; z-index: 2; }
 .tl-chap.vu { animation: tl-chap 3.2s steps(8) forwards; }
 @keyframes tl-chap { 0% { opacity: 0; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+/* Telidon (1.74) : quatre blocs clairs — le son, le décor, toi, par-dessus. */
+.tl-blocs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.tl-blocs .tl-rangee { grid-column: 1 / -1; }
+.tl-bloc { background: var(--card); border: 2px solid var(--ink); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.tl-bloc h3 { margin: 0; font-size: 1.05rem; }
+.tl-b-aide { margin: 0; font-size: .85rem; color: var(--muted); line-height: 1.35; }
+.tl-b-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tl-b-row label.tl-sens { display: flex; flex-direction: column; gap: 3px; font-size: .8rem; font-weight: 700; flex: 1 1 140px; }
+.tl-b-row label.tl-sens select { width: 100%; }
+.tl-seg { display: flex; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.tl-seg button { flex: 1; padding: 8px 6px; border: 0; background: var(--card); color: var(--ink); font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; }
+.tl-seg button + button { border-left: 2px solid var(--ink); }
+.tl-seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }

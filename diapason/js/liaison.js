@@ -13,14 +13,25 @@ export const liaison = { role: null, etat: 'off', delai: null, voix: false, beso
 const ecouteurs = new Set();
 export const onLiaison = (fn) => { ecouteurs.add(fn); return () => ecouteurs.delete(fn); };
 const emit = () => { ecouteurs.forEach((f) => { try { f(liaison); } catch { /* */ } }); pastille(); };
-let pc = null; let dest = null; let micStream = null; let micNode = null; let offEsp = null; let vif = 0; let mesure = 0; let elSon = null;
+let pc = null; let canal = null; let offJeu = null; let dest = null; let micStream = null; let micNode = null; let offEsp = null; let vif = 0; let mesure = 0; let elSon = null;
 
 const attendreIce = (p) => new Promise((ok) => { if (p.iceGatheringState === 'complete') return ok(); const t = setTimeout(ok, 2500); p.addEventListener('icegatheringstatechange', () => { if (p.iceGatheringState === 'complete') { clearTimeout(t); ok(); } }); });
 // Opus en stéréo, 128 kb/s, avec correction d'erreurs : de la musique, pas un appel téléphonique.
 const opusMusique = (sdp) => sdp.replace(/a=fmtp:(\d+) (.*useinbandfec=1.*)/, (m, pt, p) => `a=fmtp:${pt} ${p};stereo=1;sprop-stereo=1;maxaveragebitrate=128000;cbr=0`);
 
+// 🎹 Le canal des notes (1.74) : en plus du son, les deux appareils s'envoient ce que jouent leurs claviers (et les
+// mots du générateur quantique). Les notes de l'autre arrivent ici comme un événement « diapason:autre ».
+function brancherCanal(c) {
+  canal = c;
+  c.onmessage = (e) => { try { const m = JSON.parse(e.data); dispatchEvent(new CustomEvent('diapason:autre', { detail: m })); } catch { /* message abîmé */ } };
+  c.onopen = () => { import('./materiel.js').then(({ onNotes }) => { offJeu?.(); offJeu = onNotes((k, note, vel, on) => { if (on) envoyerAutre({ t: 'note', n: note, v: vel }); }); }); };
+  c.onclose = () => { offJeu?.(); offJeu = null; };
+}
+export const canalOuvert = () => canal?.readyState === 'open';
+export function envoyerAutre(m) { if (canal?.readyState === 'open') { try { canal.send(JSON.stringify({ ...m, de: espace.me })); } catch { /* */ } } }
+
 export function arreterLiaison() {
-  clearInterval(vif); clearInterval(mesure); offEsp?.(); offEsp = null;
+  clearInterval(vif); clearInterval(mesure); offEsp?.(); offEsp = null; offJeu?.(); offJeu = null; try { canal?.close(); } catch { /* */ } canal = null;
   try { pc?.close(); } catch { /* */ } pc = null;
   try { out().disconnect(dest); } catch { /* */ } try { micNode?.disconnect(); } catch { /* */ } micStream?.getTracks().forEach((t) => t.stop());
   if (elSon) { elSon.pause(); elSon.srcObject = null; elSon = null; }
@@ -48,6 +59,7 @@ export async function envoyer({ voix = false } = {}) {
   if (voix) { micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); micNode = c.createMediaStreamSource(micStream); micNode.connect(dest); }
   pc = new RTCPeerConnection({ iceServers: ICE }); suivreEtat();
   dest.stream.getAudioTracks().forEach((t) => pc.addTrack(t, dest.stream));
+  brancherCanal(pc.createDataChannel('notes', { ordered: false, maxRetransmits: 0 }));
   const offre = await pc.createOffer(); await pc.setLocalDescription({ type: 'offer', sdp: opusMusique(offre.sdp) }); await attendreIce(pc);
   const id = Date.now(); Object.assign(liaison, { role: 'envoi', etat: 'attend', voix, id }); emit();
   await saveEntry({ id: 'liaison-offre', type: 'liaison', title: 'liaison', body: '', data: { sdp: pc.localDescription.sdp, de: espace.me, id } }, { force: true });
@@ -68,6 +80,7 @@ export async function recevoir({ sortie = '' } = {}) {
     if (!d?.sdp || d.de === espace.me || vu === d.id || Date.now() - d.id > 15 * 60000) return; vu = d.id;
     try { pc?.close(); } catch { /* */ }
     pc = new RTCPeerConnection({ iceServers: ICE }); suivreEtat();
+    pc.addEventListener('datachannel', (e) => brancherCanal(e.channel));
     pc.addEventListener('track', (e) => {
       try { e.receiver.playoutDelayHint = 0; e.receiver.jitterBufferTarget = 0; } catch { /* selon le navigateur */ }
       if (!elSon) { elSon = new Audio(); elSon.autoplay = true; }

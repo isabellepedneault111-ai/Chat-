@@ -11,6 +11,8 @@ import { onNotes } from '../materiel.js';
 import { pont, sortiePont } from '../pont.js';
 import { store, toast } from '../ui.js';
 import { PAL0, raster } from '../telidon-noyau.js';
+import { naitre, effondrer, hasard } from '../quantique.js';
+import { envoyerAutre, canalOuvert } from '../liaison.js';
 
 const W = 320, H = 240;
 const CLE = 'telidon';
@@ -224,7 +226,7 @@ export default {
   mount(el) {
     const projo = window.name === 'telidon-projo'; // la fenêtre ouverte pour le projecteur
     if (projo) document.body.classList.add('tl-seul');
-    const etat = { amb: 'auto', ombre: true, miroir: false, scene: 'auto', app: true, micro: true, midi: true, vitesse: true, basses: true, tourne: true, relance: false, notes: true, pont: true, sens: 5, mouv: 'auto', disparait: true, eclats: true, ...store.get(CLE, {}) };
+    const etat = { quant: false, amb: 'auto', ombre: true, miroir: false, scene: 'auto', app: true, micro: true, midi: true, vitesse: true, basses: true, tourne: true, relance: false, notes: true, pont: true, sens: 5, mouv: 'auto', disparait: true, eclats: true, ...store.get(CLE, {}) };
     let dessin = null; // un dessin ouvert depuis l'Atelier Telidon (.json)
     try { dessin = store.get(CLE + '-dessin', null); } catch { dessin = null; }
     const garder = () => store.set(CLE, etat);
@@ -236,25 +238,24 @@ export default {
         <p class="muted">Un écran de vidéotex canadien de 1981 qui se trace en direct : il suit le son de l’app, le micro et les claviers. Pour jouer, ou pour projeter en mapping.</p>
       </div></div>
       <div class="tl-ecran"><p class="tl-chap" aria-live="polite"></p><canvas width="${W}" height="${H}" aria-label="Écran Telidon qui réagit au son"></canvas></div>
-      <div class="tl-actions tl-cache">
-        <div class="tl-rangee"><b>Fais-le réagir</b>
-          <button class="btn primary" data-tl="groove" aria-pressed="false">Groove d’essai</button>
-          <button class="btn tl-mic" data-tl="micro" aria-pressed="false">Micro</button>
-          <button class="btn tl-cam" data-tl="camera" aria-pressed="false" data-bulle="Ta caméra : tu bouges, l’image bouge. Des formes éclatent là où tu bouges, ta silhouette apparaît en couleurs Telidon, un grand geste change le pattern. L’image de la caméra reste sur l’ordi.">🎥 Ma caméra</button>
-          <button class="btn tl-miroir" data-tl="miroir" aria-pressed="false" data-bulle="Ton image, redessinée en Telidon : 16 couleurs, gros pixels tramés, comme un écran de 1981. Les couleurs tournent avec la musique. Rien ne quitte l’ordi.">🪞 Miroir Telidon</button>
-          <button class="btn tl-detour" data-tl="detour" hidden data-bulle="Sors du cadre 3 secondes : FLIP retient la pièce vide. Ensuite, toi seule restes à l’écran, devant des fonds Telidon qui changent avec la musique, et tu grossis avec les basses.">✂️ Me détourer</button>
-          <span class="tl-ecoute"><span class="tl-niveau" aria-hidden="true"><i></i></span><span class="tl-lu">Silence</span></span>
-        </div>
-        <div class="tl-rangee"><b>Fais-le bouger</b>
-          <button class="btn" data-tl="mouv">Pattern suivant</button>
-          <button class="btn" data-tl="chapitre" data-bulle="Le conte : des décors qui se suivent (le lac à l’aube, la ville la nuit, la forêt, la mer, les étoiles…), chacun avec ses couleurs et son mouvement. La page tourne aussi toute seule avec la musique.">📖 Le conte · chapitre suivant</button>
-          <span class="tl-mouv-nom muted"></span>
-        </div>
-        <p class="tl-aide">Ou fais jouer Diapason dans un autre onglet (le Cercle, la Chanson…) : l’écran suit. Les claviers MIDI branchés posent aussi leurs notes.</p>
+      <div class="tl-actions tl-cache tl-blocs">
+        <section class="tl-bloc"><h3>🎵 Le son</h3><p class="tl-b-aide">Ce qui fait danser l’image. Ou joue n’importe où dans FLIP : elle suit.</p>
+          <div class="tl-b-row"><button class="btn primary" data-tl="groove" aria-pressed="false">Groove d’essai</button><button class="btn tl-mic" data-tl="micro" aria-pressed="false">Micro</button>
+          <span class="tl-ecoute"><span class="tl-niveau" aria-hidden="true"><i></i></span><span class="tl-lu">Silence</span></span></div></section>
+        <section class="tl-bloc"><h3>🖼 Le décor</h3><p class="tl-b-aide">L’image de fond et ses couleurs. « Le conte » enchaîne les décors tout seul.</p>
+          <div class="tl-b-row"><label class="tl-sens">Décor <select data-k="scene" aria-label="Scène">${Object.entries(SCENES).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('')}<option value="atelier">Mon dessin de l’Atelier</option></select></label> <label class="tl-sens">Ambiance <select data-k="amb" aria-label="Ambiance (les couleurs)">${Object.entries(NOMS_AMB).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label></div>
+          <div class="tl-b-row"><button class="btn" data-tl="suivant">⏭ <span class="tl-suiv-l">Suivant</span></button></div></section>
+        <section class="tl-bloc"><h3>🎥 Toi, devant la caméra</h3>
+          <div class="tl-seg" role="group" aria-label="La caméra"><button type="button" data-cam="off" aria-pressed="true">Éteinte</button><button type="button" data-cam="mouv" aria-pressed="false">Tes mouvements</button><button type="button" data-cam="image" aria-pressed="false">Ton image</button></div>
+          <p class="tl-b-aide tl-cam-aide">La caméra est éteinte.</p>
+          <div class="tl-b-row"><button class="btn tl-detour" data-tl="detour" hidden>✂️ Me détourer</button></div></section>
+        <section class="tl-bloc"><h3>✨ Par-dessus</h3>
+          <div class="tl-b-row"><button class="btn tl-quant" data-tl="quant" aria-pressed="false" data-bulle="Des mots naissent à deux possibles à la fois (feu | eau, deux lignes de vos chansons…) et scintillent, indécis. Un temps fort de la musique les « observe » : là, ils choisissent. Sans musique, ils restent en suspens.">⚛ Mots quantiques</button></div>
+          <div class="tl-b-row"><label class="tl-sens">Mouvement <select data-k="mouv" aria-label="Mouvement">${Object.entries(MOUVEMENTS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label> <button class="btn" data-tl="mouv" aria-label="Un autre mouvement">🌀 Un autre</button></div>
+          <p class="tl-b-aide">Le mouvement, c’est comment toute l’image bouge. En ce moment : <b class="tl-mouv-nom"></b></p></section>
         <div class="tl-rangee"><b>Projette-le</b>
           <button class="btn" data-tl="plein">Plein écran</button>
           <button class="btn" data-tl="fenetre">Sur le projecteur (2e écran)</button>
-          <button class="btn" data-tl="retracer">Nouvelle image</button>
         </div>
       </div>
       <details class="panel tl-reglages-d tl-cache"><summary>Réglages</summary>
@@ -280,9 +281,6 @@ export default {
         </div>
         <div>
           <h2>Le dessin</h2>
-          <label class="tl-sens">Scène <select data-k="scene" aria-label="Scène">${Object.entries(SCENES).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('')}<option value="atelier">Mon dessin de l’Atelier</option></select></label>
-          <label class="tl-sens">Ambiance <select data-k="amb" aria-label="Ambiance (les couleurs)">${Object.entries(NOMS_AMB).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label>
-          <label class="tl-sens">Mouvement <select data-k="mouv" aria-label="Mouvement">${Object.entries(MOUVEMENTS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label>
           <label class="tl-fichier">Ouvrir un dessin de l’Atelier Telidon (.json)<input type="file" accept=".json,application/json"></label>
           <button class="btn" data-tl="effacer">Effacer les formes des notes</button>
           <p class="muted tl-note">En plein écran : touche l’écran pour les boutons. Échap pour sortir, C pour ajuster les 4 coins (projeter sur un mur, une boîte), Espace pour une nouvelle image, M pour le pattern suivant, R pour recentrer. « Sur le projecteur » ouvre l’écran seul dans sa fenêtre : glisse-la sur le 2e écran et touche l’image.</p>
@@ -311,12 +309,13 @@ export default {
 
     // Les réglages.
     el.querySelectorAll('[data-k]').forEach((i) => { const k = i.dataset.k; if (i.type === 'checkbox') i.checked = !!etat[k]; else i.value = etat[k]; });
-    el.querySelector('.tl-reglages').addEventListener('change', (e) => {
+    el.addEventListener('change', (e) => {
       const i = e.target.closest('[data-k]'); if (!i) return; const k = i.dataset.k;
       etat[k] = i.type === 'checkbox' ? i.checked : i.type === 'range' ? +i.value : i.value; garder();
       if (k === 'scene') { if (etat.scene === 'atelier' && !dessin) toast('Ouvre d’abord un dessin enregistré dans l’Atelier Telidon (.json).'); conte.i = 0; conte.t = 0; retracer(); eclair = 10; toast(etat.scene === 'conte' ? '📖 Le conte commence : un décor et une ambiance par chapitre. La page tourne avec la musique.' : `Scène : ${(SCENES[etat.scene] || ['Mon dessin de l’Atelier'])[0]}. Elle se dessine en 2 secondes, puis bouge avec la musique.`); }
       if (k === 'app') brancherApp();
       if (k === 'mouv') { M.depuis = performance.now(); nomMouv(); }
+      if (k === 'scene') majSuiv();
       if (k === 'amb') { surprise.t = 0; toast(`Ambiance : ${NOMS_AMB[etat.amb] || etat.amb}.`); }
     });
     el.querySelector('.tl-reglages input[type=range]').addEventListener('input', (e) => { etat.sens = +e.target.value; garder(); });
@@ -379,8 +378,14 @@ export default {
     const MW = 160, MH = 120; // le miroir : l'image en 160 × 120, chaque point devient 2 × 2 sur l'écran Telidon
     const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v / 16 - 0.5) * 56);
     const cam = { on: false, flux: null, video: null, cv: null, cx: null, avant: null, trace: new Float32Array(CW * CH), niv: 0, dern: 0, forme: 0, geste: 0, teinte: 4 };
+    const CAM_AIDE = { off: 'La caméra est éteinte.', mouv: 'Tes mouvements : là où tu bouges, des formes éclatent, ta silhouette laisse une trace de couleur, et un grand geste tourne la page. Ton image ne s’affiche pas.', image: 'Ton image : tu apparais en Telidon (16 couleurs, gros pixels). « ✂️ Me détourer » : seulement toi, devant le décor.' };
+    function majCam() {
+      const mode = cam.on ? (etat.miroir ? 'image' : 'mouv') : 'off';
+      el.querySelectorAll('[data-cam]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cam === mode));
+      const a = el.querySelector('.tl-cam-aide'); if (a) a.textContent = CAM_AIDE[mode];
+    }
     async function camera(on) {
-      const b = el.querySelector('[data-tl=camera]');
+      const b = null;
       if (!on) { cam.on = false; cam.flux?.getTracks().forEach((t) => t.stop()); cam.flux = null; cam.trace.fill(0); cam.niv = 0; cam.img = null; if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = '🎥 Ma caméra'; } majMiroirBtn(); return; }
       try { cam.flux = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240, facingMode: 'user' }, audio: false }); }
       catch { toast(/iPhone|iPad/.test(navigator.userAgent) ? 'Caméra refusée : Réglages › Safari › Caméra › Autoriser, puis recharge.' : 'Caméra refusée : autorise-la dans la barre d’adresse (le petit cadenas), puis réessaie.'); return; }
@@ -413,7 +418,7 @@ export default {
       if (now % 900 < 60) cam.teinte = 4 + ((cam.teinte - 3) % 12);
     }
     function majMiroirBtn() {
-      const m = el.querySelector('[data-tl=miroir]'); const on = cam.on && etat.miroir; if (m) { m.setAttribute('aria-pressed', on); m.textContent = on ? '■ Miroir' : '🪞 Miroir Telidon'; }
+      const on = cam.on && etat.miroir; majCam();
       const d = el.querySelector('[data-tl=detour]'); if (d) { d.hidden = !on; d.textContent = cam.plaque ? '✂️ Refaire le détourage' : '✂️ Me détourer'; }
       if (!on) { cam.plaque = null; cam.masque = null; if (conte.parMiroir) { conte.parMiroir = false; retracer(); } }
     }
@@ -490,6 +495,41 @@ export default {
       }
     }
 
+    // ---------- ⚛ Le générateur quantique, et l'autre (Frog) ----------
+    // Les particules de mots : en superposition (deux possibles qui scintillent), puis effondrées par un temps fort.
+    let parts = [], partNee = 0, partRot = 0;
+    const COUL_AUTRE = 13; // les notes et les mots de l'autre : la mûre (Frog), toujours la même couleur
+    function majQuantBtn() { const b = el.querySelector('[data-tl=quant]'); if (b) { b.setAttribute('aria-pressed', !!etat.quant); b.textContent = etat.quant ? '■ Mots quantiques' : '⚛ Mots quantiques'; } }
+    function majSuiv() { const l = el.querySelector('.tl-suiv-l'); if (l) l.textContent = conteActif() ? 'Chapitre suivant' : 'Nouvelle image'; }
+    function placer(s) { const cols = s.length > 14 ? 40 : 24; const w = Math.min(0.9, s.length / cols); return { cols, x: 0.05 + hasard() * Math.max(0.01, 0.9 - w), y: 0.1 + hasard() * 0.5 }; }
+    function quantTic(now) {
+      if (!etat.quant) return;
+      if (parts.filter((q) => q.sup).length < 2 && now - partNee > 4500 + hasard() * 5000) { partNee = now; const p = naitre(); parts.push({ ...p, sup: true, ne: now, ...placer(p.a.length > p.b.length ? p.a : p.b) }); }
+      if (S.rot !== partRot) { // un temps fort : l'observation. La plus ancienne particule choisit.
+        partRot = S.rot; const q = parts.find((x) => x.sup && now - x.ne > 900);
+        if (q) { q.sup = false; q.mot = effondrer(q); q.t = now; Object.assign(q, placer(q.mot)); if (canalOuvert()) envoyerAutre({ t: 'mot', mot: q.mot, x: q.x, y: q.y }); }
+      }
+      parts = parts.filter((q) => (q.sup ? now - q.ne < 30000 : now - q.t < 4200)); // 30 s sans musique : la décohérence
+    }
+    function dessinerMots(now) {
+      for (const q of parts) {
+        const s = q.sup ? (Math.floor(now / 140) % 2 ? q.a : q.b) : q.mot;
+        const reste = q.sup ? Math.min(1, (30000 - (now - q.ne)) / 3000) : Math.min(1, (4200 - (now - q.t)) / 1200);
+        const cw = W / q.cols, h = (cw * 1.5 * 1.15) / H * 0.75, w = Math.min(0.96, (s.length * cw + 4) / W);
+        const fond = raster({ t: 'rect', c: 0, fill: true, pat: 0, p: [[q.x - 0.006, q.y - 0.01], [q.x + w, q.y + h]].map((p) => p.map(snap)) }, W, H);
+        const coul = q.autre ? COUL_AUTRE : q.sup ? (Math.floor(now / 140) % 2 ? 9 : 13) : 1;
+        const lettres = raster({ t: 'text', c: coul, s, cols: q.cols, p: [[snap(q.x), snap(q.y)]] }, W, H, (x, c) => texte(x, c));
+        for (const [px, c] of [[fond, 0], [lettres, coul]]) for (let i = 0, n = 0; i < px.length; i += 2, n++) { if (reste < 1 && ((Math.imul(n + 1, 2654435761) >>> 0) % 1000) / 1000 > reste) continue; src[px[i + 1] * W + px[i]] = c; }
+      }
+    }
+    // L'autre appareil (relié par « Jouer dans les enceintes ») : ses notes posent des formes à sa couleur, ses mots arrivent ici aussi.
+    const surAutre = (e) => {
+      const m = e.detail || {};
+      if (m.t === 'note' && etat.notes) poser(m.n, (m.v || 90) / 127, COUL_AUTRE);
+      if (m.t === 'mot' && typeof m.mot === 'string') parts.push({ sup: false, mot: m.mot.slice(0, 40), t: performance.now(), autre: true, x: Math.min(0.9, +m.x || 0.1), y: Math.min(0.7, +m.y || 0.3), cols: m.mot.length > 14 ? 40 : 24 });
+    };
+    addEventListener('diapason:autre', surAutre);
+
     // ---------- Le tracé, au rythme d'un modem ----------
     let plan = [], k = 0, fait = 0, horloge = 0, debut = 0, pause = 0;
     let eclair = 1; // une scène qu'on vient de choisir se dessine vite, pour qu'on voie tout de suite ce qui a changé
@@ -507,8 +547,8 @@ export default {
       plan = scene().filter((x) => x.t !== 'wait').map((x) => { const px = raster(x, W, H, (s, cols) => texte(s, cols)); return { c: x.c, px, d: Math.max(60, (px.length / 2 / 28800) * 1000) }; });
       k = 0; fait = 0; debut = horloge; pause = 0; fb.fill(0);
     }
-    function poser(midi, force) {
-      notes.push(nouvelleForme(midi, Math.max(0.15, Math.min(1, force || 0.5)), performance.now()));
+    function poser(midi, force, coul) {
+      const f = nouvelleForme(midi, Math.max(0.15, Math.min(1, force || 0.5)), performance.now()); if (coul != null) { f.c = coul; f.r0 *= 1.25; } notes.push(f);
       if (notes.length > NOTES_MAX) notes.shift();
     }
     // Les formes vivantes, dessinées dans src (elles bougent ensuite avec toute l'image).
@@ -590,6 +630,7 @@ export default {
       if (!miroirPeindre()) src.set(fb);
       dessinerFormes(now, dt);
       camOmbre();
+      dessinerMots(now);
       bouger(now, dt);
       const P = couleurs(), d = img.data;
       for (let i = 0, j = 0; i < vue.length; i++, j += 4) { const q = P[vue[i]] || P[0]; d[j] = q[0]; d[j + 1] = q[1]; d[j + 2] = q[2]; d[j + 3] = 255; }
@@ -599,25 +640,27 @@ export default {
     let raf = 0, avant = performance.now(), dernierTexte = 0;
     function image(now) {
       const dt = Math.min(100, now - avant); avant = now;
-      ecouter(now); camTic(now); conteTic(now); avancer(dt); peindre(now, dt);
+      ecouter(now); camTic(now); conteTic(now); quantTic(now); avancer(dt); peindre(now, dt);
       if (PJ.on) { pctx.imageSmoothingEnabled = false; pctx.drawImage(ecran, 0, 0, pcv.width, pcv.height); }
       if (now - dernierTexte > 120) { dernierTexte = now; barre.style.width = `${Math.round(S.lvl * 100)}%`; lu.textContent = S.lvl > 0.02 ? `Volume ${Math.round(S.lvl * 100)} %` : 'Silence'; }
       raf = requestAnimationFrame(image);
     }
-    retracer();
+    retracer(); majQuantBtn(); majCam(); majSuiv();
     raf = requestAnimationFrame(image);
 
     // ---------- Les boutons ----------
     el.addEventListener('click', (e) => {
+      const cm = e.target.closest('[data-cam]')?.dataset.cam;
+      if (cm) { if (cm === 'off') camera(false); else { etat.miroir = cm === 'image'; garder(); if (cam.on) { majMiroirBtn(); } else camera(true); } return; }
       const b = e.target.closest('[data-tl]'); if (!b) return;
       const a = b.dataset.tl;
       if (a === 'retracer') retracer();
       else if (a === 'mouv') patternSuivant();
       else if (a === 'effacer') notes = [];
-      else if (a === 'camera') { if (cam.on && etat.miroir) { etat.miroir = false; garder(); majMiroirBtn(); } else camera(!cam.on); }
       else if (a === 'detour') detourer();
+      else if (a === 'quant') { etat.quant = !etat.quant; garder(); majQuantBtn(); if (etat.quant) { partNee = 0; toast('⚛ Des mots vont naître, indécis. Ils choisiront sur un temps fort de la musique.'); } else parts = []; }
+      else if (a === 'suivant') { if (conteActif()) chapitre(); else { retracer(); eclair = 10; } }
       else if (a === 'chapitre') { if (conteActif()) chapitre(); else { etat.scene = 'conte'; garder(); const sel = el.querySelector('[data-k=scene]'); if (sel) sel.value = 'conte'; conte.i = 0; conte.t = 0; } }
-      else if (a === 'miroir') { if (cam.on && etat.miroir) { etat.miroir = false; garder(); camera(false); } else { etat.miroir = true; garder(); if (cam.on) { majMiroirBtn(); toast('🪞 Te voilà en Telidon.'); } else camera(true); } }
       else if (a === 'micro') { if (mic.active) stopMic(); else { etat.micro = true; garder(); el.querySelector('[data-k=micro]').checked = true; startMic(); } }
       else if (a === 'plein') ouvrir();
       else if (a === 'fenetre') { const w = window.open(location.href, 'telidon-projo', 'popup,width=1024,height=768'); if (!w) toast('Le navigateur a bloqué la fenêtre : autorisez les fenêtres surgissantes pour ce site.'); }
@@ -710,7 +753,7 @@ export default {
     });
 
     return () => {
-      cancelAnimationFrame(raf); fermer(); clearTimeout(PJ.t); arreterNous(); camera(false);
+      cancelAnimationFrame(raf); fermer(); clearTimeout(PJ.t); arreterNous(); camera(false); removeEventListener('diapason:autre', surAutre);
       removeEventListener('keydown', touche, true); removeEventListener('resize', redim); document.removeEventListener('fullscreenchange', sortiePlein);
       offMic(); offPitch(); offNotes(); clearInterval(minBonjour); canalTelidon?.removeEventListener('message', recoit); if (groove) clearInterval(groove); document.body.classList.remove('tl-seul');
       try { pontSrc?.disconnect(anPont); } catch { /* rien */ }
