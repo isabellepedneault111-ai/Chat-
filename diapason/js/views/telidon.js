@@ -672,7 +672,8 @@ const chap = () => (conte.i === MIEN && dessin ? { nom: 'Mon dessin de l’Ateli
         if (S.rot !== M.rotVu) { M.battus += S.rot - M.rotVu; M.rotVu = S.rot; }
         if (!conteActif() && (M.battus >= 8 || now - M.depuis > 12000)) patternSuivant(); // dans le conte, chaque chapitre garde son mouvement
       }
-      const mode = etat.mouv === 'auto' ? M.courant : etat.mouv;
+      const moi = cam.on && etat.miroir; // « Mon image » : on doit se reconnaître, donc pas de tunnel ni de kaléidoscope sans l'avoir choisi
+      const mode = etat.mouv !== 'auto' ? etat.mouv : moi && !['vague', 'pouls'].includes(M.courant) ? 'fixe' : M.courant;
       const v = 0.35 + S.lvl * 2.5; // l'énergie du son
       M.t += (dt / 1000) * v; M.x += dt * 0.035 * v; M.y += dt * 0.012 * v * Math.sin(M.t * 0.3);
       const ox = Math.floor(M.x), oy = Math.floor(M.y);
