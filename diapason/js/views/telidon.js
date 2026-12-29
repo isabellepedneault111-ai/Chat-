@@ -254,6 +254,8 @@ export default {
         <section class="tl-bloc"><h3>🎥 Toi, devant la caméra</h3>
           <div class="tl-seg" role="group" aria-label="La caméra"><button type="button" data-cam="off" aria-pressed="true">Éteinte</button><button type="button" data-cam="mouv" aria-pressed="false">Tes mouvements</button><button type="button" data-cam="image" aria-pressed="false">Ton image</button></div>
           <p class="tl-b-aide tl-cam-aide">La caméra est éteinte.</p>
+          <label class="tl-sens tl-cam-choix"><span>Quelle caméra</span><select data-cam-id aria-label="Quelle caméra"><option value="">Celle de l’ordi (par défaut)</option></select></label>
+          <details class="tl-kinect"><summary>🎮 Une Kinect?</summary><p class="small">Sur Mac, la Kinect v2 n’est pas reconnue toute seule (Microsoft ne fait ses pilotes que pour Windows). Le chemin le plus simple : un logiciel qui la lit (par exemple <b>TouchDesigner</b> avec le module gratuit <b>FreenectTD</b>, sur Mac à puce Apple), qui envoie son image vers une <b>caméra virtuelle</b> (OBS › Démarrer la caméra virtuelle). Ensuite, ici : « Quelle caméra » › la caméra virtuelle (marquée ✦), puis « Ton image ».</p><p class="small">Branche-la directement sur un port USB 3 (pas de concentrateur), avec son bloc d’alimentation. C’est expérimental : si elle ne répond pas, débranche-la et rebranche-la une fois le logiciel ouvert.</p></details>
           <div class="tl-b-row"><button class="btn tl-detour" data-tl="detour" hidden>✂️ Me détourer</button></div></section>
         <section class="tl-bloc"><h3>✨ Par-dessus</h3>
           <div class="tl-b-row"><button class="btn tl-quant" data-tl="quant" aria-pressed="false" data-bulle="Des mots naissent à deux possibles à la fois (feu | eau, deux lignes de vos chansons…) et scintillent, indécis. Un temps fort de la musique les « observe » : là, ils choisissent. Sans musique, ils restent en suspens.">⚛ Mots quantiques</button></div>
@@ -326,6 +328,7 @@ export default {
     // Les réglages.
     el.querySelectorAll('[data-k]').forEach((i) => { const k = i.dataset.k; if (i.type === 'checkbox') i.checked = !!etat[k]; else i.value = etat[k]; });
     el.addEventListener('change', (e) => {
+      if (e.target.matches('[data-cam-id]')) { store.set('telidonCamId', e.target.value); if (cam.on) { camera(false).then(() => camera(true)); } toast(e.target.value ? `Caméra : ${e.target.selectedOptions[0].textContent}` : 'Caméra : celle de l’ordi.'); return; }
       const i = e.target.closest('[data-k]'); if (!i) return; const k = i.dataset.k;
       etat[k] = i.type === 'checkbox' ? i.checked : i.type === 'range' ? +i.value : i.value; garder();
       if (k === 'scene') { if (etat.scene === 'atelier' && !dessin) toast('Ouvre d’abord un dessin enregistré dans l’Atelier Telidon (.json).'); conte.i = 0; conte.t = 0; retracer(); eclair = 10; toast(etat.scene === 'conte' ? '📖 Le conte commence : un décor et une ambiance par chapitre. La page tourne avec la musique.' : `Scène : ${(SCENES[etat.scene] || ['Mon dessin de l’Atelier'])[0]}. Elle se dessine en 2 secondes, puis bouge avec la musique.`); }
@@ -401,11 +404,21 @@ export default {
       el.querySelectorAll('[data-cam]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cam === mode));
       const a = el.querySelector('.tl-cam-aide'); if (a) a.textContent = CAM_AIDE[mode];
     }
+    // La liste des caméras : celle du Mac, une caméra USB, ou une caméra virtuelle (OBS, TouchDesigner… : c'est par là
+    // que l'image d'une Kinect peut entrer). Les noms n'apparaissent qu'après la première autorisation.
+    async function listerCameras() {
+      const sel = el.querySelector('[data-cam-id]'); if (!sel || !navigator.mediaDevices?.enumerateDevices) return;
+      const L = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+      const cur = store.get('telidonCamId', '');
+      sel.innerHTML = `<option value="">Celle de l’ordi (par défaut)</option>${L.map((d, i) => `<option value="${d.deviceId}" ${d.deviceId === cur ? 'selected' : ''}>${(d.label || `Caméra ${i + 1}`).replace(/[<>&"]/g, '')}${/kinect|virtual|obs|syphon|touch/i.test(d.label) ? ' ✦' : ''}</option>`).join('')}`;
+    }
     async function camera(on) {
       const b = null;
       if (!on) { cam.on = false; cam.flux?.getTracks().forEach((t) => t.stop()); cam.flux = null; cam.trace.fill(0); cam.niv = 0; cam.img = null; if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = '🎥 Ma caméra'; } majMiroirBtn(); return; }
-      try { cam.flux = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240, facingMode: 'user' }, audio: false }); }
+      const camId = store.get('telidonCamId', '');
+      try { cam.flux = await navigator.mediaDevices.getUserMedia({ video: camId ? { deviceId: { exact: camId }, width: 320, height: 240 } : { width: 320, height: 240, facingMode: 'user' }, audio: false }); }
       catch { toast(/iPhone|iPad/.test(navigator.userAgent) ? 'Caméra refusée : Réglages › Safari › Caméra › Autoriser, puis recharge.' : 'Caméra refusée : autorise-la dans la barre d’adresse (le petit cadenas), puis réessaie.'); return; }
+      listerCameras();
       cam.video ||= Object.assign(document.createElement('video'), { muted: true, playsInline: true });
       cam.video.srcObject = cam.flux; try { await cam.video.play(); } catch { /* elle démarrera */ }
       cam.cv ||= Object.assign(document.createElement('canvas'), { width: CW, height: CH }); cam.cx ||= cam.cv.getContext('2d', { willReadFrequently: true });
@@ -669,6 +682,7 @@ export default {
     // ---------- Les boutons ----------
     el.addEventListener('click', (e) => {
       const rd = e.target.closest('[data-rendu]')?.dataset.rendu; if (rd) { rendu(rd); return; }
+      if (e.target.closest('[data-cam-id]')) { listerCameras(); return; }
       const cm = e.target.closest('[data-cam]')?.dataset.cam;
       if (cm) { if (cm === 'off') camera(false); else { etat.miroir = cm === 'image'; garder(); if (cam.on) { majMiroirBtn(); } else camera(true); } return; }
       const b = e.target.closest('[data-tl]'); if (!b) return;

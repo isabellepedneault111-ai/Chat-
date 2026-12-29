@@ -60,6 +60,10 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.80', quand: '2026-12-29', titre: 'Choisir sa caméra', items: [
+    ['🎥 Quelle caméra', ['Telidon › 🎥 Toi : un nouveau choix « Quelle caméra » : celle du Mac, une caméra USB, ou une <b>caméra virtuelle</b> (OBS, TouchDesigner…), marquée ✦. FLIP s’en souvient.']],
+    ['🎮 Et la Kinect', ['Sur Mac, la Kinect v2 ne se branche pas toute seule. Le chemin : un logiciel qui la lit (TouchDesigner + FreenectTD) → une caméra virtuelle (OBS) → « Quelle caméra » dans Telidon. Les étapes sont dans « 🎮 Une Kinect? », sous le choix de caméra.']],
+  ] },
   { v: '1.79', quand: '2026-12-28', titre: 'Tes modules, à portée de main', items: [
     ['★ Les favoris', ['Sur un grand écran, tes modules préférés sont épinglés <b>sur le côté gauche</b> : un clic, tu y es. Sur cellulaire, c’est l’<b>étoile ★</b> de l’en-tête.', 'Sur chaque page, <b>☆ Épingler</b> (à droite des onglets) l’ajoute ; <b>★ Épinglé</b> la retire. « ✎ Ranger » pour changer l’ordre. Au départ : Jammer, Telidon, L’oreille, Mots sur la grille, Nos échanges.']],
     ['⌨ Comme dans un logiciel de musique', ['<b>Espace</b> : lancer ou arrêter, dans Jammer, Le beat et Mots sur la grille.', '<b>?</b> : la liste des raccourcis. <b>/</b> : chercher.']],

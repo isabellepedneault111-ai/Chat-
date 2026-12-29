@@ -5924,3 +5924,7 @@ body.tl-seul .fav-rail { display: none; }
 .rc-l kbd { font: 700 13px/1 ui-monospace, monospace; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); white-space: nowrap; }
 .fav-nom { overflow-wrap: normal; hyphens: auto; -webkit-hyphens: auto; }
 @media (min-width: 1180px) { .fav-rail { width: 92px; } }
+.tl-cam-choix { display: flex; flex-direction: column; gap: 3px; font-size: .8rem; font-weight: 700; }
+.tl-cam-choix select { width: 100%; }
+.tl-kinect summary { cursor: pointer; font-weight: 700; font-size: .88rem; }
+.tl-kinect p { margin: 6px 0 0; color: var(--ink-2); line-height: 1.4; }
