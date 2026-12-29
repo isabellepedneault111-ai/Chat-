@@ -5928,3 +5928,31 @@ body.tl-seul .fav-rail { display: none; }
 .tl-cam-choix select { width: 100%; }
 .tl-kinect summary { cursor: pointer; font-weight: 700; font-size: .88rem; }
 .tl-kinect p { margin: 6px 0 0; color: var(--ink-2); line-height: 1.4; }
+
+/* ---------- L'écran Telidon simplifié : l'image à gauche, trois groupes à droite ---------- */
+.tl-plan { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 20px; align-items: start; }
+.tl-gauche { position: sticky; top: 10px; }
+.tl-plan .tl-ecran { max-width: calc((100dvh - 210px) * 4 / 3); min-width: min(100%, 280px); padding: 14px; }
+.tl-plan [hidden] { display: none !important; }
+.tl-ecran .tl-trip { width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; }
+.tl-sous .tl-nom { flex: 1 1 170px; margin: 0; color: var(--ink-2); }
+.tl-nom b { display: block; color: var(--ink); }
+.tl-cote > section { border-bottom: 2px solid var(--ink); padding-bottom: 16px; margin-bottom: 14px; display: grid; gap: 10px; }
+.tl-cote h2 { font: 800 1.15rem/1.2 var(--display); margin: 0; }
+.tl-cote > section > select { width: 100%; min-height: 46px; font: 700 1rem var(--body); border: 2px solid var(--ink); border-radius: 10px; background: #fff; padding: 6px 12px; }
+.tl-cote .tl-seg { border-radius: 12px; background: #fff; }
+.tl-cote .tl-seg button { min-height: 46px; padding: 6px 4px; font-size: .95rem; }
+.tl-cam-suite { display: grid; gap: 10px; }
+.tl-plan .btn[aria-pressed="true"] { background: var(--tape); color: var(--ink); }
+.tl-cote .tl-kinect { background: var(--tape); border-radius: 12px; padding: 12px 14px; }
+.tl-kinect p, .tl-kinect ol { margin: 6px 0 0; font-size: .94rem; color: var(--ink); } .tl-kinect ol { padding-left: 20px; }
+.tl-cote summary { cursor: pointer; font-weight: 700; padding: 10px 0; }
+.tl-tuiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.tl-tuiles button, .tl-effets button { border: 2px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); font: 700 .8rem/1.2 var(--body); cursor: pointer; padding: 0 0 6px; overflow: hidden; }
+.tl-tuiles canvas { display: block; width: 100%; aspect-ratio: 4 / 3; image-rendering: pixelated; margin-bottom: 5px; }
+.tl-effets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; } .tl-effets button { min-height: 44px; padding: 6px; font-size: .9rem; }
+.tl-tuiles [aria-pressed="true"], .tl-effets [aria-pressed="true"] { background: var(--ink); color: #fff; }
+.tl-cote .tl-reglages { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1000px) { .tl-plan { grid-template-columns: minmax(0, 1fr); } .tl-gauche { position: static; } .tl-plan .tl-ecran { max-width: 100%; padding: 8px; } .tl-sous .tl-nom { flex-basis: 100%; } }
+body.tl-seul .tl-plan { display: block; } body.tl-seul .tl-plan .tl-ecran { max-width: calc((100dvh - 80px) * 4 / 3 + 44px); }
+.tl-kinect .tl-k-etat { display: block; } .tl-kinect .btn { display: flex; align-items: center; justify-content: center; margin-top: 10px; text-decoration: none; background: #fff; }

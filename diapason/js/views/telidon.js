@@ -139,7 +139,7 @@ const AMBIANCES = {
   froid: (P) => P.map((q) => { const l = q[0] * 0.3 + q[1] * 0.59 + q[2] * 0.11; return [l * 0.75, l * 0.88, Math.min(7, l * 1.05 + 0.5)]; }),
   sepia: (P) => P.map((q) => { const l = q[0] * 0.3 + q[1] * 0.59 + q[2] * 0.11; return [Math.min(7, l * 1.1 + 0.5), l * 0.9 + 0.2, l * 0.6]; }),
 };
-const NOMS_AMB = { auto: 'Selon la scène (le conte change à chaque chapitre)', surprise: '🎲 Surprise (change souvent, même en plein chapitre)', jour: 'Jour (les couleurs d’origine)', aube: 'Aube (rose et orangé)', nuit: 'Nuit (bleue, les lumières brillent)', foret: 'Forêt (verts)', neon: 'Néon (magenta, cyan)', froid: 'Froid (presque monochrome)', sepia: 'Sépia (vieux film)' };
+const NOMS_AMB = { auto: 'Selon le décor', surprise: '🎲 Surprise (change souvent)', jour: 'Jour (les couleurs d’origine)', aube: 'Aube (rose et orangé)', nuit: 'Nuit (bleue, les lumières brillent)', foret: 'Forêt (verts)', neon: 'Néon (magenta, cyan)', froid: 'Froid (presque monochrome)', sepia: 'Sépia (vieux film)' };
 export const CHAPITRES = [
   { nom: 'L’aube sur le lac', scene: () => paysage(), amb: 'aube', mouv: 'vague' },
   { nom: 'La ville, la nuit', scene: () => convertir(ville()), amb: 'nuit', mouv: 'defile' },
@@ -151,7 +151,12 @@ export const CHAPITRES = [
   { nom: 'Le studio', scene: () => grille(), amb: 'neon', mouv: 'kaleido' },
 ];
 let ondeCourante = [];
-const SCENES = { auto: ['Images qui changent toutes seules', () => composer(ondeCourante)], paysage: ['Paysage 1981', paysage], grille: ['Grille de studio', grille], noir: ['Écran noir (les notes seules)', () => [{ t: 'clear', c: 0, p: [] }]], ville: ['La ville, la nuit', () => convertir(ville())], maison: ['La maison plus grande dedans', () => convertir(maison())], foret: ['La forêt', () => convertir(foret())], mer: ['La mer', () => convertir(mer())], etoiles: ['Les étoiles', () => convertir(etoiles())], conte: ['📖 Le conte (des décors qui se suivent avec la musique)', () => paysage()] };
+// Tout ce qui peut passer à l'écran. Les 8 premiers viennent du conte; les suivants étaient des « scènes » à part.
+const DECORS = [...CHAPITRES, { nom: 'Images inventées', scene: () => composer(ondeCourante), amb: 'jour', mouv: 'defile' }, { nom: 'Écran noir (les notes seules)', scene: () => [{ t: 'clear', c: 0, p: [] }], amb: 'jour', mouv: 'vague' }];
+const COURTS = ['Lac', 'Ville', 'Forêt', 'Mer', 'Étoiles', 'Maison', 'Vieux film', 'Studio', 'Inventées', 'Noir'];
+const MIEN = DECORS.length; // « Mon dessin de l'Atelier », quand il y en a un
+const FX = Object.keys(EFFETS).filter((k) => k !== 'auto');
+const KINECT = /kinect|virtual|virtuelle|obs|syphon|touch ?designer/i;
 
 // Une note devient une forme vivante : sa classe de hauteur choisit la couleur (12 couleurs, une par note) et la
 // forme, sa force choisit la taille. Les notes voisines dans la gamme tombent loin l'une de l'autre (cycle des
@@ -231,6 +236,8 @@ export default {
     let dessin = null; // un dessin ouvert depuis l'Atelier Telidon (.json)
     try { dessin = store.get(CLE + '-dessin', null); } catch { dessin = null; }
     const garder = () => store.set(CLE, etat);
+    if (!etat.v2) Object.assign(etat, { v2: true, scene: 'conte', style: 'mix', decors: [], effets: [], garde: false }); // l'écran simplifié : on repart au plus simple
+    etat.garde = false; garder();
 
     el.innerHTML = `
       ${projo ? '<p class="tl-projo-aide">Touchez l’image pour le plein écran.</p>' : ''}<div class="mod-head tl-cache"><div>
@@ -238,36 +245,36 @@ export default {
         <h1>Le son dessine en Telidon.</h1>
         <p class="muted">Un écran de vidéotex canadien de 1981 qui se trace en direct : il suit le son de l’app, le micro et les claviers. Pour jouer, ou pour projeter en mapping.</p>
       </div></div>
-      <div class="tl-ecran"><p class="tl-chap" aria-live="polite"></p><canvas width="${W}" height="${H}" aria-label="Écran Telidon qui réagit au son"></canvas></div>
-      <div class="tl-actions tl-cache tl-blocs">
-        <section class="tl-bloc"><h3>🎵 Le son</h3><p class="tl-b-aide">Ce qui fait danser l’image. Ou joue n’importe où dans FLIP : elle suit.</p>
-          <div class="tl-b-row"><button class="btn primary" data-tl="groove" aria-pressed="false">Groove d’essai</button><button class="btn tl-mic" data-tl="micro" aria-pressed="false">Micro</button>
-          <span class="tl-ecoute"><span class="tl-niveau" aria-hidden="true"><i></i></span><span class="tl-lu">Silence</span></span></div>
-          <label class="check tl-doux"><input type="checkbox" data-k="doux"> 😌 Doux pour les yeux <span class="muted small">(moins de clignotements)</span></label></section>
-        <section class="tl-bloc"><h3>🖼 Le décor</h3><p class="tl-b-aide">L’image de fond et ses couleurs. « Le conte » enchaîne les décors tout seul.</p>
-          <div class="tl-b-row"><label class="tl-sens">Décor <select data-k="scene" aria-label="Scène">${Object.entries(SCENES).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('')}<option value="atelier">Mon dessin de l’Atelier</option></select></label> <label class="tl-sens">Ambiance <select data-k="amb" aria-label="Ambiance (les couleurs)">${Object.entries(NOMS_AMB).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label></div>
-          <div class="tl-b-row"><button class="btn" data-tl="suivant">⏭ <span class="tl-suiv-l">Suivant</span></button></div></section>
-        <section class="tl-bloc tl-bloc-rendu"><h3>🌀 Le rendu</h3>
-          <div class="tl-seg" role="group" aria-label="Le rendu"><button type="button" data-rendu="telidon" aria-pressed="true">Telidon 1981</button><button type="button" data-rendu="trip" aria-pressed="false">🌀 Psychédélique</button></div>
-          <p class="tl-b-aide tl-rendu-aide">L’écran tel quel : gros pixels, 16 couleurs, comme en 1981.</p>
-          <div class="tl-b-row tl-trip-row" hidden><label class="tl-sens">Effet <select data-k="effet" aria-label="Effet psychédélique">${Object.entries(EFFETS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label><button class="btn" data-tl="effet-suiv" aria-label="Un autre effet">🌀 Un autre</button></div></section>
-        <section class="tl-bloc"><h3>🎥 Toi, devant la caméra</h3>
-          <div class="tl-seg" role="group" aria-label="La caméra"><button type="button" data-cam="off" aria-pressed="true">Éteinte</button><button type="button" data-cam="mouv" aria-pressed="false">Tes mouvements</button><button type="button" data-cam="image" aria-pressed="false">Ton image</button></div>
-          <p class="tl-b-aide tl-cam-aide">La caméra est éteinte.</p>
-          <label class="tl-sens tl-cam-choix"><span>Quelle caméra</span><select data-cam-id aria-label="Quelle caméra"><option value="">Celle de l’ordi (par défaut)</option></select></label>
-          <details class="tl-kinect"><summary>🎮 Une Kinect?</summary><p class="small">Sur Mac, la Kinect v2 n’est pas reconnue toute seule (Microsoft ne fait ses pilotes que pour Windows). Le chemin le plus simple : un logiciel qui la lit (par exemple <b>TouchDesigner</b> avec le module gratuit <b>FreenectTD</b>, sur Mac à puce Apple), qui envoie son image vers une <b>caméra virtuelle</b> (OBS › Démarrer la caméra virtuelle). Ensuite, ici : « Quelle caméra » › la caméra virtuelle (marquée ✦), puis « Ton image ».</p><p class="small">Branche-la directement sur un port USB 3 (pas de concentrateur), avec son bloc d’alimentation. C’est expérimental : si elle ne répond pas, débranche-la et rebranche-la une fois le logiciel ouvert.</p></details>
-          <div class="tl-b-row"><button class="btn tl-detour" data-tl="detour" hidden>✂️ Me détourer</button></div></section>
-        <section class="tl-bloc"><h3>✨ Par-dessus</h3>
-          <div class="tl-b-row"><button class="btn tl-quant" data-tl="quant" aria-pressed="false" data-bulle="Des mots naissent à deux possibles à la fois (feu | eau, deux lignes de vos chansons…) et scintillent, indécis. Un temps fort de la musique les « observe » : là, ils choisissent. Sans musique, ils restent en suspens.">⚛ Mots quantiques</button></div>
-          <div class="tl-b-row"><label class="tl-sens">Mouvement <select data-k="mouv" aria-label="Mouvement">${Object.entries(MOUVEMENTS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label> <button class="btn" data-tl="mouv" aria-label="Un autre mouvement">🌀 Un autre</button></div>
-          <p class="tl-b-aide">Le mouvement, c’est comment toute l’image bouge. En ce moment : <b class="tl-mouv-nom"></b></p></section>
-        <div class="tl-rangee"><b>Projette-le</b>
-          <button class="btn" data-tl="plein">Plein écran</button>
+      <div class="tl-plan"><div class="tl-gauche"><div class="tl-ecran"><p class="tl-chap" aria-live="polite"></p><canvas width="${W}" height="${H}" aria-label="Écran Telidon qui réagit au son"></canvas></div>
+      <div class="tl-sous tl-rangee tl-cache"><p class="tl-nom"></p>
+        <button class="btn" data-tl="suivant">Une autre</button><button class="btn" data-tl="garder" aria-pressed="false">Garder celle-ci</button><button class="btn" data-tl="plein">Plein écran</button></div>
+      </div>
+      <div class="tl-cote tl-cache">
+        <section><h2>Caméra</h2>
+          <select data-cam-id aria-label="Quelle caméra"><option value="non">Aucune</option><option value="">Caméra de l’ordi</option><option value="kinect">Kinect</option></select>
+          <div class="tl-cam-suite" hidden>
+            <div class="tl-seg" role="group" aria-label="Ce que la caméra montre"><button type="button" data-cam="mouv">Mes mouvements</button><button type="button" data-cam="image">Mon image</button></div>
+            <button class="btn" data-tl="detour" hidden>Enlever le fond derrière moi</button>
+            <div class="tl-kinect" hidden><b class="tl-k-etat" role="status">Kinect choisie</b><a class="btn" data-tl="kinect" href="kinectflip://demarrer">Démarrer la Kinect</a><p>La profondeur et l’infrarouge se choisissent dans TouchDesigner.</p>
+              <details><summary>L’image ne vient pas?</summary><p>« Démarrer la Kinect » ouvre tout, seulement sur le Mac où elle est installée. Si Chrome demande la permission, accepte. Sinon, vérifie :</p><ol><li>TouchDesigner est ouvert et montre la Kinect.</li><li>Dans OBS, la caméra virtuelle est démarrée.</li><li>Choisis « Aucune », puis la Kinect à nouveau.</li></ol></details></div>
+          </div></section>
+        <section><h2>Style</h2>
+          <div class="tl-seg" role="group" aria-label="Style"><button type="button" data-style="telidon">Telidon</button><button type="button" data-style="mix">Les deux</button><button type="button" data-style="trip">Psychédélique</button></div>
+          <p class="tl-b-aide tl-seules">Les images changent toutes seules.</p>
+          <details class="tl-menu"><summary>Choisir mes décors</summary><p class="tl-b-aide tl-regle"></p><div class="tl-tuiles"></div><div class="tl-effets"></div></details></section>
+        <section><h2>Musique</h2>
+          <div class="tl-b-row"><button class="btn" data-tl="groove" aria-pressed="false">Groove d’essai</button><button class="btn tl-mic" data-tl="micro" aria-pressed="false">Micro</button></div>
+          <span class="tl-ecoute"><span class="tl-niveau" aria-hidden="true"><i></i></span><span class="tl-lu">Silence</span></span></section>
+      <details class="tl-reglages-d"><summary>Plus de réglages</summary>
+      <section class="tl-reglages">
+        <div>
+          <h2>L’image</h2>
+          <label><input type="checkbox" data-k="doux"> Doux pour les yeux (moins de clignotements)</label>
+          <label class="tl-sens">Couleurs <select data-k="amb">${Object.entries(NOMS_AMB).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label>
+          <label class="tl-sens">Mouvement <select data-k="mouv">${Object.entries(MOUVEMENTS).map(([k, n]) => `<option value="${k}">${k === 'auto' ? 'Selon le décor' : n}</option>`).join('')}</select></label>
+          <button class="btn tl-quant" data-tl="quant" aria-pressed="false">⚛ Mots quantiques</button>
           <button class="btn" data-tl="fenetre">Sur le projecteur (2e écran)</button>
         </div>
-      </div>
-      <details class="panel tl-reglages-d tl-cache"><summary>Réglages</summary>
-      <section class="tl-reglages">
         <div>
           <h2>Ce qu’il écoute</h2>
           <label><input type="checkbox" data-k="app"> Le son de Diapason (cet onglet et les autres)</label>
@@ -293,7 +300,7 @@ export default {
           <button class="btn" data-tl="effacer">Effacer les formes des notes</button>
           <p class="muted tl-note">En plein écran : touche l’écran pour les boutons. Échap pour sortir, C pour ajuster les 4 coins (projeter sur un mur, une boîte), Espace pour une nouvelle image, M pour le pattern suivant, R pour recentrer. « Sur le projecteur » ouvre l’écran seul dans sa fenêtre : glisse-la sur le 2e écran et touche l’image.</p>
         </div>
-      </section></details>
+      </section></details></div></div>
       <div class="tl-proj" hidden>
         <canvas width="${W * 5}" height="${H * 5}"></canvas>
         ${[0, 1, 2, 3].map((i) => `<span class="tl-coin" data-i="${i}" aria-hidden="true"></span>`).join('')}
@@ -303,39 +310,30 @@ export default {
     const ecran = $('.tl-ecran canvas'), ctx = ecran.getContext('2d');
     // 🌀 Le rendu psychédélique : une deuxième toile (WebGL) qui prend l'écran Telidon et le replie, le réinjecte, le fait tourner.
     let trip = null;
-    const RENDU_AIDE = { telidon: 'L’écran tel quel : gros pixels, 16 couleurs, comme en 1981.', trip: 'Le même écran, passé dans la carte graphique : tunnels de traînées, fractales, spirale sans fin, liquide. Avec « Ton image », tu y entres aussi. La basse pousse tout.' };
-    function rendu(r) {
-      if (r === 'trip' && !trip) { trip = creerTrip(ecran); if (!trip) { toast('Cet appareil ne permet pas le rendu psychédélique (WebGL).'); r = 'telidon'; } else { ecran.after(trip.canvas); trip.choisir(etat.effet || 'auto'); } }
-      etat.rendu = r; garder();
-      ecran.hidden = r === 'trip'; if (trip) trip.canvas.hidden = r !== 'trip';
-      el.querySelectorAll('[data-rendu]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.rendu === r));
-      const a = el.querySelector('.tl-rendu-aide'); if (a) a.textContent = RENDU_AIDE[r]; const row = el.querySelector('.tl-trip-row'); if (row) row.hidden = r !== 'trip';
+function rendu(r) {
+      if (r === 'trip' && !trip) { trip = creerTrip(ecran); if (!trip) { if (!sansTrip) toast('Cet appareil ne permet pas le rendu psychédélique (WebGL).'); sansTrip = true; r = 'telidon'; } else ecran.after(trip.canvas); }
+      etat.rendu = r; ecran.hidden = r === 'trip'; if (trip) { trip.canvas.hidden = r !== 'trip'; trip.choisir(FX[conte.fx]); }
     }
+    let sansTrip = false;
     const img = ctx.createImageData(W, H);
     const fb = new Uint8Array(W * H);
     const vue = new Uint8Array(W * H);
     const src = new Uint8Array(W * H); // le dessin + les formes vivantes, avant le mouvement
     const M = { t: 0, x: 0, y: 0, courant: CYCLE[0], depuis: performance.now(), rotVu: 0, battus: 0, glitch: new Float32Array(H), ligne: new Int16Array(Math.max(W, H)), col: new Int16Array(W) };
-    const nomMouvEl = el.querySelector('.tl-mouv-nom');
-    function nomMouv() { if (nomMouvEl) nomMouvEl.textContent = etat.mouv === 'auto' ? `Tout seul · ${MOUVEMENTS[M.courant]}` : MOUVEMENTS[etat.mouv] || ''; }
     function patternSuivant() {
       if (etat.mouv === 'auto') { const C = etat.doux ? CYCLE.filter((x) => x !== 'glitch') : CYCLE; M.courant = C[(C.indexOf(M.courant) + 1) % C.length]; }
       else { etat.mouv = CYCLE[(CYCLE.indexOf(etat.mouv) + 1) % CYCLE.length]; garder(); const s = el.querySelector('[data-k=mouv]'); if (s) s.value = etat.mouv; }
-      M.depuis = performance.now(); M.battus = 0; nomMouv();
+      M.depuis = performance.now(); M.battus = 0;
     }
-    nomMouv();
 
     // Les réglages.
     el.querySelectorAll('[data-k]').forEach((i) => { const k = i.dataset.k; if (i.type === 'checkbox') i.checked = !!etat[k]; else i.value = etat[k]; });
     el.addEventListener('change', (e) => {
-      if (e.target.matches('[data-cam-id]')) { store.set('telidonCamId', e.target.value); if (cam.on) { camera(false).then(() => camera(true)); } toast(e.target.value ? `Caméra : ${e.target.selectedOptions[0].textContent}` : 'Caméra : celle de l’ordi.'); return; }
+      if (e.target.matches('[data-cam-id]')) { choisirCamera(e.target.value); return; }
       const i = e.target.closest('[data-k]'); if (!i) return; const k = i.dataset.k;
       etat[k] = i.type === 'checkbox' ? i.checked : i.type === 'range' ? +i.value : i.value; garder();
-      if (k === 'scene') { if (etat.scene === 'atelier' && !dessin) toast('Ouvre d’abord un dessin enregistré dans l’Atelier Telidon (.json).'); conte.i = 0; conte.t = 0; retracer(); eclair = 10; toast(etat.scene === 'conte' ? '📖 Le conte commence : un décor et une ambiance par chapitre. La page tourne avec la musique.' : `Scène : ${(SCENES[etat.scene] || ['Mon dessin de l’Atelier'])[0]}. Elle se dessine en 2 secondes, puis bouge avec la musique.`); }
       if (k === 'app') brancherApp();
-      if (k === 'mouv') { M.depuis = performance.now(); nomMouv(); }
-      if (k === 'scene') majSuiv();
-      if (k === 'effet') trip?.choisir(etat.effet);
+      if (k === 'mouv') { M.depuis = performance.now(); if (etat.mouv === 'auto') M.courant = chap().mouv; }
       if (k === 'amb') { surprise.t = 0; toast(`Ambiance : ${NOMS_AMB[etat.amb] || etat.amb}.`); }
     });
     el.querySelector('.tl-reglages input[type=range]').addEventListener('input', (e) => { etat.sens = +e.target.value; garder(); });
@@ -398,34 +396,63 @@ export default {
     const MW = 160, MH = 120; // le miroir : l'image en 160 × 120, chaque point devient 2 × 2 sur l'écran Telidon
     const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v / 16 - 0.5) * 56);
     const cam = { on: false, flux: null, video: null, cv: null, cx: null, avant: null, trace: new Float32Array(CW * CH), niv: 0, dern: 0, forme: 0, geste: 0, teinte: 4 };
-    const CAM_AIDE = { off: 'La caméra est éteinte.', mouv: 'Tes mouvements : là où tu bouges, des formes éclatent, ta silhouette laisse une trace de couleur, et un grand geste tourne la page. Ton image ne s’affiche pas.', image: 'Ton image : tu apparais en Telidon (16 couleurs, gros pixels). « ✂️ Me détourer » : seulement toi, devant le décor.' };
+cam.choix = 'non'; cam.essai = 0;
+    const camLabel = () => cam.flux?.getVideoTracks()[0]?.label || '';
+    const estKinect = () => cam.choix === 'kinect' || KINECT.test(camLabel());
     function majCam() {
-      const mode = cam.on ? (etat.miroir ? 'image' : 'mouv') : 'off';
-      el.querySelectorAll('[data-cam]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cam === mode));
-      const a = el.querySelector('.tl-cam-aide'); if (a) a.textContent = CAM_AIDE[mode];
+      const s = $('.tl-cam-suite'); s.hidden = cam.choix === 'non'; $('.tl-kinect').hidden = !(cam.choix !== 'non' && estKinect());
+      el.querySelectorAll('[data-cam]').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.cam === 'image') === !!etat.miroir));
     }
-    // La liste des caméras : celle du Mac, une caméra USB, ou une caméra virtuelle (OBS, TouchDesigner… : c'est par là
-    // que l'image d'une Kinect peut entrer). Les noms n'apparaissent qu'après la première autorisation.
+    const etatKinect = (texte, aide) => { $('.tl-k-etat').textContent = texte; $('.tl-kinect details').open = !!aide; };
+    // La liste : aucune, celle de l'ordi, la Kinect (reçue par la caméra virtuelle d'OBS), puis les autres caméras branchées.
     async function listerCameras() {
-      const sel = el.querySelector('[data-cam-id]'); if (!sel || !navigator.mediaDevices?.enumerateDevices) return;
-      const L = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
-      const cur = store.get('telidonCamId', '');
-      sel.innerHTML = `<option value="">Celle de l’ordi (par défaut)</option>${L.map((d, i) => `<option value="${d.deviceId}" ${d.deviceId === cur ? 'selected' : ''}>${(d.label || `Caméra ${i + 1}`).replace(/[<>&"]/g, '')}${/kinect|virtual|obs|syphon|touch/i.test(d.label) ? ' ✦' : ''}</option>`).join('')}`;
+      const sel = $('[data-cam-id]'); if (!sel || !navigator.mediaDevices?.enumerateDevices) return [];
+      const L = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput' && d.label);
+      const autres = L.filter((d) => !KINECT.test(d.label));
+      sel.innerHTML = '<option value="non">Aucune</option><option value="">Caméra de l’ordi</option><option value="kinect">Kinect</option>'; if (autres.length > 1) for (const d of autres) sel.add(new Option(d.label, d.deviceId));
+      if (cam.choix && ![...sel.options].some((o) => o.value === cam.choix)) sel.add(new Option(camLabel() || 'Autre caméra', cam.choix));
+      sel.value = cam.choix; return L;
     }
-    async function camera(on) {
-      const b = null;
-      if (!on) { cam.on = false; cam.flux?.getTracks().forEach((t) => t.stop()); cam.flux = null; cam.trace.fill(0); cam.niv = 0; cam.img = null; if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = '🎥 Ma caméra'; } majMiroirBtn(); return; }
-      const camId = store.get('telidonCamId', '');
-      try { cam.flux = await navigator.mediaDevices.getUserMedia({ video: camId ? { deviceId: { exact: camId }, width: 320, height: 240 } : { width: 320, height: 240, facingMode: 'user' }, audio: false }); }
-      catch { toast(/iPhone|iPad/.test(navigator.userAgent) ? 'Caméra refusée : Réglages › Safari › Caméra › Autoriser, puis recharge.' : 'Caméra refusée : autorise-la dans la barre d’adresse (le petit cadenas), puis réessaie.'); return; }
-      listerCameras();
+    const ouvrirFlux = (id) => navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, width: 320, height: 240 } : { width: 320, height: 240, facingMode: 'user' }, audio: false });
+    function fermerCam() { cam.on = false; cam.flux?.getTracks().forEach((x) => x.stop()); cam.flux = null; cam.trace.fill(0); cam.niv = 0; cam.img = null; cam.plaque = null; cam.masque = null; }
+    // « Démarrer la Kinect » : le lien kinectflip:// ouvre TouchDesigner et OBS sur le Mac. Pendant ce temps, on réessaie
+    // toutes les 5 secondes, pendant 90 secondes, jusqu'à ce qu'une image arrive.
+    let attente = 0;
+    function attendreKinect() {
+      clearInterval(attente); const fin = Date.now() + 90000; etatKinect('Je démarre la Kinect…');
+      attente = setInterval(async () => {
+        if (cam.choix !== 'kinect') { clearInterval(attente); return; }
+        if (cam.on && !cam.noir && performance.now() - cam.debut > 3500) { clearInterval(attente); etatKinect('Kinect branchée'); return; }
+        if (Date.now() > fin) { clearInterval(attente); etatKinect('La Kinect n’a pas démarré', true); return; }
+        if (!cam.on) { await choisirCamera('kinect'); if (!cam.on && cam.choix === 'kinect') etatKinect('Je démarre la Kinect…'); }
+      }, 5000);
+    }
+    async function choisirCamera(v) {
+      const essai = ++cam.essai; fermerCam(); cam.choix = v; if (v === 'kinect') etatKinect('Je cherche la Kinect…'); majMiroirBtn(); if (v === 'non') return;
+      let flux = null;
+      try {
+        if (v === 'kinect') {
+          let L = await listerCameras();
+          if (!L.length) { (await ouvrirFlux('')).getTracks().forEach((x) => x.stop()); L = await listerCameras(); } // les noms n'apparaissent qu'après l'autorisation
+          const k = L.find((d) => /kinect/i.test(d.label)) || L.find((d) => /obs/i.test(d.label)) || L.find((d) => KINECT.test(d.label));
+          if (essai !== cam.essai) return;
+          if (!k) { etatKinect('Kinect introuvable', true); return; }
+          flux = await ouvrirFlux(k.deviceId);
+        } else flux = await ouvrirFlux(v);
+      } catch (e) {
+        if (essai !== cam.essai) return;
+        const refus = e?.name === 'NotAllowedError'; if (v === 'kinect' && !refus) { etatKinect('La Kinect ne répond pas', true); return; }
+        cam.choix = 'non'; $('[data-cam-id]').value = 'non'; majMiroirBtn();
+        toast(!refus ? 'Cette caméra ne répond pas. Est-elle ouverte dans un autre logiciel?' : /iPhone|iPad/.test(navigator.userAgent) ? 'Caméra refusée : Réglages › Safari › Caméra › Autoriser, puis recharge.' : 'Caméra refusée : autorise-la dans la barre d’adresse (le petit cadenas), puis réessaie.'); return;
+      }
+      if (essai !== cam.essai) { flux.getTracks().forEach((x) => x.stop()); return; } // on a changé d'idée entre-temps
+      cam.flux = flux; flux.getVideoTracks()[0].onended = () => { if (cam.flux !== flux) return; fermerCam(); if (estKinect() || v === 'kinect') etatKinect('L’image s’est arrêtée', true); majMiroirBtn(); };
       cam.video ||= Object.assign(document.createElement('video'), { muted: true, playsInline: true });
-      cam.video.srcObject = cam.flux; try { await cam.video.play(); } catch { /* elle démarrera */ }
+      cam.video.srcObject = flux; try { await cam.video.play(); } catch { /* elle démarrera */ }
+      if (essai !== cam.essai) return;
       cam.cv ||= Object.assign(document.createElement('canvas'), { width: CW, height: CH }); cam.cx ||= cam.cv.getContext('2d', { willReadFrequently: true });
-      cam.avant = null; cam.on = true; cam.vu = true; cam.img = null;
-      if (b) { b.setAttribute('aria-pressed', 'true'); b.textContent = '■ Caméra'; }
-      majMiroirBtn();
-      toast(etat.miroir ? '🪞 Te voilà en Telidon. Les couleurs tournent avec la musique. (Rien n’est enregistré ni envoyé.)' : '🎥 Bouge devant l’ordi : l’image te suit. (Rien n’est enregistré ni envoyé.)');
+      cam.avant = null; cam.on = true; cam.vu = true; cam.img = null; cam.debut = performance.now(); cam.noir = false;
+      if (estKinect()) etatKinect('Kinect branchée'); listerCameras(); majMiroirBtn();
     }
     function camTic(now) {
       if (!cam.on || now - cam.dern < 50 || cam.video.readyState < 2) { if (!cam.on) return; for (let i = 0; i < cam.trace.length; i++) cam.trace[i] *= 0.9; return; }
@@ -441,15 +468,17 @@ export default {
         if (m) { n++; sx += i % CW; sy += (i / CW) | 0; }
       }
       cam.avant = g;
+      if (!cam.noir && estKinect() && now - cam.debut > 3000 && now - cam.debut < 60000) { let s = 0; for (let i = 0; i < g.length; i += 16) s += g[i]; if (s / (g.length / 16) < 4) { cam.noir = true; etatKinect('L’image est toute noire', true); } }
+      else if (cam.noir) { let s = 0; for (let i = 0; i < g.length; i += 16) s += g[i]; if (s / (g.length / 16) > 8) { cam.noir = false; etatKinect('Kinect branchée'); } }
       if (etat.miroir) miroirCapte();
       const part = n / g.length; cam.niv = cam.niv * 0.6 + Math.min(1, part * 6) * 0.4;
       if (part > 0.015 && now - cam.forme > 160) { cam.forme = now; const cx = sx / n / CW; poser(40 + Math.round(cx * 44), Math.min(1, 0.25 + part * 5)); }
-      if (part > 0.28 && now - cam.geste > 2500) { cam.geste = now; if (conteActif()) chapitre(now); else patternSuivant(); S.rot++; }
+      if (part > 0.28 && now - cam.geste > 2500) { cam.geste = now; if (bouge()) chapitre(now); S.rot++; }
       if (now % 900 < 60) cam.teinte = 4 + ((cam.teinte - 3) % 12);
     }
     function majMiroirBtn() {
       const on = cam.on && etat.miroir; majCam();
-      const d = el.querySelector('[data-tl=detour]'); if (d) { d.hidden = !on; d.textContent = cam.plaque ? '✂️ Refaire le détourage' : '✂️ Me détourer'; }
+      const d = el.querySelector('[data-tl=detour]'); if (d) { d.hidden = !on; d.textContent = cam.plaque ? 'Refaire : enlever le fond' : 'Enlever le fond derrière moi'; }
       if (!on) { cam.plaque = null; cam.masque = null; if (conte.parMiroir) { conte.parMiroir = false; retracer(); } }
     }
     // Le miroir : chaque point de la caméra prend la plus proche des 16 couleurs de la palette, avec une trame
@@ -475,30 +504,56 @@ export default {
     }
     async function detourer() {
       if (!cam.on || !etat.miroir) return;
-      for (const n of ['3', '2', '1']) { toast(`✂️ Sors du cadre… ${n}`); await new Promise((r) => setTimeout(r, 1000)); }
+      for (const n of ['3', '2', '1']) { toast(`Sors du cadre… ${n}`); await new Promise((r) => setTimeout(r, 1000)); }
       const somme = new Float32Array(MW * MH * 3); let k = 0;
       for (let f = 0; f < 10; f++) { await new Promise((r) => setTimeout(r, 70)); const d = cam.rgb; if (!d) continue; for (let i = 0; i < MW * MH; i++) { somme[i * 3] += d[i * 4]; somme[i * 3 + 1] += d[i * 4 + 1]; somme[i * 3 + 2] += d[i * 4 + 2]; } k++; }
       if (!k) { toast('La caméra ne répond pas : réessaie.'); return; }
       for (let i = 0; i < somme.length; i++) somme[i] /= k;
       cam.plaque = somme; if (!conteActif()) { conte.parMiroir = true; conte.i = 0; conte.t = 0; } retracer(); eclair = 10; majMiroirBtn();
-      toast('✂️ C’est bon : reviens dans le cadre ! Le conte commence : un décor et une ambiance par chapitre.');
+      toast('C’est bon : reviens dans le cadre!');
     }
     // 📖 Le conte : un chapitre = un décor + une ambiance (couleurs) + un mouvement. On tourne la page toutes les
     // 12 basses fortes, ou au bout de 28 secondes, ou d'un grand geste devant la caméra, ou avec « Chapitre suivant ».
-    const conte = { i: 0, rot: 0, t: 0, parMiroir: false };
-    const conteActif = () => etat.scene === 'conte' || conte.parMiroir;
-    const chap = () => CHAPITRES[conte.i % CHAPITRES.length];
-    function annoncer() { const b = el.querySelector('.tl-chap'); if (!b) return; b.textContent = `📖 ${conte.i % CHAPITRES.length + 1}/${CHAPITRES.length} · ${chap().nom}`; b.classList.remove('vu'); void b.offsetWidth; b.classList.add('vu'); }
+    const conte = { i: 0, fx: 0, rot: 0, t: 0, parMiroir: false };
+    const conteActif = () => true; // l'écran simplifié : les décors se suivent toujours; « Garder celle-ci » les arrête
+const chap = () => (conte.i === MIEN && dessin ? { nom: 'Mon dessin de l’Atelier', scene: () => dessin.cmds, amb: 'jour', mouv: 'vague' } : DECORS[conte.i] || DECORS[0]);
+    const permis = () => etat.decors.filter((i) => i < MIEN || (i === MIEN && dessin));
+    const bassin = (L, n) => (L.length ? L : [...Array(n).keys()]);
+    const apres = (L, x) => L[(L.indexOf(x) + 1) % L.length];
+    // Est-ce que l'image va changer toute seule?
+    const bouge = () => !etat.garde && (etat.style === 'mix' || permis().length !== 1 || (etat.style === 'trip' && etat.effets.length !== 1));
+    function annoncer() { const n = chap().nom + (etat.rendu === 'trip' ? ` · ${EFFETS[FX[conte.fx]]}` : ''); $('.tl-nom').innerHTML = `<b>${n}</b>${bouge() ? 'Une autre arrive bientôt.' : 'Elle reste à l’écran.'}`; $('.tl-seules').hidden = !bouge(); }
     function chapitre(now = performance.now(), avance = true) {
-      if (avance) conte.i = (conte.i + 1) % CHAPITRES.length;
+      if (avance) { conte.i = apres(bassin(permis(), CHAPITRES.length), conte.i); conte.fx = apres(bassin(etat.effets, FX.length), conte.fx); }
+      rendu(etat.style === 'trip' || (etat.style === 'mix' && avance && etat.rendu !== 'trip') || (etat.style === 'mix' && !avance && etat.rendu === 'trip') ? 'trip' : 'telidon');
       conte.rot = S.rot; conte.t = now; retracer(); eclair = 10;
-      if (etat.mouv === 'auto') { M.courant = chap().mouv; M.depuis = now; M.battus = 0; nomMouv(); }
+      if (etat.mouv === 'auto') { M.courant = chap().mouv; M.depuis = now; M.battus = 0; }
       annoncer();
     }
+    // Le menu des décors : rien de choisi, ils passent tous; un seul, il reste; plusieurs, à tour de rôle.
+    function majMenu() {
+      const n = permis().length; $('.tl-regle').textContent = n === 0 ? 'Rien de choisi : ils passent tous.' : n === 1 ? 'Un seul choisi : il reste.' : `${n} choisis : ils passent à tour de rôle.`;
+      el.querySelectorAll('[data-decor]').forEach((b) => b.setAttribute('aria-pressed', etat.decors.includes(+b.dataset.decor)));
+      el.querySelectorAll('[data-fx]').forEach((b) => b.setAttribute('aria-pressed', etat.effets.includes(+b.dataset.fx)));
+      el.querySelectorAll('[data-style]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.style === etat.style));
+      $('.tl-effets').hidden = etat.style === 'telidon'; $('[data-tl=garder]').setAttribute('aria-pressed', etat.garde); annoncer();
+    }
+    function tuiles() {
+      const boite = $('.tl-tuiles'); boite.textContent = '';
+      [...COURTS, ...(dessin ? ['Mon dessin'] : [])].forEach((nom, i) => {
+        const b = document.createElement('button'), cv = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = cv.getContext('2d'), im = x.createImageData(W, H);
+        const d = i === MIEN ? { scene: () => dessin.cmds, amb: 'jour' } : DECORS[i], P = (AMBIANCES[d.amb] || AMBIANCES.jour)(i === MIEN && dessin.pal ? dessin.pal : PAL0);
+        for (const c of d.scene().filter((q) => q.t !== 'wait')) { const px = raster(c, W, H, (s, cols) => texte(s, cols)), q = P[c.c] || P[0]; for (let k = 0; k < px.length; k += 2) { const o = (px[k + 1] * W + px[k]) * 4; for (let z = 0; z < 3; z++) im.data[o + z] = q[z] * 255 / 7; im.data[o + 3] = 255; } }
+        x.putImageData(im, 0, 0); b.type = 'button'; b.dataset.decor = i; b.append(cv, nom); boite.append(b);
+      });
+      $('.tl-effets').innerHTML = FX.map((k, i) => `<button type="button" data-fx="${i}">${EFFETS[k]}</button>`).join(''); majMenu();
+    }
+    $('.tl-menu').addEventListener('toggle', () => { if ($('.tl-menu').open && !$('.tl-tuiles').children.length) tuiles(); });
+    const bascule = (L, i) => { const k = L.indexOf(i); if (k < 0) L.push(i); else L.splice(k, 1); L.sort((a, b) => a - b); return k < 0; };
     function conteTic(now) {
       if (!conteActif()) return;
       if (!conte.t) { chapitre(now, false); return; }
-      if (S.rot - conte.rot >= 12 || now - conte.t > 28000) chapitre(now);
+      if (bouge() && (S.rot - conte.rot >= 12 || now - conte.t > 28000)) chapitre(now);
     }
     function miroirPeindre() {
       if (!etat.miroir || !cam.on || !cam.img) return false;
@@ -530,7 +585,6 @@ export default {
     let parts = [], partNee = 0, partRot = 0;
     const COUL_AUTRE = 13; // les notes et les mots de l'autre : la mûre (Frog), toujours la même couleur
     function majQuantBtn() { const b = el.querySelector('[data-tl=quant]'); if (b) { b.setAttribute('aria-pressed', !!etat.quant); b.textContent = etat.quant ? '■ Mots quantiques' : '⚛ Mots quantiques'; } }
-    function majSuiv() { const l = el.querySelector('.tl-suiv-l'); if (l) l.textContent = conteActif() ? 'Chapitre suivant' : 'Nouvelle image'; }
     function placer(s) { const cols = s.length > 14 ? 40 : 24; const w = Math.min(0.9, s.length / cols); return { cols, x: 0.05 + hasard() * Math.max(0.01, 0.9 - w), y: 0.1 + hasard() * 0.5 }; }
     function quantTic(now) {
       if (!etat.quant) return;
@@ -564,7 +618,7 @@ export default {
     let plan = [], k = 0, fait = 0, horloge = 0, debut = 0, pause = 0;
     let eclair = 1; // une scène qu'on vient de choisir se dessine vite, pour qu'on voie tout de suite ce qui a changé
     let notes = [];
-    const scene = () => (conteActif() ? chap().scene() : etat.scene === 'atelier' && dessin ? dessin.cmds : (SCENES[etat.scene] || SCENES.paysage)[1]());
+    const scene = () => chap().scene();
     // L'ambiance : fixe (choisie), selon la scène (le conte donne la sienne), ou 🎲 surprise (une autre toutes les 6 basses fortes ou 9 s).
     const surprise = { amb: 'neon', rot: 0, t: 0 };
     const ambActuelle = () => {
@@ -572,7 +626,7 @@ export default {
       if (etat.amb && etat.amb !== 'auto') return etat.amb;
       return conteActif() ? chap().amb : 'jour';
     };
-    const palette = () => { const base = !conteActif() && etat.scene === 'atelier' && dessin?.pal ? dessin.pal : PAL0; return (AMBIANCES[ambActuelle()] || AMBIANCES.jour)(base); };
+    const palette = () => { const base = conte.i === MIEN && dessin?.pal ? dessin.pal : PAL0; return (AMBIANCES[ambActuelle()] || AMBIANCES.jour)(base); };
     function retracer() {
       plan = scene().filter((x) => x.t !== 'wait').map((x) => { const px = raster(x, W, H, (s, cols) => texte(s, cols)); return { c: x.c, px, d: Math.max(60, (px.length / 2 / 28800) * 1000) }; });
       k = 0; fait = 0; debut = horloge; pause = 0; fb.fill(0);
@@ -676,25 +730,27 @@ export default {
       if (now - dernierTexte > 120) { dernierTexte = now; barre.style.width = `${Math.round(S.lvl * 100)}%`; lu.textContent = S.lvl > 0.02 ? `Volume ${Math.round(S.lvl * 100)} %` : 'Silence'; }
       raf = requestAnimationFrame(image);
     }
-    retracer(); eclair = 10; majQuantBtn(); majCam(); majSuiv(); // la première image apparaît tout de suite (pas d'écran noir à l'arrivée) if (etat.rendu === 'trip') rendu('trip');
+    if (permis().length) conte.i = permis()[0]; if (etat.effets.length) conte.fx = etat.effets[0];
+    etat.rendu = etat.style === 'trip' ? 'trip' : 'telidon'; chapitre(performance.now(), false); majQuantBtn(); majCam(); majMenu(); listerCameras(); // la première image apparaît tout de suite (pas d'écran noir à l'arrivée)
     raf = requestAnimationFrame(image);
 
     // ---------- Les boutons ----------
     el.addEventListener('click', (e) => {
-      const rd = e.target.closest('[data-rendu]')?.dataset.rendu; if (rd) { rendu(rd); return; }
-      if (e.target.closest('[data-cam-id]')) { listerCameras(); return; }
+      if (e.target.closest('[data-tl=kinect]')) { attendreKinect(); return; } // le lien fait son travail tout seul
+      const st = e.target.closest('[data-style]')?.dataset.style; if (st) { etat.style = st; etat.rendu = st === 'telidon' ? 'telidon' : 'trip'; garder(); chapitre(performance.now(), false); majMenu(); return; }
+      const dc = e.target.closest('[data-decor]'); if (dc) { const i = +dc.dataset.decor; const mis = bascule(etat.decors, i); garder(); if (mis) { conte.i = i; chapitre(performance.now(), false); } majMenu(); return; }
+      const fx = e.target.closest('[data-fx]'); if (fx) { const i = +fx.dataset.fx; const mis = bascule(etat.effets, i); garder(); if (mis) { conte.fx = i; etat.rendu = 'trip'; chapitre(performance.now(), false); } majMenu(); return; }
       const cm = e.target.closest('[data-cam]')?.dataset.cam;
-      if (cm) { if (cm === 'off') camera(false); else { etat.miroir = cm === 'image'; garder(); if (cam.on) { majMiroirBtn(); } else camera(true); } return; }
+      if (cm) { etat.miroir = cm === 'image'; garder(); majMiroirBtn(); return; }
       const b = e.target.closest('[data-tl]'); if (!b) return;
       const a = b.dataset.tl;
       if (a === 'retracer') retracer();
       else if (a === 'mouv') patternSuivant();
       else if (a === 'effacer') notes = [];
       else if (a === 'detour') detourer();
-      else if (a === 'effet-suiv') { trip?.suivant(); toast(`🌀 ${trip?.nom || ''}`); }
+      else if (a === 'garder') { etat.garde = !etat.garde; conte.t = performance.now(); conte.rot = S.rot; majMenu(); }
       else if (a === 'quant') { etat.quant = !etat.quant; garder(); majQuantBtn(); if (etat.quant) { partNee = 0; toast('⚛ Des mots vont naître, indécis. Ils choisiront sur un temps fort de la musique.'); } else parts = []; }
-      else if (a === 'suivant') { if (conteActif()) chapitre(); else { retracer(); eclair = 10; } }
-      else if (a === 'chapitre') { if (conteActif()) chapitre(); else { etat.scene = 'conte'; garder(); const sel = el.querySelector('[data-k=scene]'); if (sel) sel.value = 'conte'; conte.i = 0; conte.t = 0; } }
+      else if (a === 'suivant') chapitre();
       else if (a === 'micro') { if (mic.active) stopMic(); else { etat.micro = true; garder(); el.querySelector('[data-k=micro]').checked = true; startMic(); } }
       else if (a === 'plein') ouvrir();
       else if (a === 'fenetre') { const w = window.open(location.href, 'telidon-projo', 'popup,width=1024,height=768'); if (!w) toast('Le navigateur a bloqué la fenêtre : autorisez les fenêtres surgissantes pour ce site.'); }
@@ -711,7 +767,7 @@ export default {
         const pal = (j.doc.pal || PAL0).slice(0, 16).map((q) => q.slice(0, 3).map((v) => Math.max(0, Math.min(7, v | 0))));
         const cmds = j.doc.cmds.filter((x) => x && typeof x.t === 'string' && Array.isArray(x.p || []));
         dessin = { pal, cmds }; store.set(CLE + '-dessin', dessin);
-        etat.scene = 'atelier'; garder(); el.querySelector('[data-k=scene]').value = 'atelier'; retracer();
+        etat.decors = [MIEN]; conte.i = MIEN; garder(); chapitre(performance.now(), false); tuiles();
         toast(`Dessin ouvert : ${cmds.length} instructions.`);
       } catch { toast('Ce fichier n’est pas un dessin de l’Atelier Telidon.'); }
     });
@@ -787,7 +843,7 @@ export default {
     });
 
     return () => {
-      cancelAnimationFrame(raf); fermer(); clearTimeout(PJ.t); arreterNous(); camera(false); removeEventListener('diapason:autre', surAutre);
+      cancelAnimationFrame(raf); fermer(); clearTimeout(PJ.t); arreterNous(); clearInterval(attente); cam.essai++; fermerCam(); removeEventListener('diapason:autre', surAutre);
       removeEventListener('keydown', touche, true); removeEventListener('resize', redim); document.removeEventListener('fullscreenchange', sortiePlein);
       offMic(); offPitch(); offNotes(); clearInterval(minBonjour); canalTelidon?.removeEventListener('message', recoit); if (groove) clearInterval(groove); document.body.classList.remove('tl-seul');
       try { pontSrc?.disconnect(anPont); } catch { /* rien */ }

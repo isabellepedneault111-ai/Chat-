@@ -60,6 +60,11 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.81', quand: '2026-12-29', titre: 'Telidon, en plus simple', items: [
+    ['🎥 La caméra d’abord', ['Telidon › <b>Caméra</b> : aucune, celle de l’ordi, ou la <b>Kinect</b>. Ses options apparaissent seulement quand elle est choisie, avec un bouton <b>Démarrer la Kinect</b> (sur le Mac où elle est installée).']],
+    ['🌀 Un seul style', ['<b>Telidon</b>, <b>Psychédélique</b> ou <b>Les deux</b>. Les images changent toutes seules. « Garder celle-ci » arrête le défilement; « Une autre » passe à la suivante.']],
+    ['🖼 Choisir mes décors', ['Dans un menu qui se déroule : un seul décor choisi reste à l’écran, plusieurs passent à tour de rôle. Même chose pour les effets psychédéliques. Le reste est rangé dans « Plus de réglages ».']],
+  ] },
   { v: '1.80', quand: '2026-12-29', titre: 'Choisir sa caméra', items: [
     ['🎥 Quelle caméra', ['Telidon › 🎥 Toi : un nouveau choix « Quelle caméra » : celle du Mac, une caméra USB, ou une <b>caméra virtuelle</b> (OBS, TouchDesigner…), marquée ✦. FLIP s’en souvient.']],
     ['🎮 Et la Kinect', ['Sur Mac, la Kinect v2 ne se branche pas toute seule. Le chemin : un logiciel qui la lit (TouchDesigner + FreenectTD) → une caméra virtuelle (OBS) → « Quelle caméra » dans Telidon. Les étapes sont dans « 🎮 Une Kinect? », sous le choix de caméra.']],
