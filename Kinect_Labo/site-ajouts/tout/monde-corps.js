@@ -57,7 +57,7 @@ export function mains(dt){
         vues.push({id:id+cote,corps:id,x,y,sw,cx,cy,pousse:etat.mode==='kinect'?poussee(p[i].x,p[i].y,ref):0,leve:y<coude[1]-sw*.1})}
     }
   }else if(etat.mode==='doigt'){
-    for(const [k,p] of pointeurs)vues.push({id:'p'+k,corps:'p',x:p.x,y:p.y,sw:Math.min(etat.W,etat.H)*.12,cx:etat.W/2,cy:etat.H*.45,appui:!!p.appui,pousse:p.appui?20:0,leve:!!p.appui});
+    for(const [k,p] of pointeurs)vues.push({id:'p'+k,corps:'p',x:p.x,y:p.y,sw:Math.min(etat.W,etat.H)*.13,cx:etat.W/2,cy:etat.H*.45,appui:!!p.appui,pousse:p.appui?20:0,leve:!!p.appui});
   }
   // lissage et vitesse
   const l=[];

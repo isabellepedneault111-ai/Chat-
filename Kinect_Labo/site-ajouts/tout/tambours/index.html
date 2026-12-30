@@ -5,7 +5,7 @@ html,body{margin:0;height:100%;background:#0b0a1c;overflow:hidden;font-family:Ou
 canvas{position:fixed;inset:0;width:100%;height:100%}
 #mot{position:fixed;left:50%;bottom:6vh;transform:translateX(-50%);font-size:clamp(20px,3vw,38px);font-weight:700;text-align:center;opacity:0;transition:opacity .6s;text-shadow:0 2px 14px #000;pointer-events:none;max-width:90vw}
 #mot.vu{opacity:.95}
-#outils{position:fixed;left:18px;bottom:18px;display:flex;gap:10px;transition:opacity .8s}
+#outils{position:fixed;right:18px;bottom:18px;display:flex;gap:10px;transition:opacity .8s}
 body.calme #outils{opacity:0}
 button{font:inherit;font-size:18px;font-weight:700;color:#fff4dc;background:#2b1645cc;border:2px solid #ffc75f;border-radius:30px;padding:10px 20px;cursor:pointer}
 #choixSeul{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#0b0a1cee;z-index:9;font-size:30px;font-weight:800}
@@ -75,13 +75,13 @@ function demo(){const now=ici(),m=Math.floor(now/BOUCLE),p=(now%BOUCLE)/TEMPS;de
   if(demo.fait?.size>400)demo.fait=new Set()}
 /* ===== Une image ===== */
 let av=0;function image(ms){requestAnimationFrame(image);const dt=Math.min(.05,(ms-av)/1000||.016);av=ms;temps+=dt;const W=etat.W,H=etat.H;
-  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b0a1c');g.addColorStop(.65,'#2b1645');g.addColorStop(1,'#5a2448');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.globalCompositeOperation='source-over';c.globalAlpha=1;const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b0a1c');g.addColorStop(.65,'#2b1645');g.addColorStop(1,'#5a2448');c.fillStyle=g;c.fillRect(0,0,W,H);
   if(pouls>.01){c.fillStyle=`rgba(255,199,95,${pouls*.18})`;c.fillRect(0,0,W,H);pouls*=Math.exp(-dt*6)}
   // le temps qui passe : un petit point qui bat
   const bat=(ici()%TEMPS)/TEMPS;c.fillStyle=`rgba(255,244,220,${.5*(1-bat)})`;c.beginPath();c.arc(W-36,36,8+10*(1-bat),0,7);c.fill();
   silhouette(c,'#ffd98a',.55,temps);
   let hs=[];if(etat.mode==='demo')demo();else if(etat.mode){hs=mains(dt);coups(hs,dt)}
-  if(etat.mode==='doigt'&&!joueurs.size){const j={cx:W/2,cy:H*.38,sw:Math.min(W,H)*.13,vu:temps};j.p=pads(j);joueurs.set('p',j)}
+  if(etat.mode==='doigt'&&!joueurs.size){const j={cx:W/2,cy:H*.45,sw:Math.min(W,H)*.13,vu:temps};j.p=pads(j);joueurs.set('p',j)}
   if(echo)rejouer();
   c.globalCompositeOperation='lighter';
   for(const [,j] of joueurs)for(const p of j.p||[]){p.lu??=0;const lu=(j.lus??={})[p.k]=Math.max(0,((j.lus[p.k]||0)-dt*3));const a=anneaux.find(x=>x.c===p.c&&x.t<.05&&Math.hypot(x.x-p.x,x.y-p.y)<5);if(a)j.lus[p.k]=1;
