@@ -1,7 +1,13 @@
 # Passation : Labo Kinect (30 décembre 2026, 15 h 40)
 
 Site en ligne : https://labo-kinect.netlify.app (projet Netlify « labo-kinect », id bcdb310b-b5b4-43a1-a42f-f60578b54f6a).
-Publié 4 fois aujourd'hui par Claude dans le canal principal (pas par Claude Code). Dernière publication vers 15 h 38.
+Publié 5 fois aujourd'hui par Claude dans le canal principal (pas par Claude Code). Dernière publication vers 15 h 47.
+
+## 0. Vérification du 30 déc., 15 h 45 (à la demande d'Isa)
+
+- Comparaison du déploiement de Claude Code (14 h 55, id 6b3561bd97341172cc7860b3) avec la version en ligne : **aucun fichier de Claude Code n'a été modifié ni supprimé**, sauf `tout/tout.js` (l'accueil). Les fichiers de `tout/table/` sont identiques.
+- « La table qui prend vie » (monde 8, `tout/table/`, Claude Code) avait été retirée de l'accueil par Claude Code le 30 déc. Elle est **remise sur l'accueil** (`ORDRE=[11,5,10,7,9,8,12,13,0,2,3,4]`).
+- Mon monde 13 (`tout/dessin/`) s'appelait aussi « La table qui dessine » : il est **renommé « Peindre dans les airs »** pour ne pas être confondu.
 
 ## 1. Où est le code
 
@@ -10,7 +16,7 @@ Publié 4 fois aujourd'hui par Claude dans le canal principal (pas par Claude Co
   - `tout/monde-corps.js` : les mains (Kinect, webcam, souris, démo) pour mes mondes; s'appuie sur `tout/profondeur.js` du site.
   - `tout/gravite/index.html` : Soleils, planètes et trous noirs, en 3D (three.js de `../renarde/lib/`).
   - `tout/tambours/index.html` : Les tambours dans les airs.
-  - `tout/dessin/index.html` : La table qui dessine.
+  - `tout/dessin/index.html` : Peindre dans les airs (anciennement « La table qui dessine », renommé).
   - `gravite.jpg`, `tambours.jpg`, `dessin.jpg` : images des portes (à la racine du site).
 - **`tout/tout.js` a été modifié directement sur Netlify** (pas de copie dans GitHub). La version en ligne est la bonne : la télécharger avant de la toucher.
 
