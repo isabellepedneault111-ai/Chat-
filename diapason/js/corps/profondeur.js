@@ -1,5 +1,5 @@
 import {esquisse,oublier} from './ombre.js';
-// Copies fidèles du labo Kinect (version du 2026-12-30, 4 h 43 UTC). Ne pas les modifier ici.
+// Copie fidèle du labo Kinect (enfants-montagnes, version du 2026-12-30, 5 h 06 UTC pour ombre.js). Ne pas la modifier ici.
 // Les corps vus en profondeur, pour les jeux du labo. Tout se passe dans cet ordinateur : aucune image n'est gardée ni envoyée.
 const B=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),R=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const lire=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},garder=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
