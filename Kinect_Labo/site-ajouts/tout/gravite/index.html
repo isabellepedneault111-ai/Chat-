@@ -20,7 +20,7 @@ const $=i=>document.getElementById(i),B=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),R
 const cv=$('ciel'),c=toile(cv);
 const dire=t=>mot($('mot'),t);
 /* ===== Les règles du ciel ===== */
-const G=5200,PLANETE=1.2,ETOILE=4,GEANTE=8; // seuils de masse
+const G=4e5,PLANETE=1.2,ETOILE=4,GEANTE=8; // seuils de masse
 const rayon=m=>m>=GEANTE?9+Math.sqrt(m)*5:4+Math.sqrt(m)*(m<PLANETE?7:9);
 const genre=m=>m>=GEANTE?'trou':m>=ETOILE?'geante':m>=PLANETE?'etoile':'planete';
 const NOM={planete:'Une planète',etoile:'Une étoile',geante:'Une géante rouge',trou:'Un trou noir!'};
@@ -84,15 +84,15 @@ let av=0;function image(ms){requestAnimationFrame(image);const dt=Math.min(.04,(
   // big bang au geste : deux mains du même corps qui s'écartent très vite
   if(hs.length>=2&&etat.mode!=='doigt'&&etat.mode!=='demo'){const [a,b]=hs,d=Math.hypot(a.x-b.x,a.y-b.y),s=((a.vx-b.vx)*(a.x-b.x)+(a.vy-b.vy)*(a.y-b.y))/(d||1)/a.sw;ecart=s>9&&a.corps===b.corps?ecart+dt:0;if(ecart>.08&&astres.length&&temps-(bigBang.t||0)>3){bigBang.t=temps;bigBang()}}
   // les astres s'attirent entre eux
-  const L=astres;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=b.x-a.x,dy=b.y-a.y,r2=dx*dx+dy*dy+400,r=Math.sqrt(r2),f=G*.9/r2/r;if(!a.main){a.vx+=dx*f*b.m*dt;a.vy+=dy*f*b.m*dt}if(!b.main){b.vx-=dx*f*a.m*dt;b.vy-=dy*f*a.m*dt}}
+  const L=astres;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=b.x-a.x,dy=b.y-a.y,r2=dx*dx+dy*dy+400,r=Math.sqrt(r2),f=G/r2/r;if(!a.main){a.vx+=dx*f*b.m*dt;a.vy+=dy*f*b.m*dt}if(!b.main){b.vx-=dx*f*a.m*dt;b.vy-=dy*f*a.m*dt}}
   for(const a of L)if(!a.main){a.x+=a.vx*dt;a.y+=a.vy*dt;const r=rayon(a.m);if(a.x<r&&a.vx<0||a.x>W-r&&a.vx>0)a.vx*=-.7;if(a.y<r&&a.vy<0||a.y>H-r&&a.vy>0)a.vy*=-.7;a.vx*=.999;a.vy*=.999}
   // collisions
   for(let i=0;i<astres.length;i++)for(let j=i+1;j<astres.length;j++){const a=astres[i],b=astres[j];if(!a||!b)continue;if(Math.hypot(a.x-b.x,a.y-b.y)<(rayon(a.m)+rayon(b.m))*.8){heurter(a,b);i=-1;break}}
   // la poussière
-  const att=astres.map(a=>[a.x,a.y,a.m*G,a.g==='trou'?rayon(a.m)*.9:0]);for(const h of hs)att.push([h.x,h.y,G*.18,0]);
+  const att=astres.map(a=>[a.x,a.y,a.m*G,a.g==='trou'?rayon(a.m)*.9:0]);for(const h of hs)att.push([h.x,h.y,G*.35,0]);
   c.globalCompositeOperation='lighter';const seaux=[[],[],[],[]];
-  for(let i=0;i<N;i++){let x=P[i*4],y=P[i*4+1],vx=P[i*4+2],vy=P[i*4+3];for(const [ax,ay,gm,ho] of att){const dx=ax-x,dy=ay-y,r2=dx*dx+dy*dy+90,r=Math.sqrt(r2);if(ho&&r<ho){semer(i,true);x=P[i*4];y=P[i*4+1];vx=vy=0;break}const f=gm/r2/r*dt;vx+=dx*f;vy+=dy*f}
-    const s=Math.hypot(vx,vy);if(s>900){vx*=900/s;vy*=900/s}vx*=.997;vy*=.997;x+=vx*dt;y+=vy*dt;if(x<-40||x>W+40||y<-40||y>H+40){semer(i,true);x=P[i*4];y=P[i*4+1];vx=P[i*4+2];vy=P[i*4+3]}
+  for(let i=0;i<N;i++){let x=P[i*4],y=P[i*4+1],vx=P[i*4+2],vy=P[i*4+3];for(const [ax,ay,gm,ho] of att){const dx=ax-x,dy=ay-y,r2=dx*dx+dy*dy+400,r=Math.sqrt(r2);if(ho&&r<ho){semer(i,true);x=P[i*4];y=P[i*4+1];vx=vy=0;break}const f=gm/r2/r*dt;vx+=dx*f;vy+=dy*f}
+    const s=Math.hypot(vx,vy);if(s>1100){vx*=1100/s;vy*=1100/s}vx*=.997;vy*=.997;x+=vx*dt;y+=vy*dt;if(x<-40||x>W+40||y<-40||y>H+40){semer(i,true);x=P[i*4];y=P[i*4+1];vx=P[i*4+2];vy=P[i*4+3]}
     P[i*4]=x;P[i*4+1]=y;P[i*4+2]=vx;P[i*4+3]=vy;seaux[s<60?0:s<160?1:s<340?2:3].push(x,y)}
   const coul=['#5b4a9e','#8fe3dc','#ffd98a','#ffffff'];for(let k=0;k<4;k++){c.fillStyle=coul[k];const l=seaux[k],z=k===3?2.2:1.6;for(let i=0;i<l.length;i+=2)c.fillRect(l[i],l[i+1],z,z)}
   // éclats des collisions
