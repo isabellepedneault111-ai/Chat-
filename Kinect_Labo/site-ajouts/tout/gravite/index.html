@@ -42,7 +42,7 @@ const N=matchMedia('(pointer:coarse)').matches?2500:6000,P=new Float32Array(N*3)
 function semer(i,loin){const u=R(-1,1),a=R(6.283),s=Math.sqrt(1-u*u),r=loin?R(55,75):R(5,65);P[i*3]=Math.cos(a)*s*r;P[i*3+1]=u*r*.6;P[i*3+2]=Math.sin(a)*s*r;const v=R(1,4);Vp[i*3]=-Math.sin(a)*v;Vp[i*3+1]=R(-.5,.5);Vp[i*3+2]=Math.cos(a)*v}
 for(let i=0;i<N;i++)semer(i);
 const gp=new THREE.BufferGeometry();gp.setAttribute('position',new THREE.BufferAttribute(P,3));gp.setAttribute('color',new THREE.BufferAttribute(C,3));
-const poussiere=new THREE.Points(gp,new THREE.PointsMaterial({size:.55,map:ROND,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(poussiere);
+const poussiere=new THREE.Points(gp,new THREE.PointsMaterial({size:.85,map:ROND,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(poussiere);
 /* ===== Les éclats des collisions ===== */
 const NE=3000,PE=new Float32Array(NE*3),VE=new Float32Array(NE*3),CE=new Float32Array(NE*3),TE=new Float32Array(NE);let ie=0;
 const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.BufferAttribute(PE,3));ge.setAttribute('color',new THREE.BufferAttribute(CE,3));
@@ -74,7 +74,7 @@ const DISQUE=(()=>{const k=document.createElement('canvas');k.width=k.height=256
 function habiller(a){if(a.o)scene.remove(a.o);const o=new THREE.Group();a.o=o;const r=rayon(a.m);
   if(a.g==='trou'){o.add(new THREE.Mesh(new THREE.SphereGeometry(1,40,24),new THREE.MeshBasicMaterial({color:'#000'})));const d=new THREE.Mesh(new THREE.PlaneGeometry(9,9),new THREE.MeshBasicMaterial({map:DISQUE,transparent:true,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));d.rotation.x=-1.25+R(-.3,.3);d.name='disque';o.add(d);
     const an=new THREE.Mesh(new THREE.TorusGeometry(1.12,.04,8,80),new THREE.MeshBasicMaterial({color:'#fff4dc',transparent:true,blending:THREE.AdditiveBlending}));an.name='anneau';o.add(an)}
-  else{o.add(new THREE.Mesh(new THREE.SphereGeometry(1,32,20),new THREE.MeshBasicMaterial({color:a.g==='planete'?'#9fe9e2':a.g==='etoile'?'#fff1c8':'#ffb48a'})));const s=new THREE.Sprite(new THREE.SpriteMaterial({map:GL[a.g],transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));s.scale.setScalar(a.g==='planete'?3.2:a.g==='etoile'?7:9);s.name='halo';o.add(s)}
+  else{o.add(new THREE.Mesh(new THREE.SphereGeometry(1,32,20),new THREE.MeshBasicMaterial({color:a.g==='planete'?'#9fe9e2':a.g==='etoile'?'#fff1c8':'#ffb48a'})));const s=new THREE.Sprite(new THREE.SpriteMaterial({map:GL[a.g],transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));s.scale.setScalar(a.g==='planete'?4.5:a.g==='etoile'?10:13);s.name='halo';o.add(s)}
   o.scale.setScalar(r);scene.add(o)}
 function nouvel(p,m=.15){const a={p:p.clone(),v:new V3(),m,g:genre(m),main:null,tour:R(6.28)};habiller(a);astres.push(a);voix(a);if(astres.length>12){const q=astres.filter(b=>!b.main).sort((u,v)=>u.m-v.m)[0];if(q)disperser(q,.6)}return a}
 function retirer(a){scene.remove(a.o);taire(a);astres=astres.filter(b=>b!==a)}
@@ -148,7 +148,7 @@ function image(ms){requestAnimationFrame(image);const dt=Math.min(.04,(ms-av)/10
   for(let i=0;i<N;i++){const k=i*3;let x=P[k],y=P[k+1],z=P[k+2],vx=Vp[k],vy=Vp[k+1],vz=Vp[k+2];
     for(const [ax,ay,az,gm,ho] of att){const dx=ax-x,dy=ay-y,dz=az-z,r2=dx*dx+dy*dy+dz*dz+1.5,r=Math.sqrt(r2);if(ho&&r<ho){semer(i,true);x=P[k];y=P[k+1];z=P[k+2];vx=Vp[k];vy=Vp[k+1];vz=Vp[k+2];mange++;break}const f=gm/r2/r*dt;vx+=dx*f;vy+=dy*f;vz+=dz*f}
     let s=Math.hypot(vx,vy,vz);if(s>110){vx*=110/s;vy*=110/s;vz*=110/s;s=110}vx*=.998;vy*=.998;vz*=.998;x+=vx*dt;y+=vy*dt;z+=vz*dt;if(x*x+y*y+z*z>90*90){semer(i,true);x=P[k];y=P[k+1];z=P[k+2];vx=Vp[k];vy=Vp[k+1];vz=Vp[k+2]}
-    P[k]=x;P[k+1]=y;P[k+2]=z;Vp[k]=vx;Vp[k+1]=vy;Vp[k+2]=vz;const q=B(s/40);C[k]=.36+.64*q;C[k+1]=.29+.6*q;C[k+2]=.62+.3*q*(1-q)+.2*(1-q)}
+    P[k]=x;P[k+1]=y;P[k+2]=z;Vp[k]=vx;Vp[k+1]=vy;Vp[k+2]=vz;const q=B(s/40);C[k]=.5+.5*q;C[k+1]=.45+.5*q;C[k+2]=.85+.15*q}
   if(mange)aspirer();
   gp.attributes.position.needsUpdate=gp.attributes.color.needsUpdate=true;
   for(let i=0;i<NE;i++){if(TE[i]<=0)continue;TE[i]-=dt;const k=i*3;VE[k]*=.985;VE[k+1]*=.985;VE[k+2]*=.985;PE[k]+=VE[k]*dt;PE[k+1]+=VE[k+1]*dt;PE[k+2]+=VE[k+2]*dt;if(TE[i]<.6){CE[k]*=.95;CE[k+1]*=.95;CE[k+2]*=.95}if(TE[i]<=0)PE[k+1]=1e4}
