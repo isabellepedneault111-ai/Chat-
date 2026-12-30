@@ -1,0 +1,127 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La gravité dans tes mains</title>
+<style>
+html,body{margin:0;height:100%;background:#05040f;overflow:hidden;font-family:Outfit,system-ui,sans-serif;color:#fff4dc;touch-action:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#mot{position:fixed;left:50%;bottom:6vh;transform:translateX(-50%);font-size:clamp(20px,3vw,38px);font-weight:700;text-align:center;opacity:0;transition:opacity .6s;text-shadow:0 2px 14px #000;pointer-events:none;max-width:90vw}
+#mot.vu{opacity:.95}
+#outils{position:fixed;left:18px;bottom:18px;display:flex;gap:10px;transition:opacity .8s}
+body.calme #outils{opacity:0}
+button{font:inherit;font-size:18px;font-weight:700;color:#fff4dc;background:#2b1645cc;border:2px solid #ffc75f;border-radius:30px;padding:10px 20px;cursor:pointer}
+#choixSeul{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#05040fee;z-index:9;font-size:30px;font-weight:800}
+#choixSeul div{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+#choixSeul button{font-size:24px;padding:18px 30px}
+</style></head><body>
+<canvas id="ciel"></canvas><div id="mot"></div>
+<div id="outils"><button id="jouer">Big bang</button><button id="effacer">Vider le ciel</button><button id="son">Couper le son</button></div>
+<script type="module">
+import {demarrer,mains,toile,son,silhouette,etat,mot,hote,tropPres} from '../monde-corps.js';
+const $=i=>document.getElementById(i),B=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),R=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const cv=$('ciel'),c=toile(cv);
+const dire=t=>mot($('mot'),t);
+/* ===== Les règles du ciel ===== */
+const G=5200,PLANETE=1.2,ETOILE=4,GEANTE=8; // seuils de masse
+const rayon=m=>m>=GEANTE?9+Math.sqrt(m)*5:4+Math.sqrt(m)*(m<PLANETE?7:9);
+const genre=m=>m>=GEANTE?'trou':m>=ETOILE?'geante':m>=PLANETE?'etoile':'planete';
+const NOM={planete:'Une planète',etoile:'Une étoile',geante:'Une géante rouge',trou:'Un trou noir!'};
+let astres=[],eclats=[],ondes=[],temps=0,dernierMot=0;
+const N=matchMedia('(pointer:coarse)').matches?1800:4200;
+const P=new Float32Array(N*4); // x,y,vx,vy
+function semer(i,bord){const W=etat.W,H=etat.H;if(bord){const s=R(4)|0;P[i*4]=s===0?0:s===1?W:R(W);P[i*4+1]=s===2?0:s===3?H:R(H)}else{P[i*4]=R(W);P[i*4+1]=R(H)}P[i*4+2]=R(-12,12);P[i*4+3]=R(-12,12)}
+for(let i=0;i<N;i++)semer(i);
+/* ===== Le son ===== */
+let A=null,drone=null;
+function sonPret(){if(A)return;A=son();const o=A.createOscillator(),o2=A.createOscillator(),g=A.createGain(),f=A.createBiquadFilter();o.type='sawtooth';o2.type='sine';f.type='lowpass';f.frequency.value=300;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g).connect(A.maitre);o.start();o2.start();drone={o,o2,g,f}}
+function boum(force=1,grave=1){if(!A)return;const t=A.currentTime,o=A.createOscillator(),g=A.createGain();o.frequency.setValueAtTime(140/grave,t);o.frequency.exponentialRampToValueAtTime(30/grave,t+.8);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55*B(force,.15,1),t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);o.connect(g).connect(A.maitre);o.start(t);o.stop(t+1.5);
+  const n=A.createBufferSource(),b=A.createBuffer(1,A.sampleRate*.6,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3;n.buffer=b;const f=A.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const gn=A.createGain();gn.gain.value=.35*B(force,.1,1);n.connect(f).connect(gn).connect(A.maitre);n.start(t)}
+function cloche(m){if(!A)return;const t=A.currentTime,o=A.createOscillator(),g=A.createGain(),gam=[0,3,5,7,10,12,15],k=gam[B(Math.round(6-Math.log2(m+1)*2),0,6)];o.type='sine';o.frequency.value=220*2**(k/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+1.6);o.connect(g).connect(A.maitre);o.start(t);o.stop(t+1.7)}
+/* ===== Les astres ===== */
+function nouvel(x,y,m=.15,vx=0,vy=0){const a={x,y,vx,vy,m,g:genre(m),ne:temps,main:null,tour:R(6.28),teinte:R()};astres.push(a);if(astres.length>12){const p=astres.filter(b=>!b.main).sort((u,v)=>u.m-v.m)[0];if(p)disperser(p,.6)}return a}
+function disperser(a,f=1){const n=Math.min(90,10+a.m*14|0);for(let i=0;i<n;i++){const an=R(6.28),v=R(40,240)*f;eclats.push({x:a.x,y:a.y,vx:a.vx+Math.cos(an)*v,vy:a.vy+Math.sin(an)*v,t:0,d:R(.8,2.2),c:a.g})}astres=astres.filter(b=>b!==a)}
+function annoncer(a){if(temps-dernierMot<1.2&&a.g!=='trou')return;dernierMot=temps;dire(NOM[a.g]);clearTimeout(annoncer.t);annoncer.t=setTimeout(()=>dire(''),2600)}
+function grandir(a,dm){const avant=a.g;a.m+=dm;a.g=genre(a.m);if(a.g!==avant){if(a.g==='trou'){ondes.push({x:a.x,y:a.y,t:0,f:1.6});boum(1,1.6);for(let i=0;i<N;i+=3){const dx=P[i*4]-a.x,dy=P[i*4+1]-a.y,d=Math.hypot(dx,dy)+1;P[i*4+2]+=dx/d*160;P[i*4+3]+=dy/d*160}}else{ondes.push({x:a.x,y:a.y,t:0,f:.6});cloche(a.m)}annoncer(a)}}
+function heurter(a,b){ // deux astres se touchent : le plus lourd avale l'autre
+  const [g,p]=a.m>=b.m?[a,b]:[b,a],M=g.m+p.m,v=Math.hypot(a.vx-b.vx,a.vy-b.vy);
+  g.vx=(g.vx*g.m+p.vx*p.m)/M;g.vy=(g.vy*g.m+p.vy*p.m)/M;if(!g.main){g.x=(g.x*g.m+p.x*p.m)/M;g.y=(g.y*g.m+p.y*p.m)/M}
+  const choc=B(v/500+.25);if(g.g!=='trou'){const n=Math.min(160,20+p.m*30+v/6|0);for(let i=0;i<n;i++){const an=R(6.28),s=R(60,380)*choc;eclats.push({x:p.x,y:p.y,vx:g.vx+Math.cos(an)*s,vy:g.vy+Math.sin(an)*s,t:0,d:R(.7,2.4),c:p.g})}ondes.push({x:p.x,y:p.y,t:0,f:.4+choc});boum(choc*Math.min(1,M/4),1)}else{ondes.push({x:p.x,y:p.y,t:0,f:.3});boum(.25,2)}
+  if(p.main){p.main.memo.astre=null}astres=astres.filter(x=>x!==p);grandir(g,p.m*.92)}
+/* ===== Les mains ===== */
+let virt=null; // la démo : deux mains imaginaires
+function tenir(h,dt){
+  const m=h.memo,v=Math.hypot(h.vx,h.vy)/h.sw,doigt=etat.mode==='doigt'||etat.mode==='demo';
+  const actif=doigt||h.y<h.cy+h.sw*1.0||h.pousse>10,immobile=doigt?h.appui:actif&&v<.9;m.calme=immobile?(m.calme||0)+dt:0;
+  let a=m.astre&&astres.includes(m.astre)?m.astre:null;if(!a)m.astre=null;
+  if(!a&&m.calme>(doigt?.05:.45)&&!tropPres()){a=m.astre=nouvel(h.x,h.y);a.main=m;annoncerSi(a)}
+  if(a){
+    const lacher=doigt?!h.appui:!actif||v>4.2||(v>1.8&&(m.bouge=(m.bouge||0)+dt)>.5);if(!doigt&&v<1.8)m.bouge=0;
+    if(lacher){const k=doigt?1:.65;a.vx=B(h.vx*k,-1400,1400);a.vy=B(h.vy*k,-1400,1400);a.main=null;m.astre=null;m.calme=0;if(Math.hypot(a.vx,a.vy)>300){cloche(a.m*.5)}}
+    else{a.vx=(h.x-a.x)/Math.max(dt,.016);a.vy=(h.y-a.y)/Math.max(dt,.016);a.x=h.x;a.y=h.y;if(immobile&&a.g!=='trou'||a.g==='trou'&&immobile)grandir(a,dt*(a.m<PLANETE?.5:a.m<ETOILE?.9:1.1))}
+  }
+}
+function annoncerSi(a){if(temps-dernierMot>3){dernierMot=temps;dire('Garde ta main immobile : la masse grossit.');clearTimeout(annoncer.t);annoncer.t=setTimeout(()=>dire(''),2600)}}
+/* ===== Big bang : tout éclate ===== */
+function bigBang(){for(const a of [...astres])disperser(a,1.6);astres=[];ondes.push({x:etat.W/2,y:etat.H/2,t:0,f:2.4});boum(1,.8);for(let i=0;i<N;i++){const an=R(6.28),s=R(80,500);P[i*4]=etat.W/2+R(-20,20);P[i*4+1]=etat.H/2+R(-20,20);P[i*4+2]=Math.cos(an)*s;P[i*4+3]=Math.sin(an)*s}}
+$('jouer').onclick=()=>{sonPret();bigBang()};$('effacer').onclick=()=>{for(const a of [...astres])disperser(a,.5)};
+let muet=false;$('son').onclick=()=>{sonPret();muet=!muet;A.maitre.gain.setTargetAtTime(muet?0:(hote?(hote.volume??1)**1.6:1),A.currentTime,.05);$('son').textContent=muet?'Remettre le son':'Couper le son'};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();bigBang()}});
+let ecart=0; // deux mains qui s'écartent très vite d'un coup : big bang
+/* ===== La démo : un petit film ===== */
+const SCRIPT=[ // [début, main, x, y, appui]
+ [0,0,.3,.42,1],[3.2,0,.3,.42,0],[3.6,0,.66,.36,1],[6.8,0,.66,.36,0],[7.2,1,.12,.85,1],[8.4,1,.2,.75,1],[8.7,1,.38,.52,0],
+ [10,1,.88,.2,1],[11,1,.84,.24,1],[11.3,1,.6,.4,0],[13,0,.5,.7,1],[17.5,0,.5,.7,0],[18,1,.1,.15,1],[19,1,.15,.2,1],[19.3,1,.35,.5,0],
+ [21,0,.85,.75,1],[22,0,.8,.7,1],[22.3,0,.55,.55,0],[24,1,.2,.3,1],[25,1,.25,.35,1],[25.3,1,.5,.55,0],[28,0,.5,.5,0]];
+function demo(dt){const t=(temps-virt.t0)%34;if(t<virt.der){virt.h.forEach(h=>h.appui=false);astres=[];}virt.der=t;
+  for(const h of virt.h){const l=SCRIPT.filter(s=>s[1]===h.k&&s[0]<=t),s=l[l.length-1],n=SCRIPT.find(q=>q[1]===h.k&&q[0]>t);if(!s)continue;let [t0,,x,y,ap]=s;if(n&&!ap){const k=B((t-t0)/(n[0]-t0)*2.5);x+=(n[2]-x)*k*k;y+=(n[3]-y)*k*k}else if(n&&ap&&n[4]){const k=B((t-t0)/(n[0]-t0));x+=(n[2]-x)*k;y+=(n[3]-y)*k}
+    const X=x*etat.W,Y=y*etat.H;h.vx=(X-h.x)/Math.max(dt,.016);h.vy=(Y-h.y)/Math.max(dt,.016);h.x=X;h.y=Y;h.appui=!!ap}
+  return virt.h}
+/* ===== Une image ===== */
+let av=0;function image(ms){requestAnimationFrame(image);const dt=Math.min(.04,(ms-av)/1000||.016);av=ms;temps+=dt;const W=etat.W,H=etat.H;
+  // traînées : on n'efface pas tout
+  c.globalCompositeOperation='source-over';c.fillStyle='rgba(5,4,15,.28)';c.fillRect(0,0,W,H);
+  silhouette(c,'#8fe3dc',.35,temps);
+  const hs=etat.mode==='demo'?demo(dt):etat.mode?mains(dt):[];
+  for(const h of hs)tenir(h,dt);
+  // big bang au geste : deux mains du même corps qui s'écartent très vite
+  if(hs.length>=2&&etat.mode!=='doigt'&&etat.mode!=='demo'){const [a,b]=hs,d=Math.hypot(a.x-b.x,a.y-b.y),s=((a.vx-b.vx)*(a.x-b.x)+(a.vy-b.vy)*(a.y-b.y))/(d||1)/a.sw;ecart=s>9&&a.corps===b.corps?ecart+dt:0;if(ecart>.08&&astres.length&&temps-(bigBang.t||0)>3){bigBang.t=temps;bigBang()}}
+  // les astres s'attirent entre eux
+  const L=astres;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=b.x-a.x,dy=b.y-a.y,r2=dx*dx+dy*dy+400,r=Math.sqrt(r2),f=G*.9/r2/r;if(!a.main){a.vx+=dx*f*b.m*dt;a.vy+=dy*f*b.m*dt}if(!b.main){b.vx-=dx*f*a.m*dt;b.vy-=dy*f*a.m*dt}}
+  for(const a of L)if(!a.main){a.x+=a.vx*dt;a.y+=a.vy*dt;const r=rayon(a.m);if(a.x<r&&a.vx<0||a.x>W-r&&a.vx>0)a.vx*=-.7;if(a.y<r&&a.vy<0||a.y>H-r&&a.vy>0)a.vy*=-.7;a.vx*=.999;a.vy*=.999}
+  // collisions
+  for(let i=0;i<astres.length;i++)for(let j=i+1;j<astres.length;j++){const a=astres[i],b=astres[j];if(!a||!b)continue;if(Math.hypot(a.x-b.x,a.y-b.y)<(rayon(a.m)+rayon(b.m))*.8){heurter(a,b);i=-1;break}}
+  // la poussière
+  const att=astres.map(a=>[a.x,a.y,a.m*G,a.g==='trou'?rayon(a.m)*.9:0]);for(const h of hs)att.push([h.x,h.y,G*.18,0]);
+  c.globalCompositeOperation='lighter';const seaux=[[],[],[],[]];
+  for(let i=0;i<N;i++){let x=P[i*4],y=P[i*4+1],vx=P[i*4+2],vy=P[i*4+3];for(const [ax,ay,gm,ho] of att){const dx=ax-x,dy=ay-y,r2=dx*dx+dy*dy+90,r=Math.sqrt(r2);if(ho&&r<ho){semer(i,true);x=P[i*4];y=P[i*4+1];vx=vy=0;break}const f=gm/r2/r*dt;vx+=dx*f;vy+=dy*f}
+    const s=Math.hypot(vx,vy);if(s>900){vx*=900/s;vy*=900/s}vx*=.997;vy*=.997;x+=vx*dt;y+=vy*dt;if(x<-40||x>W+40||y<-40||y>H+40){semer(i,true);x=P[i*4];y=P[i*4+1];vx=P[i*4+2];vy=P[i*4+3]}
+    P[i*4]=x;P[i*4+1]=y;P[i*4+2]=vx;P[i*4+3]=vy;seaux[s<60?0:s<160?1:s<340?2:3].push(x,y)}
+  const coul=['#5b4a9e','#8fe3dc','#ffd98a','#ffffff'];for(let k=0;k<4;k++){c.fillStyle=coul[k];const l=seaux[k],z=k===3?2.2:1.6;for(let i=0;i<l.length;i+=2)c.fillRect(l[i],l[i+1],z,z)}
+  // éclats des collisions
+  for(const e of eclats){e.t+=dt;e.vx*=.985;e.vy*=.985;e.x+=e.vx*dt;e.y+=e.vy*dt;const k=1-e.t/e.d;c.fillStyle=e.c==='planete'?`rgba(143,227,220,${k})`:e.c==='etoile'?`rgba(255,217,138,${k})`:`rgba(255,120,70,${k})`;c.fillRect(e.x,e.y,2.5,2.5)}eclats=eclats.filter(e=>e.t<e.d);if(eclats.length>2500)eclats.splice(0,eclats.length-2500);
+  // ondes de choc
+  for(const o of ondes){o.t+=dt;const r=o.t*420*o.f,k=1-o.t/1.2;c.strokeStyle=`rgba(255,199,95,${k*.8})`;c.lineWidth=3+6*k;c.beginPath();c.arc(o.x,o.y,r,0,7);c.stroke()}ondes=ondes.filter(o=>o.t<1.2);
+  // les astres eux-mêmes
+  for(const a of astres)dessiner(a,dt);
+  c.globalCompositeOperation='source-over';
+  // les mains : un anneau qui se remplit
+  for(const h of hs){const m=h.memo||{},k=B((m.calme||0)/.45);c.strokeStyle=`rgba(255,244,220,${.35+.4*k})`;c.lineWidth=3;c.beginPath();c.arc(h.x,h.y,h.sw*.32,-1.57,-1.57+6.283*k);c.stroke()}
+  // le bourdon suit la masse totale
+  if(A&&drone){const M=astres.reduce((s,a)=>s+a.m,0),t=A.currentTime;drone.g.gain.setTargetAtTime(B(M/30,0,.12),t,.3);drone.o.frequency.setTargetAtTime(55+M*2,t,.4);drone.o2.frequency.setTargetAtTime(110-B(M,0,40),t,.4);drone.f.frequency.setTargetAtTime(200+M*25,t,.4)}
+}
+function dessiner(a,dt){const r=rayon(a.m),x=a.x,y=a.y;a.tour+=dt*(a.g==='trou'?2.4:.4);
+  if(a.g==='trou'){ // disque d'accrétion, puis le noir, puis l'anneau de lumière
+    for(let k=0;k<3;k++){c.save();c.translate(x,y);c.rotate(a.tour+k*2.1);const g=c.createRadialGradient(0,0,r,0,0,r*3.2);g.addColorStop(0,'rgba(255,230,160,.9)');g.addColorStop(.35,'rgba(255,140,60,.45)');g.addColorStop(1,'rgba(120,30,90,0)');c.fillStyle=g;c.beginPath();c.ellipse(0,0,r*3.2,r*1.1,0,0,7);c.fill();c.restore()}
+    c.globalCompositeOperation='source-over';c.fillStyle='#000';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle='rgba(255,244,220,.95)';c.lineWidth=2;c.beginPath();c.arc(x,y,r*1.08,0,7);c.stroke();c.globalCompositeOperation='lighter';return}
+  const col=a.g==='planete'?['#e9fffb','#8fe3dc','rgba(60,120,200,0)']:a.g==='etoile'?['#fffbe8','#ffc75f','rgba(232,112,58,0)']:['#ffe0c0','#e8703a','rgba(138,51,80,0)'];
+  const halo=a.g==='planete'?r*1.8:r*(3+.4*Math.sin(temps*3+a.teinte*6));const g=c.createRadialGradient(x,y,0,x,y,halo);g.addColorStop(0,col[0]);g.addColorStop(.25,col[1]);g.addColorStop(1,col[2]);c.fillStyle=g;c.beginPath();c.arc(x,y,halo,0,7);c.fill();
+  if(a.g!=='planete'){c.strokeStyle=col[1];c.globalAlpha=.5;c.lineWidth=1.5;for(let k=0;k<5;k++){const an=a.tour+k*1.256,l=r*(1.6+.6*Math.sin(temps*4+k));c.beginPath();c.moveTo(x+Math.cos(an)*r,y+Math.sin(an)*r);c.lineTo(x+Math.cos(an)*l,y+Math.sin(an)*l);c.stroke()}c.globalAlpha=1}}
+requestAnimationFrame(image);
+/* ===== Départ ===== */
+let calme;const bouge=()=>{document.body.classList.remove('calme');clearTimeout(calme);calme=setTimeout(()=>document.body.classList.add('calme'),3500)};addEventListener('pointermove',bouge);bouge();
+addEventListener('pointerdown',sonPret);
+(async()=>{const m=await demarrer(dire);
+  if(m==='demo'){virt={t0:temps,der:0,h:[0,1].map(k=>({k,id:'v'+k,x:etat.W/2,y:etat.H/2,vx:0,vy:0,sw:Math.min(etat.W,etat.H)*.12,appui:false,memo:{},corps:'v'}))}}
+  try{sonPret()}catch{}
+  window.jeu={mode:m,bigBang};
+  dire(m==='doigt'?'Appuie et garde le doigt : une étoile naît. Lance-la!':m==='demo'?'Démo : les mains font naître des étoiles.':'Garde une main immobile : une étoile naît. Lance-la!');setTimeout(()=>dire(''),5000);
+})();
+</script></body></html>

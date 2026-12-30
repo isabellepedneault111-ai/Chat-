@@ -1,0 +1,65 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La table qui dessine</title>
+<style>
+html,body{margin:0;height:100%;background:#07061a;overflow:hidden;font-family:Outfit,system-ui,sans-serif;color:#fff4dc;touch-action:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#mot{position:fixed;left:50%;bottom:6vh;transform:translateX(-50%);font-size:clamp(20px,3vw,38px);font-weight:700;text-align:center;opacity:0;transition:opacity .6s;text-shadow:0 2px 14px #000;pointer-events:none;max-width:90vw}
+#mot.vu{opacity:.95}
+#outils{position:fixed;left:18px;bottom:18px;display:flex;gap:10px;transition:opacity .8s}
+body.calme #outils{opacity:0}
+button{font:inherit;font-size:18px;font-weight:700;color:#fff4dc;background:#2b1645cc;border:2px solid #ffc75f;border-radius:30px;padding:10px 20px;cursor:pointer}
+#choixSeul{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#07061aee;z-index:9;font-size:30px;font-weight:800}
+#choixSeul div{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+#choixSeul button{font-size:24px;padding:18px 30px}
+</style></head><body>
+<canvas id="ciel"></canvas><div id="mot"></div>
+<div id="outils"><button id="effacer">Effacer</button><button id="sym">Symétrie : miroir</button><button id="son">Couper le son</button></div>
+<script type="module">
+import {demarrer,mains,toile,son,silhouette,etat,mot,hote} from '../monde-corps.js';
+const $=i=>document.getElementById(i),B=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),R=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const cv=$('ciel'),c=toile(cv),dire=t=>mot($('mot'),t);
+const SYM=[[1,'aucune'],[2,'miroir'],[6,'flocon']];let sym=1,traits=[],temps=0,muet=false;
+/* ===== Le son : chaque trait chante doucement, plus haut quand il va vite ===== */
+let A=null;const voix=new Map();
+function pret(){if(!A)A=son()}
+function chanter(id,vite,on){if(!A)return;let v=voix.get(id);if(on&&!v){const o=A.createOscillator(),o2=A.createOscillator(),g=A.createGain(),f=A.createBiquadFilter();o.type='triangle';o2.type='sine';f.type='lowpass';f.frequency.value=1400;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g).connect(A.maitre);o.start();o2.start();v={o,o2,g};voix.set(id,v)}if(!v)return;const t=A.currentTime,gam=[0,2,4,7,9,12,14,16,19,21],n=gam[B(Math.round(vite*3),0,9)],fr=196*2**(n/12);v.o.frequency.setTargetAtTime(fr,t,.06);v.o2.frequency.setTargetAtTime(fr*1.5,t,.06);v.g.gain.setTargetAtTime(on?.05+B(vite/6,0,.07):0,t,on?.05:.25);if(!on){setTimeout(()=>{if(voix.get(id)===v&&v.g.gain.value<.005){v.o.stop();v.o2.stop();voix.delete(id)}},1500)}}
+/* ===== Les traits ===== */
+function poser(id,x,y,vite){let t=traits.find(t=>t.id===id&&!t.fini);if(!t){t={id,p:[],teinte:(temps*40+R(60))%360,ne:temps};traits.push(t)}const d=t.p[t.p.length-1];if(d&&Math.hypot(d[0]-x,d[1]-y)<3)return;t.p.push([x,y,B(14-vite*2.2,3,16),temps]);if(t.p.length>900)t.p.shift()}
+function finir(id){for(const t of traits)if(t.id===id)t.fini=true}
+function tracer(t,cx,cy){const n=sym,W=etat.W,H=etat.H;for(let k=0;k<n;k++){const a=k*Math.PI*2/(n===2?1:n);for(const miroir of (n===1?[false]:n===2?[false,true]:[false,true])){if(n===2&&k)continue;c.beginPath();t.p.forEach(([x,y],i)=>{let dx=x-cx,dy=y-cy;if(miroir)dx=-dx;let X,Y;if(n===6){X=cx+dx*Math.cos(a)-dy*Math.sin(a);Y=cy+dx*Math.sin(a)+dy*Math.cos(a)}else{X=cx+dx;Y=cy+dy}i?c.lineTo(X,Y):c.moveTo(X,Y)});c.stroke()}}}
+function peindre(){const cx=etat.W/2,cy=etat.H/2;c.lineCap=c.lineJoin='round';c.globalCompositeOperation='lighter';
+  for(const t of traits){if(t.p.length<2)continue;const age=temps-t.ne,f=B(1-(age-80)/10),souffle=1+.12*Math.sin(temps*1.3+t.teinte);
+    let h=((t.teinte+age*6)%360)*.8472;if(h>285)h+=65; // jamais de roseconst w=t.p.reduce((s,q)=>s+q[2],0)/t.p.length*souffle;
+    c.strokeStyle=`hsla(${h},90%,60%,${.18*f})`;c.lineWidth=w*3.2;tracer(t,cx,cy);
+    c.strokeStyle=`hsla(${h},95%,70%,${.55*f})`;c.lineWidth=w;tracer(t,cx,cy);
+    c.strokeStyle=`hsla(${h},100%,92%,${.8*f})`;c.lineWidth=Math.max(1.2,w*.25);tracer(t,cx,cy)}
+  traits=traits.filter(t=>temps-t.ne<90);c.globalCompositeOperation='source-over'}
+/* ===== La démo : deux mains imaginaires dessinent une fleur ===== */
+function demo(dt){const t=temps%30,W=etat.W,H=etat.H,m=Math.min(W,H);if(t<demo.der){traits=[]}demo.der=t;
+  const l=[];if(t<12){const a=t*1.1,r=m*(.18+.12*Math.sin(t*2.3));l.push(['v0',W/2+Math.cos(a)*r,H/2+Math.sin(a)*r*.9,t%4<3.4])}
+  if(t>6&&t<24){const a=-t*1.4,r=m*(.32+.06*Math.sin(t*5));l.push(['v1',W/2+Math.cos(a)*r*.6,H/2+Math.sin(a)*r,t%3<2.6])}
+  if(t>14){const a=t*.9,r=m*.1;l.push(['v0',W/2+Math.cos(a)*r*1.8+m*.15*Math.sin(t*.7),H/2+Math.sin(a*2)*r,true])}
+  return l}
+/* ===== Une image ===== */
+let av=0,etoiles=Array.from({length:160},()=>[R(),R(),R(.4,1.4)]);
+function image(ms){requestAnimationFrame(image);const dt=Math.min(.05,(ms-av)/1000||.016);av=ms;temps+=dt;const W=etat.W,H=etat.H;
+  c.fillStyle='#07061a';c.fillRect(0,0,W,H);c.fillStyle='#fff4dc';for(const [x,y,s] of etoiles){c.globalAlpha=.25+.25*Math.sin(temps+x*40);c.fillRect(x*W,y*H,s,s)}c.globalAlpha=1;
+  silhouette(c,'#8fe3dc',.35,temps);
+  let vus=[];
+  if(etat.mode==='demo'){for(const [id,x,y,on] of demo(dt)){vus.push({id,x,y,on,sw:60});if(on)poser(id,x,y,1);else finir(id)}}
+  else if(etat.mode){for(const h of mains(dt)){const vite=Math.hypot(h.vx,h.vy)/h.sw,m=h.memo;
+      // Kinect : la main poussée vers l'avant peint. Webcam : la main levée plus haut que le coude. Souris : le bouton enfoncé.
+      const on=etat.mode==='doigt'?h.appui:etat.mode==='kinect'?(m.on?h.pousse>6:h.pousse>10):h.leve;m.on=on;
+      vus.push({id:h.id,x:h.x,y:h.y,on,sw:h.sw});if(on){poser(h.id,h.x,h.y,vite);chanter(h.id,vite,true)}else{finir(h.id);chanter(h.id,0,false)}}}
+  for(const t of traits)if(!t.fini&&!vus.some(v=>v.id===t.id)){t.fini=true;chanter(t.id,0,false)}
+  peindre();
+  for(const v of vus){c.strokeStyle=v.on?'#ffc75f':'rgba(255,244,220,.45)';c.lineWidth=v.on?4:2;c.beginPath();c.arc(v.x,v.y,v.on?10:16,0,7);c.stroke()}
+}
+requestAnimationFrame(image);
+$('effacer').onclick=()=>{traits=[]};
+$('sym').onclick=()=>{const i=(SYM.findIndex(s=>s[0]===sym)+1)%SYM.length;sym=SYM[i][0];$('sym').textContent='Symétrie : '+SYM[i][1]};$('sym').onclick();
+$('son').onclick=()=>{pret();muet=!muet;A.maitre.gain.setTargetAtTime(muet?0:(hote?(hote.volume??1)**1.6:1),A.currentTime,.05);$('son').textContent=muet?'Remettre le son':'Couper le son'};
+let calme;const bouge=()=>{document.body.classList.remove('calme');clearTimeout(calme);calme=setTimeout(()=>document.body.classList.add('calme'),3500)};addEventListener('pointermove',bouge);bouge();addEventListener('pointerdown',pret);
+(async()=>{const m=await demarrer(dire);try{pret()}catch{}window.jeu={mode:m};
+  dire(m==='kinect'?'Pousse ta main vers l’avant : elle peint. Ramène-la : elle s’arrête.':m==='camera'?'Lève la main plus haut que le coude : elle peint.':m==='demo'?'Démo : des mains imaginaires dessinent.':'Appuie et glisse pour peindre.');setTimeout(()=>dire(''),6000)})();
+</script></body></html>

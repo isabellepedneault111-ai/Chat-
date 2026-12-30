@@ -1,0 +1,105 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les tambours dans les airs</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0a1c;overflow:hidden;font-family:Outfit,system-ui,sans-serif;color:#fff4dc;touch-action:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#mot{position:fixed;left:50%;bottom:6vh;transform:translateX(-50%);font-size:clamp(20px,3vw,38px);font-weight:700;text-align:center;opacity:0;transition:opacity .6s;text-shadow:0 2px 14px #000;pointer-events:none;max-width:90vw}
+#mot.vu{opacity:.95}
+#outils{position:fixed;left:18px;bottom:18px;display:flex;gap:10px;transition:opacity .8s}
+body.calme #outils{opacity:0}
+button{font:inherit;font-size:18px;font-weight:700;color:#fff4dc;background:#2b1645cc;border:2px solid #ffc75f;border-radius:30px;padding:10px 20px;cursor:pointer}
+#choixSeul{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#0b0a1cee;z-index:9;font-size:30px;font-weight:800}
+#choixSeul div{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+#choixSeul button{font-size:24px;padding:18px 30px}
+</style></head><body>
+<canvas id="ciel"></canvas><div id="mot"></div>
+<div id="outils"><button id="jouer">Recommencer</button><button id="boucle">Écho : oui</button><button id="son">Couper le son</button></div>
+<script type="module">
+import {demarrer,mains,toile,son,silhouette,etat,mot,hote} from '../monde-corps.js';
+const $=i=>document.getElementById(i),B=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),R=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const cv=$('ciel'),c=toile(cv),dire=t=>mot($('mot'),t);
+/* ===== La batterie : autour de chaque personne, en largeurs d'épaules (x vers la droite de l'écran, y vers le bas) ===== */
+const KIT=[
+ {n:'Charleston',k:'hat',u:-2.3,v:.5,c:'#8fe3dc',t:'a'},
+ {n:'Caisse claire',k:'caisse',u:-1.2,v:1.55,c:'#fff4dc',t:'s'},
+ {n:'Tom',k:'tom1',u:-.85,v:-.75,c:'#ffc75f',t:'d'},
+ {n:'Tom',k:'tom2',u:.85,v:-.75,c:'#ffb35c',t:'f'},
+ {n:'Tom basse',k:'tom3',u:1.2,v:1.55,c:'#e8703a',t:'j'},
+ {n:'Cymbale',k:'crash',u:2.3,v:.3,c:'#d9c2ff',t:'k'},
+ {n:'Grosse caisse',k:'grosse',u:0,v:2.6,c:'#ff8a5c',t:'l'}];
+/* ===== Les sons, faits dans le navigateur ===== */
+let A=null,muet=false;const bruit=()=>{const b=A.createBuffer(1,A.sampleRate*1.6,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};let NB=null;
+function pret(){if(A)return;A=son();NB=bruit()}
+function env(g,t,a,v,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.001,v),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d)}
+function souffle(t,type,f,q,v,d){const n=A.createBufferSource();n.buffer=NB;const fl=A.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=A.createGain();env(g,t,.002,v,d);n.connect(fl).connect(g).connect(A.maitre);n.start(t,R(.5));n.stop(t+d+.05)}
+function ton(t,f0,f1,v,d,type='sine'){const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.7);env(g,t,.003,v,d);o.connect(g).connect(A.maitre);o.start(t);o.stop(t+d+.05)}
+function frapper(k,v=1,t){if(!A)return;t??=A.currentTime;v=B(v,.08,1);
+  if(k==='grosse'){ton(t,150,42,.9*v,.5);souffle(t,'lowpass',1200,.5,.25*v,.04)}
+  else if(k==='caisse'){ton(t,220,170,.35*v,.16,'triangle');souffle(t,'bandpass',1900,.7,.6*v,.22)}
+  else if(k==='hat')souffle(t,'highpass',7200,.6,.35*v,.07)
+  else if(k==='crash'){souffle(t,'highpass',4200,.4,.4*v,1.6);souffle(t,'bandpass',9000,1.5,.2*v,1.1)}
+  else{const f={tom1:240,tom2:185,tom3:120}[k];ton(t,f,f*.62,.7*v,.45);souffle(t,'lowpass',2000,.7,.08*v,.05)}}
+/* ===== L'écho : ce que tu joues revient à chaque mesure, de plus en plus doux ===== */
+const BPM=100,TEMPS=60/BPM,BOUCLE=TEMPS*8;let echo=true,notes=[],t0=performance.now()/1000;
+const ici=()=>performance.now()/1000-t0;
+function retenir(k,v,ref){if(!echo)return;const p=ici()%BOUCLE,q=Math.round(p/(TEMPS/4))*(TEMPS/4)%BOUCLE;notes.push({k,v:v*.55,q,der:Math.floor(ici()/BOUCLE),ref})}
+let derniereMesure=-1;function rejouer(){const now=ici(),m=Math.floor(now/BOUCLE),p=now%BOUCLE;
+  for(const n of notes){if(n.fait===m||m<=n.der)continue;if(p>=n.q&&p-n.q<.1){n.fait=m;frapper(n.k,n.v);flash(n.ref,n.v,true);n.v*=.62}}
+  notes=notes.filter(n=>n.v>.06)}
+/* ===== Les lumières ===== */
+let anneaux=[],etincelles=[],pouls=0,joueurs=new Map(),temps=0;
+function flash(ref,v,fantome){if(!ref)return;anneaux.push({x:ref.x,y:ref.y,r:ref.r,c:ref.c,t:0,v,f:fantome});if(!fantome)for(let i=0;i<18+v*30;i++){const a=R(6.28),s=R(80,420)*v;etincelles.push({x:ref.x,y:ref.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,d:R(.4,1),c:ref.c})}ref.lu=1}
+function pads(j){return KIT.map(p=>({...p,x:j.cx+p.u*j.sw,y:j.cy+p.v*j.sw,r:j.sw*(p.k==='grosse'?.75:p.k==='crash'?.7:.6)}))}
+function jouer(j,p,v){frapper(p.k,v);flash(p,v);retenir(p.k,v,p);if(p.k==='grosse'||p.k==='crash')pouls=Math.max(pouls,v)}
+/* ===== Un coup : la main descend vite, puis s'arrête ===== */
+function coups(hs,dt){
+  for(const h of hs){const m=h.memo,vy=h.vy/h.sw,v=Math.hypot(h.vx,h.vy)/h.sw;m.pic??=0;m.repos=(m.repos||0)+dt;
+    let j=joueurs.get(h.corps);if(!j){j={cx:h.cx,cy:h.cy,sw:h.sw};joueurs.set(h.corps,j)}j.cx+=(h.cx-j.cx)*.15;j.cy+=(h.cy-j.cy)*.15;j.sw+=(h.sw-j.sw)*.1;j.vu=temps;
+    const P=j.p=pads(j);
+    if(etat.mode==='doigt'){ // au doigt : on touche le tambour
+      if(h.appui&&!m.bas){m.bas=1;const p=P.find(p=>Math.hypot(p.x-h.x,p.y-h.y)<p.r*1.15);if(p)jouer(j,p,.85)}if(!h.appui)m.bas=0;continue}
+    if(vy>m.pic)m.pic=vy;
+    const vite=m.pic>3.2,arrete=vy<m.pic*.35||vy<.6;
+    if(vite&&arrete&&m.repos>.11){m.repos=0;const force=B((m.pic-2.4)/7,.2,1);let p=P.filter(p=>p.k!=='grosse').sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))[0];if(p&&Math.hypot(p.x-h.x,p.y-h.y)>p.r*2.2)p=null;
+      // deux mains qui frappent ensemble : la grosse caisse aussi
+      const autre=hs.find(o=>o!==h&&o.corps===h.corps&&o.memo.t&&temps-o.memo.t<.09);if(autre)jouer(j,P.find(p=>p.k==='grosse'),force);
+      if(p)jouer(j,p,force);else{frapper('hat',force*.5);flash({x:h.x,y:h.y,r:h.sw*.3,c:'#8fe3dc'},force*.5)}m.t=temps;m.pic=0}
+    if(!vite)m.pic=Math.max(0,m.pic-dt*6)}
+  for(const [k,j] of joueurs)if(temps-j.vu>1.5)joueurs.delete(k)}
+/* ===== La démo : un rythme joué par une batterie imaginaire ===== */
+const RYTHME=[['grosse',0],['hat',0],['hat',.5],['caisse',1],['hat',1],['hat',1.5],['grosse',2],['grosse',2.5],['hat',2],['hat',2.5],['caisse',3],['hat',3],['tom1',3.5],['tom2',3.75],
+ ['grosse',4],['hat',4],['hat',4.5],['caisse',5],['hat',5],['hat',5.5],['grosse',6],['tom1',6],['tom2',6.5],['tom3',7],['tom3',7.25],['crash',7.5],['grosse',7.5]];
+let demoJ=null,demoPas=-1;
+function demo(){const now=ici(),m=Math.floor(now/BOUCLE),p=(now%BOUCLE)/TEMPS;demoJ??={cx:etat.W/2,cy:etat.H*.38,sw:Math.min(etat.W,etat.H)*.13};joueurs.set('demo',demoJ);demoJ.vu=temps;demoJ.p=pads(demoJ);
+  for(const [k,b] of RYTHME){const id=m*100+b;if(p>=b&&p-b<.2&&!(demo.fait||new Set()).has(id+k)){(demo.fait??=new Set()).add(id+k);const pad=demoJ.p.find(x=>x.k===k);frapper(k,k==='hat'?.5:.85);flash(pad,k==='hat'?.5:.85);if(k==='crash')pouls=1}}
+  if(demo.fait?.size>400)demo.fait=new Set()}
+/* ===== Une image ===== */
+let av=0;function image(ms){requestAnimationFrame(image);const dt=Math.min(.05,(ms-av)/1000||.016);av=ms;temps+=dt;const W=etat.W,H=etat.H;
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b0a1c');g.addColorStop(.65,'#2b1645');g.addColorStop(1,'#5a2448');c.fillStyle=g;c.fillRect(0,0,W,H);
+  if(pouls>.01){c.fillStyle=`rgba(255,199,95,${pouls*.18})`;c.fillRect(0,0,W,H);pouls*=Math.exp(-dt*6)}
+  // le temps qui passe : un petit point qui bat
+  const bat=(ici()%TEMPS)/TEMPS;c.fillStyle=`rgba(255,244,220,${.5*(1-bat)})`;c.beginPath();c.arc(W-36,36,8+10*(1-bat),0,7);c.fill();
+  silhouette(c,'#ffd98a',.55,temps);
+  let hs=[];if(etat.mode==='demo')demo();else if(etat.mode){hs=mains(dt);coups(hs,dt)}
+  if(etat.mode==='doigt'&&!joueurs.size){const j={cx:W/2,cy:H*.38,sw:Math.min(W,H)*.13,vu:temps};j.p=pads(j);joueurs.set('p',j)}
+  if(echo)rejouer();
+  c.globalCompositeOperation='lighter';
+  for(const [,j] of joueurs)for(const p of j.p||[]){p.lu??=0;const lu=(j.lus??={})[p.k]=Math.max(0,((j.lus[p.k]||0)-dt*3));const a=anneaux.find(x=>x.c===p.c&&x.t<.05&&Math.hypot(x.x-p.x,x.y-p.y)<5);if(a)j.lus[p.k]=1;
+    const k=j.lus[p.k];const gr=c.createRadialGradient(p.x,p.y,p.r*.2,p.x,p.y,p.r*(1+.25*k));gr.addColorStop(0,p.c+(k>.1?'cc':'22'));gr.addColorStop(1,p.c+'00');c.fillStyle=gr;c.beginPath();c.arc(p.x,p.y,p.r*(1+.25*k),0,7);c.fill();
+    c.strokeStyle=p.c;c.globalAlpha=.55+.45*k;c.lineWidth=3+5*k;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.stroke();c.globalAlpha=1;
+    if(p.k==='crash'||p.k==='hat'){c.beginPath();c.ellipse(p.x,p.y,p.r*.9,p.r*.25,0,0,7);c.stroke()}}
+  for(const a of anneaux){a.t+=dt;const k=1-a.t/(a.f?.5:.7);c.strokeStyle=a.c;c.globalAlpha=B(k)*(a.f?.4:1);c.lineWidth=2+6*k;c.beginPath();c.arc(a.x,a.y,a.r*(1+a.t*(a.f?1.5:3)),0,7);c.stroke()}c.globalAlpha=1;anneaux=anneaux.filter(a=>a.t<(a.f?.5:.7));
+  for(const e of etincelles){e.t+=dt;e.vy+=500*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;c.fillStyle=e.c;c.globalAlpha=B(1-e.t/e.d);c.fillRect(e.x,e.y,3,3)}c.globalAlpha=1;etincelles=etincelles.filter(e=>e.t<e.d);
+  for(const h of hs){const gr=c.createRadialGradient(h.x,h.y,0,h.x,h.y,h.sw*.35);gr.addColorStop(0,'#fff4dc');gr.addColorStop(1,'#fff4dc00');c.fillStyle=gr;c.beginPath();c.arc(h.x,h.y,h.sw*.35,0,7);c.fill()}
+  c.globalCompositeOperation='source-over';
+  // les noms, petits, sous chaque tambour
+  c.font=`700 ${Math.max(13,Math.min(W,H)*.02)}px Outfit,system-ui,sans-serif`;c.textAlign='center';c.fillStyle='rgba(255,244,220,.6)';for(const [,j] of joueurs)for(const p of j.p||[])c.fillText(p.n,p.x,p.y+p.r+22);
+}
+requestAnimationFrame(image);
+$('jouer').onclick=()=>{notes=[];t0=performance.now()/1000};$('boucle').onclick=()=>{echo=!echo;if(!echo)notes=[];$('boucle').textContent=echo?'Écho : oui':'Écho : non'};
+$('son').onclick=()=>{pret();muet=!muet;A.maitre.gain.setTargetAtTime(muet?0:(hote?(hote.volume??1)**1.6:1),A.currentTime,.05);$('son').textContent=muet?'Remettre le son':'Couper le son'};
+addEventListener('keydown',e=>{const p=[...joueurs.values()][0]?.p?.find(x=>x.t===e.key.toLowerCase());if(p&&!e.repeat){pret();jouer(null,p,.85)}});
+let calme;const bouge=()=>{document.body.classList.remove('calme');clearTimeout(calme);calme=setTimeout(()=>document.body.classList.add('calme'),3500)};addEventListener('pointermove',bouge);bouge();addEventListener('pointerdown',pret);
+(async()=>{const m=await demarrer(dire);try{pret()}catch{}window.jeu={mode:m};
+  dire(m==='doigt'?'Touche les tambours. Ce que tu joues revient en écho.':m==='demo'?'Démo : une batterie dans les airs.':'Frappe dans le vide, comme sur une batterie. Deux mains ensemble : la grosse caisse!');setTimeout(()=>dire(''),6000)})();
+</script></body></html>
