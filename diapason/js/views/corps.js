@@ -2,7 +2,7 @@
 // La source, au choix : une musique qui joue déjà, sa voix (ou un instrument au micro), ou un fichier.
 import { store, toast } from '../ui.js';
 import { moteur, EFFETS } from '../corps/moteur.js';
-import { regard, kinectLa } from '../corps/regard.js';
+import { regard, kinectLa, preparer } from '../corps/regard.js';
 import { scene } from '../corps/scene.js';
 
 const GESTES = { gauche: 'Lève la main gauche', bras: 'Ouvre les bras', droite: 'Lève la main droite' };
@@ -111,7 +111,7 @@ export default {
     const surStop = (e) => { if (!partie) return; e.preventDefault(); sortir(); }; addEventListener('diapason:stop', surStop);
     const touche = (e) => { if (e.key === 'Escape' && !$('.mc-ecouteurs').hidden) $('.mc-ecouteurs').hidden = true; }; addEventListener('keydown', touche);
     if (!im) toast('Cet ordinateur ne peut pas afficher l’image. Le son et les gestes marchent quand même.');
-    nommer(); tour();
+    nommer(); tour(); preparer(); // les yeux se chargent pendant qu'on lit : le départ est plus rapide
     kinectLa().then((oui) => { if (!oui || mort || partie) return; const b = $('.mc-go'); b.dataset.source = 'kinect'; $('.mc-porte .mc-note').textContent = 'Avec la Kinect. Rien n’est gardé ni envoyé.'; const k = $('.mc-autres [data-mc=kinect]'); k.textContent = 'Avec la caméra de l’ordinateur'; k.dataset.mc = 'partir'; k.dataset.source = 'camera'; });
     w.essai = { get g() { return g; }, get v() { return v; }, get son() { return son; }, get im() { return im; }, liens }; // pour les essais
     return () => { mort = true; cancelAnimationFrame(raf); arreter(); im?.fin(); removeEventListener('diapason:stop', surStop); removeEventListener('keydown', touche); w.remove(); };

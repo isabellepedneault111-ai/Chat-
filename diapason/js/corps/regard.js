@@ -95,3 +95,6 @@ export async function regard(source, { sur, dit = () => {}, fini = () => {} }) {
   } catch (e) { fermer(); throw e; }
   return { fermer, get miroir() { return miroir; }, echanger() { miroir = !miroir; store.set(cle, miroir); }, silence: () => (performance.now() - derniere) / 1000 };
 }
+
+// Va chercher d'avance ce qui sert à reconnaître un corps (le navigateur le garde ensuite). Aucune caméra ne s'ouvre ici.
+export const preparer = () => { for (const u of ['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/vision_bundle.mjs', 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm/vision_wasm_internal.js', 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm/vision_wasm_internal.wasm', 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task']) fetch(u, { priority: 'low' }).then((r) => r.arrayBuffer()).catch(() => {}); };

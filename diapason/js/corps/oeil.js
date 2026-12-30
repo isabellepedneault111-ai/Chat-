@@ -30,6 +30,12 @@ async function creer(delegate) {
   moteur = delegate; return p;
 }
 async function ouvrirPoses() { try { poses = await creer('GPU'); } catch { poses = await creer('CPU'); } dire({ t: 'pret', moteur }); }
+// Pas de silhouette? On l'esquisse à partir des points du corps, pour que la personne se voie quand même.
+function esquisser(os) {
+  const p = (i) => [os[i].x / 2, os[i].y / 2], mi = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], e = Math.max(8, Math.hypot(p(11)[0] - p(12)[0], p(11)[1] - p(12)[1])), S = mi(p(11), p(12)), F = mi(p(23), p(24)), T = p(0);
+  const traits = [[T, [T[0], T[1] - e * 0.12], 0.3], [T, S, 0.15], [p(11), p(12), 0.17], [mi(p(11), S), mi(p(23), F), 0.32], [mi(p(12), S), mi(p(24), F), 0.32], [p(23), p(24), 0.26]]; for (const k of [0, 1]) traits.push([p(11 + k), p(13 + k), 0.15], [p(13 + k), p(15 + k), 0.11], [p(15 + k), p(19 + k), 0.12], [p(23 + k), p(25 + k), 0.2], [p(25 + k), p(27 + k), 0.14]);
+  for (const [a, b, r0] of traits) { const r = r0 * e, u = b[0] - a[0], v = b[1] - a[1], l = u * u + v * v || 1; for (let y = Math.max(0, Math.min(a[1], b[1]) - r | 0); y <= Math.min(H - 1, Math.max(a[1], b[1]) + r); y++) for (let x = Math.max(0, Math.min(a[0], b[0]) - r | 0); x <= Math.min(L - 1, Math.max(a[0], b[0]) + r); x++) { const t = Math.min(1, Math.max(0, ((x - a[0]) * u + (y - a[1]) * v) / l)); if ((x - a[0] - u * t) ** 2 + (y - a[1] - v * t) ** 2 < r * r) plein[y * L + x] = 1; } }
+}
 function regarder(image) {
   const t0 = performance.now(); let os = null; let n = 0;
   poses.detectForVideo(image, t0, (r) => {
@@ -37,9 +43,10 @@ function regarder(image) {
     const M = r.segmentationMasks?.[0]; plein.fill(0);
     if (M) { const a = M.getAsFloat32Array(), w = M.width, h = M.height; for (let y = 0; y < H; y++) for (let x = 0; x < L; x++) { const v = a[((y + 0.5) * h / H | 0) * w + ((x + 0.5) * w / L | 0)]; plein[y * L + x] = v; if (v > 0.5) n++; } }
   });
+  if (os && !n) esquisser(os);
   image.close(); cout += (performance.now() - t0 - cout) * 0.1;
   // Certaines cartes graphiques trouvent le corps mais rendent une silhouette vide : on refait le calcul sans elles.
-  if (os && !n) { if (++creux > 6 && moteur === 'GPU' && !change) { change = true; creer('CPU').then((p) => { const v = poses; poses = p; v.close(); }).catch(() => {}); } } else creux = 0;
+  if (os && !n) { if (++creux > 3 && moteur === 'GPU' && !change) { change = true; creer('CPU').then((p) => { const v = poses; poses = p; v.close(); }).catch(() => {}); } } else creux = 0;
   envoyer(os, true);
 }
 
