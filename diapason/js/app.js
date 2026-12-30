@@ -30,6 +30,7 @@ const materiel = () => import('./views/materiel.js'); // chargée à la demande
 const elan = () => import('./views/elan.js'); // chargée à la demande
 const cathedrale = () => import('./views/cathedrale.js'); // chargée à la demande
 const telidon = () => import('./views/telidon.js'); // chargée à la demande
+const corps = () => import('./views/corps.js'); // chargée à la demande
 const guide = () => import('./views/guide.js'); // chargée à la demande
 const passage = () => import('./views/passage.js'); // chargée à la demande
 const calendrier = () => import('./views/calendrier.js'); // chargée à la demande
@@ -100,7 +101,7 @@ const APPUIS = {
   placer: ['La prosodie : quand les syllabes accentuées tombent sur les temps forts, le texte se chante tout seul ; à côté, il boite.', 'Pattison 2009'],
 };
 
-const routes = { '': home, jammer: studio, miroir, tessiture, typevoix, gym, mots, chantier, evasion, cercle, labo, studio, paroles, carnet, mur: carnet, session, depart, evolution, accord, relais, bilan, jeux, coffre, lexique, ecrire: ecrireV, atelier, corbeille, etincelles, oreille, placer, ames, arbre, materiel, nouvelles: home, elan, cathedrale, telidon, guide, passage, calendrier, projet: home };
+const routes = { '': home, jammer: studio, miroir, tessiture, typevoix, gym, mots, chantier, evasion, cercle, labo, studio, paroles, carnet, mur: carnet, session, depart, evolution, accord, relais, bilan, jeux, coffre, lexique, ecrire: ecrireV, atelier, corbeille, etincelles, oreille, placer, ames, arbre, materiel, nouvelles: home, elan, cathedrale, telidon, corps, guide, passage, calendrier, projet: home };
 // Onglet en arrière-plan : le titre compte ce que l'autre vient d'ajouter, « (2) FLIP ». Revenir remet à zéro.
 {
   const base = document.title; let n = 0;
@@ -122,7 +123,7 @@ const PROJET = ['projet', 'depart', 'ames']; // notre projet, et ses deux sectio
 // chacune avec une ligne qui dit ce qu'on y fait. La page ouverte reste toujours visible dans la barre.
 const LIEUX = {
   home: { nom: 'Commencer', pages: [''], plus: [], aussi: ['nouvelles', 'depart', 'evolution', 'arbre', 'elan', 'guide'] },
-  studio: { nom: 'Jouer', pages: ['jammer', 'studio', 'telidon', 'cathedrale', 'materiel'], plus: ['labo', 'cercle'], aussi: [] },
+  studio: { nom: 'Jouer', pages: ['jammer', 'studio', 'telidon', 'corps', 'cathedrale', 'materiel'], plus: ['labo', 'cercle'], aussi: [] },
   ecrire: { nom: 'Écrire', pages: ['ecrire', 'paroles', 'mots', 'placer'], plus: ['jeux'], aussi: ['atelier'] },
   carnet: { nom: 'Retrouver', pages: ['carnet', 'chantier'], plus: ['coffre'], aussi: ['mur', 'corbeille', 'etincelles'] },
   apprendre: { nom: 'Apprendre', pages: ['accord', 'typevoix', 'oreille'], plus: ['lexique', 'evasion'], aussi: [...VOIX] },
@@ -131,12 +132,12 @@ const LIEUX = {
 const DESC = { '': 'Ce qu’on fait aujourd’hui', projet: 'Notre cap, notre plan de six mois', calendrier: 'Proposer et voir nos rencontres', bilan: 'Où on est rendus, ce qui progresse', passage: 'Le rituel de la nouvelle lune', evasion: 'Découvrir l’app en jouant (escape room)',
   carnet: 'Tout ce qu’on a gardé', relais: 'Se lancer des sons quand on n’est pas ensemble', coffre: 'Nos petites perles, la visite d’accueil',
   ecrire: 'Le journal, une carte pour partir', paroles: 'Sections, syllabes, rimes', placer: 'Où tombent mes syllabes sur une pièce de Frog', mots: 'La grille d’une chanson, et des idées de mots', jeux: 'Des jeux pour délier l’écriture', lexique: 'Chaque mot de l’app, expliqué',
-  jammer: 'Le kit de percussion et ton clavier, sur le beat', studio: 'Le beat, les accords, enregistrer', telidon: 'L’image qui danse avec la musique', cercle: 'Jeux de rythme et de voix à plusieurs', cathedrale: 'Des accords deviennent un orchestre', materiel: 'Brancher la console, les claviers, le pont',
+  jammer: 'Le kit de percussion et ton clavier, sur le beat', studio: 'Le beat, les accords, enregistrer', telidon: 'L’image qui danse avec la musique', corps: 'Transformer le son avec ses gestes', cercle: 'Jeux de rythme et de voix à plusieurs', cathedrale: 'Des accords deviennent un orchestre', materiel: 'Brancher la console, les claviers, le pont',
   accord: 'La voix avec le piano : justesse, tessiture', typevoix: 'Chanter une chanson connue dans 5 tons : ton type de voix', oreille: 'Dépose une pièce : tempo, tonalité, accords', chantier: 'Travailler une chanson, commenter à la seconde', labo: 'Quand un rythme devient une note' };
 const NOMS = { '': ['☼', 'Aujourd’hui'], typevoix: ['◐', 'Quel type de voix?'], evasion: ['🗝', 'L’évasion'], calendrier: ['◷', 'Calendrier'], projet: ['✦', 'Notre projet'], bilan: ['↗', 'Notre bilan'], passage: ['☾', 'Nos lunes'],
   carnet: ['▦', 'Le mur'], relais: ['⇄', 'Nos échanges'], coffre: ['✧', 'Le coffre'],
   ecrire: ['✎', 'Écrire'], paroles: ['¶', 'Paroles'], placer: ['↧', 'Placer mes paroles'], mots: ['▦', 'Mots sur la grille'], jeux: ['✺', 'Le grimoire'], lexique: ['Aa', 'Notre lexique'],
-  jammer: ['🥁', 'Jammer'], studio: ['♪', 'Le beat'], accord: ['♫', 'Ma voix'], oreille: ['◎', 'L’oreille'], chantier: ['⚒', 'Le chantier'], cercle: ['○', 'Le cercle'], labo: ['∿', 'Le labo'], cathedrale: ['✶', 'La cathédrale'], telidon: ['▣', 'Telidon'], materiel: ['⌂', 'Mon studio'] };
+  jammer: ['🥁', 'Jammer'], studio: ['♪', 'Le beat'], accord: ['♫', 'Ma voix'], oreille: ['◎', 'L’oreille'], chantier: ['⚒', 'Le chantier'], cercle: ['○', 'Le cercle'], labo: ['∿', 'Le labo'], cathedrale: ['✶', 'La cathédrale'], telidon: ['▣', 'Telidon'], corps: ['✋', 'Mon corps'], materiel: ['⌂', 'Mon studio'] };
 const NOMS_FAM = { projet: 'Le cap et le plan', depart: 'Notre point de départ', ames: 'Nos deux âmes' };
 const lieuDe = (id) => Object.keys(LIEUX).find((k) => LIEUX[k].pages.includes(id) || (LIEUX[k].plus || []).includes(id) || LIEUX[k].aussi.includes(id)) || null;
 const view = $('#view');

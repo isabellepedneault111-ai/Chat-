@@ -5959,3 +5959,45 @@ body.tl-seul .tl-plan { display: block; } body.tl-seul .tl-plan .tl-ecran { max-
 /* 📲 Prévenir l'autre (1.82) */
 .rl-prev { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin: 10px 0; font-weight: 700; }
 .rl-prev small { font-weight: 400; opacity: .8; }
+
+/* ---------- Mon corps (1.83) : trois gestes, trois effets, plein écran ---------- */
+.mc { position: fixed; inset: 0; z-index: 290; background: #07060c; color: #fdf3e3; font-family: var(--body); overflow: hidden; }
+.mc [hidden] { display: none !important; }
+.mc button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+.mc button:focus-visible { outline: 3px solid #ffc062; outline-offset: 4px; }
+.mc-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mc-porte, .mc-ecouteurs { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 22px; padding: 24px; text-align: center; }
+.mc-porte h1, .mc-ecouteurs h2 { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(40px, 7.2vw, 104px); line-height: 1; letter-spacing: -.02em; max-width: 12ch; text-wrap: balance; color: #fff6e6; }
+.mc-ecouteurs h2 { font-size: clamp(34px, 5vw, 68px); }
+.mc-sous { margin: 0; font-size: clamp(19px, 1.7vw, 26px); max-width: 38ch; min-height: 2.7em; display: grid; place-items: center; text-wrap: balance; }
+.mc .mc-go { background: #ffc062; color: #2a1207; font-weight: 700; font-size: clamp(24px, 2.2vw, 34px); padding: 18px 54px; border-radius: 99px; transition: transform .2s, background .2s; }
+.mc .mc-go:hover { background: #ffd48e; transform: scale(1.03); }
+.mc[data-attente] .mc-go { opacity: .45; pointer-events: none; }
+.mc-note { margin: 0; font-size: 17px; max-width: 46ch; color: #d9cbb8; }
+.mc-autres { margin: 6px 0 0; display: flex; gap: 12px 30px; flex-wrap: wrap; justify-content: center; }
+.mc-autres button, .mc-pied button, .mc-sans { font-size: 18px; min-height: 44px; padding: 6px 4px; text-decoration: underline; text-decoration-color: rgba(255, 192, 98, .6); text-underline-offset: 5px; }
+.mc-ecouteurs { background: rgba(7, 6, 12, .96); gap: 18px; }
+.mc-ecouteurs p { margin: 0; font-size: 20px; max-width: 40ch; }
+.mc-jeu { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto auto; padding: 20px 26px 12px; pointer-events: none; }
+.mc-jeu button { pointer-events: auto; }
+.mc-haut { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.mc-src { display: flex; flex-wrap: wrap; background: rgba(7, 6, 12, .55); border-radius: 28px; padding: 4px; }
+.mc-src button { font-size: 18px; min-height: 46px; padding: 6px 20px; border-radius: 99px; }
+.mc-src button[aria-pressed=true] { background: #fdf3e3; color: #1c1012; font-weight: 700; }
+.mc .mc-stop { background: #e5452c; background: #c93620; color: #fff; font-weight: 700; font-size: 20px; min-height: 54px; padding: 8px 28px; border-radius: 99px; flex: none; }
+.mc-dit { margin: 1.5vh 0 0; justify-self: center; align-self: start; text-align: center; font-family: var(--display); font-weight: 600; font-size: clamp(30px, 4.4vw, 68px); line-height: 1.08; text-shadow: 0 2px 30px #07060c, 0 0 10px rgba(7, 6, 12, .8); animation: mc-vient .45s cubic-bezier(.2, .8, .2, 1); text-wrap: balance; }
+.mc-dit.fort { color: #ffd9a0; }
+@keyframes mc-vient { from { opacity: 0; transform: translateY(12px); } }
+.mc-bas { display: grid; grid-template-columns: repeat(3, minmax(0, 300px)); justify-content: space-between; gap: 14px; }
+.mc .mc-carte { --f: 0; position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; text-align: left; padding: 12px 18px; border-radius: 20px; background: rgba(12, 10, 20, .66); isolation: isolate; }
+.mc-carte i { position: absolute; inset: 0; z-index: -1; background: var(--c); opacity: .92; transform: scaleX(var(--f)); transform-origin: 0 50%; }
+.mc-carte[data-geste=bras] i { transform-origin: 50% 50%; }
+.mc-carte[data-geste=gauche] i { transform-origin: 100% 50%; }
+.mc-carte svg { width: 50px; flex: none; fill: var(--c); transition: fill .15s; }
+.mc-carte small { display: block; font-size: 16px; }
+.mc-carte b { display: block; font-size: clamp(19px, 1.7vw, 25px); line-height: 1.1; }
+.mc-carte.vif, .mc-carte.vif svg { color: #190b10; fill: #190b10; }
+.mc-pied { margin: 6px 0 0; display: flex; justify-content: space-between; align-items: center; gap: 14px; font-size: 16px; color: #d9cbb8; }
+.mc-pied button { font-size: 16px; }
+@media (max-width: 760px) { .mc-jeu { padding: 12px; } .mc-src button { font-size: 16px; padding: 4px 12px; } .mc-bas { grid-template-columns: repeat(3, 1fr); gap: 8px; } .mc .mc-carte { flex-direction: column; text-align: center; padding: 10px 6px; gap: 6px; } .mc-carte small, .mc-pied span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .mc-dit { animation: none; } }
