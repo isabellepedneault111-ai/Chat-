@@ -78,6 +78,19 @@ export async function tournee(coffre, espaces, maintenant = Date.now()) {
   return faits;
 }
 
+// Prévenir l'autre : par texto si les réglages privés de Netlify ont ce qu'il faut (COUCOU_TEL_<NOM>, TWILIO_SID,
+// TWILIO_TOKEN, TWILIO_FROM ; jamais dans le dépôt), sinon par notification sur son téléphone (s'il l'a activée).
+async function prevenirAutre(coffre, sid, autre, msg, corps) {
+  const tel = process.env[`COUCOU_TEL_${autre.toUpperCase().replace(/[^A-Z0-9]/g, '')}`]; const { TWILIO_SID: s, TWILIO_TOKEN: t, TWILIO_FROM: de } = process.env;
+  if (tel && s && t && de) {
+    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${s}/Messages.json`, { method: 'POST', headers: { authorization: `Basic ${Buffer.from(`${s}:${t}`).toString('base64')}`, 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ To: tel, From: de, Body: corps }) }).catch(() => null);
+    if (r?.ok) return 'texto'; console.error('texto', r?.status);
+  }
+  const abo = await coffre.get(`abo/${sid}/${autre}`, { type: 'json' });
+  if (abo) { await cles(coffre); if (await envoyer(coffre, `abo/${sid}/${autre}`, abo.abonnement, msg)) return 'notification'; }
+  return null;
+}
+
 // L'API : la clé publique, s'abonner, se désabonner, une notification d'essai.
 export async function handle(req, coffre, espaces) {
   const parts = new URL(req.url).pathname.replace(/^\/api\/push\/?/, '').split('/').filter(Boolean); const m = req.method;
@@ -110,6 +123,20 @@ export async function handle(req, coffre, espaces) {
     if (!ok) { const abo = await coffre.get(`abo/${sid}/${autre}`, { type: 'json' }); if (abo) { await cles(coffre); ok = await envoyer(coffre, `abo/${sid}/${autre}`, abo.abonnement, msg); } }
     if (ok) await coffre.setJSON(k, { jour, at: Date.now() });
     return json({ envoye: ok });
+  }
+  // 📲 Prévenir maintenant (Nos échanges, case cochée) : au plus 12 fois par jour, et pas plus d'une fois aux 45 secondes.
+  if (essai === 'prevenir' && m === 'POST') {
+    const autre = (meta.members || []).find((x) => x !== qui); if (!autre) return json({ envoye: false, raison: 'seul' });
+    const { texte = '' } = await req.json().catch(() => ({}));
+    const jour = new Date().toLocaleDateString('fr-CA', { timeZone: 'America/Montreal' }); const k = `prev/${sid}/${qui}`; const c = (await coffre.get(k, { type: 'json' })) || {};
+    const n = c.jour === jour ? c.n || 0 : 0;
+    if (n >= 12) return json({ envoye: false, raison: 'trop' });
+    if (c.at && Date.now() - c.at < 45000) return json({ envoye: false, raison: 'vite' });
+    const mot = String(texte).replace(/\s+/g, ' ').trim().slice(0, 110);
+    const msg = { titre: `${qui} t’a lancé quelque chose`, texte: mot ? `« ${mot} »` : `${qui} vient de t’envoyer un son dans Nos échanges.`, url: './#/relais' };
+    const par = await prevenirAutre(coffre, sid, autre, msg, `${qui} (FLIP) : ${mot ? `« ${mot} »` : 'un nouveau son pour toi'} → https://diapason-labo.netlify.app/#/relais`);
+    if (par) await coffre.setJSON(k, { jour, n: n + 1, at: Date.now() });
+    return json({ envoye: !!par, par, raison: par ? null : 'rien' });
   }
   if (essai === 'essai' && m === 'POST') {
     const abo = await coffre.get(cle, { type: 'json' }); if (!abo) return fail(404, 'Pas d’abonnement');

@@ -11,6 +11,7 @@ import { togglePerle } from './coffre.js';
 import { vu, fait, marquer } from '../suivi.js';
 import { lune } from '../lune.js';
 import { avantPrise, arreterMetronome, metroHTML } from '../metronome.js';
+import { prevenirHTML, prevenirCoche, prevenir } from '../prevenir.js';
 
 // Les intentions : ce qu'on aimerait que l'autre en fasse. On peut en choisir plusieurs, et l'écrire.
 export const GROUPES = [
@@ -267,13 +268,16 @@ export default {
       if (work.kind === 'write') {
         box.innerHTML = `${head}${e.audio ? '<p class="rl-sub">Le son tourne en boucle pendant que tu écris.</p>' : e.body ? `<blockquote class="rl-words">${esc(e.body).replace(/\n/g, '<br>')}</blockquote>` : ''}<div class="rl-writer"></div><div class="rl-intents"></div>`;
         const wp = intentions(box.querySelector('.rl-intents'), { to: e.author === espace.me ? other() : e.author, dark: true });
+        box.querySelector('.rl-intents')?.insertAdjacentHTML('afterend', prevenirHTML(e.author === espace.me ? other() : e.author));
         writer = ecrire(box.querySelector('.rl-writer'), {
           saveLabel: `Envoyer à ${e.author === espace.me ? other() : e.author}`,
           title: e.title,
           onSave: async (text) => {
             const v = wp.value();
+            const aPrev = prevenirCoche(box);
             await saveEntry({ type: 'note', title: text.split('\n')[0].slice(0, 80), body: text, data: { relais: true, thread: threadOf(e), over: e.id, ask: v.asks[0] || '', ...v, stage: 0, song: '' } });
             toast('Envoyé. Tes mots sont dans le relais.');
+            if (aPrev) prevenir(text.split('\n')[0], e.author === espace.me ? other() : e.author);
             close();
           },
         });
@@ -349,6 +353,7 @@ export default {
           <small>Si ta couche arrive en retard ou en avance, ajuste à l’oreille, puis réécoute.</small></div>` : ''}
         <label class="field"><span>Un titre (facultatif)</span><input class="input" data-r="title" placeholder="${esc(defTitle)}" maxlength="80"></label>
         <div class="rl-intents"></div>
+        ${prevenirHTML(to)}
         <div class="rl-send">
           <button class="btn primary big" data-r="send">Envoyer à ${esc(to)} →</button>
           <button class="btn ghost" data-r="redo">Recommencer</button>
@@ -362,13 +367,15 @@ export default {
       const box = el.querySelector('.rl-review');
       const btn = box.querySelector('[data-r=send]');
       btn.disabled = true;
+      const titre = box.querySelector('[data-r=title]').value.trim() || box.dataset.def; const aPrevenir = prevenirCoche(box);
       try {
         await sendSound(pending.blob, {
-          title: box.querySelector('[data-r=title]').value.trim() || box.dataset.def,
+          title: titre,
           ...picker.value(), thread: pending.thread, over: pending.base?.id, pour: pending.pour?.id, align: (pending.align || 0) - (pending.nudge || 0),
           onProgress: (p) => { btn.textContent = `Envoi ${Math.round(p * 100)} %`; },
         });
         toast(`Lancé! ${other()} le verra en ouvrant l’app.`);
+        if (aPrevenir) prevenir(`🎵 ${titre}`, other());
         URL.revokeObjectURL(pending.url);
         pending = null; work = null;
         renderReview(); renderWork(); renderThreads(true);

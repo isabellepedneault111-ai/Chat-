@@ -60,6 +60,9 @@ export function nouveautesHTML() {
 // À la première ouverture après une mise à jour, chacun voit une fois ce qui a changé : Frog, avec le mot de Zaza ;
 // Zaza, avec l'aperçu de ce que Frog va découvrir. Chaque version garde sa liste : s'il en a manqué plusieurs, il les voit toutes, la plus récente en premier.
 export const VERSIONS = [
+  { v: '1.82', quand: '2026-12-30', titre: 'Prévenir Frog', items: [
+    ['📲 Prévenir tout de suite', ['Dans Nos échanges, au moment d’envoyer un son ou des mots : la case <b>« 📲 Prévenir … tout de suite »</b> (cochée d’office, elle se souvient de ton choix). L’autre reçoit un <b>texto</b> si les réglages Twilio sont dans Netlify, sinon une <b>notification</b> sur son téléphone s’il a activé « La relance douce ».', 'Pour ne pas inonder : au plus 12 par jour, et une seule aux 45 secondes. Le coucou du jour continue comme avant.']],
+  ] },
   { v: '1.81', quand: '2026-12-29', titre: 'Telidon, en plus simple', items: [
     ['🎥 La caméra d’abord', ['Telidon › <b>Caméra</b> : aucune, celle de l’ordi, ou la <b>Kinect</b>. Ses options apparaissent seulement quand elle est choisie, avec un bouton <b>Démarrer la Kinect</b> (sur le Mac où elle est installée).']],
     ['🌀 Un seul style', ['<b>Telidon</b>, <b>Psychédélique</b> ou <b>Les deux</b>. Les images changent toutes seules. « Garder celle-ci » arrête le défilement; « Une autre » passe à la suivante.']],

@@ -5956,3 +5956,6 @@ body.tl-seul .fav-rail { display: none; }
 @media (max-width: 1000px) { .tl-plan { grid-template-columns: minmax(0, 1fr); } .tl-gauche { position: static; } .tl-plan .tl-ecran { max-width: 100%; padding: 8px; } .tl-sous .tl-nom { flex-basis: 100%; } }
 body.tl-seul .tl-plan { display: block; } body.tl-seul .tl-plan .tl-ecran { max-width: calc((100dvh - 80px) * 4 / 3 + 44px); }
 .tl-kinect .tl-k-etat { display: block; } .tl-kinect .btn { display: flex; align-items: center; justify-content: center; margin-top: 10px; text-decoration: none; background: #fff; }
+/* 📲 Prévenir l'autre (1.82) */
+.rl-prev { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin: 10px 0; font-weight: 700; }
+.rl-prev small { font-weight: 400; opacity: .8; }
